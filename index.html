@@ -546,9 +546,9 @@ footer b{color:#fff}
   </section>
 
   <section id="story">
-    <div class="sec-head"><div><h2>My Donation Story — আমার রক্তদানের গল্প</h2>
+    <div class="sec-head"><div><h2>Blood Donation Poster Generator — আমার রক্তদানের গল্প</h2>
     <p>রক্তদান শেষে নিজের নাম ও রক্তের গ্রুপ দিয়ে একটি সুন্দর পোস্টার তৈরি করে Facebook-এ শেয়ার করুন, অন্যদেরও রক্তদানে উৎসাহিত করুন। পোস্টারে রোগীর নাম, ফোন নম্বর বা কোনো চিকিৎসা তথ্য থাকে না। এটি Verified রক্তদানের প্রমাণ নয় — যাচাই Admin-এর মাধ্যমে হয়।</p></div></div>
-    <button class="btn btn-red" type="button" id="openPoster" style="min-height:56px;font-size:1.08rem">🩸 আমি রক্তদান করেছি — পোস্টার তৈরি করুন</button>
+    <button class="btn btn-red" type="button" id="openPoster" style="min-height:56px;font-size:1.08rem">🩸 আমি রক্তদান করেছি — রক্তদানের পোস্টার তৈরি করুন</button>
   </section>
 
   <section id="faq">
@@ -1046,6 +1046,7 @@ function profileModal(id){
       :'<button class="btn btn-red btn-sm" data-reveal="'+d.id+'">নম্বর দেখুন</button>'))+
   '<button class="btn btn-em btn-sm" data-idcard="'+d.id+'">রক্তদাতা কার্ড ডাউনলোড করুন</button>'+
   '<button class="btn btn-soft btn-sm" data-idshare="'+d.id+'">কার্ড শেয়ার করুন</button>'+
+  '<button class="btn btn-red btn-sm" type="button" data-poster-open>রক্তদানের পোস্টার তৈরি করুন</button>'+
   '</div>'+
   '<p class="note" style="margin-top:12px">অনুগ্রহ করে শুধু প্রকৃত প্রয়োজনে যোগাযোগ করুন। কেউ অগ্রিম অর্থ দাবি করলে আমাদের জানান।</p>');
 }
@@ -1466,6 +1467,7 @@ function renderSelfEdit(){
   '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">'+
   '<button class="btn btn-em btn-sm" type="submit">সংরক্ষণ করুন</button>'+
   '<button class="btn btn-soft btn-sm" type="button" data-idcard="'+d.id+'">আমার রক্তদাতা কার্ড ডাউনলোড করুন</button>'+
+  '<button class="btn btn-red btn-sm" type="button" data-poster-own="'+d.id+'">রক্তদানের পোস্টার তৈরি করুন</button>'+
   '</div></form>'+
   '<h4 style="margin:20px 0 8px">রক্তদানের ইতিহাস (Donation History)</h4>'+
   '<div id="historyBox">'+historyHtml(d)+'</div>'+
@@ -1568,72 +1570,140 @@ document.addEventListener("DOMContentLoaded",init);
 
 
 <script>
-/* ---- My Donation Story poster generator (1080x1350) ---- */
+/* ---- Blood Donation Poster Generator (1080x1350) ---- */
 var QR_MATRIX=["111111101110010110001001001111111", "100000100110111010011010101000001", "101110100011001111010110001011101", "101110101110100010001010001011101", "101110101000010010100101001011101", "100000101101010100110110001000001", "111111101010101010101010101111111", "000000001011100001110100100000000", "100010111100100101110111111111001", "010011001101001111000101010001110", "111111100110111100101101101001000", "110001010101110001100101100000001", "111110101111110010111110111011011", "110111011101111000100101010101000", "100011101111111101001001111011110", "100011001101000111101110111110000", "100110110101100001111111001010010", "101101000111000110100011010001110", "111010100010000111001011111101010", "110110000011111001010100010100010", "000100101001001100101110101011001", "100101001000101011100001010100010", "000011100100001011100011011000010", "000110011011101001111101110000001", "110010111001110101001111111110001", "000000001100011101000101100010100", "111111101010010100100000101011010", "100000100010011110010100100010000", "101110101101110010011110111111010", "101110100010110000100001001111000", "101110100111001100100111011110100", "100000100001111111111101100001000", "111111101010011011000111110000001"];
 (function(){
  var SITE="https://mssujonsarkar11-wq.github.io/ah-blood-connect/";
- var btn=document.getElementById("openPoster");
- if(!btn)return;
- btn.addEventListener("click",function(){
+ var TEMPLATES=[
+  {name:"Alhamdulillah, I Donated Blood",bnTitle:"আলহামদুলিল্লাহ",enTitle:"Alhamdulillah",
+   bnHead:"আজ রক্তদান করলাম",enHead:"I Donated Blood",
+   bnMsg:"আপনার এক ব্যাগ রক্ত, কারো নতুন জীবন।",enMsg:"Your one bag of blood can save a life.",
+   bg:"#7f1d1d",fg:"#ffffff",sub:"#fecaca",accent:"#ffffff",chip:"#ffffff",chipFg:"#7f1d1d",card:"rgba(255,255,255,.10)",cardFg:"#ffffff",cardSub:"#fecaca"},
+  {name:"Proud Blood Donor",bnTitle:"গর্বিত রক্তদাতা",enTitle:"Proud Blood Donor",
+   bnHead:"রক্তদান আমার গর্ব",enHead:"Giving blood is my pride",
+   bnMsg:"একজন রক্তদাতা মানেই একজন জীবন বাঁচানোর সঙ্গী।",enMsg:"A blood donor is a partner in saving lives.",
+   bg:"#ffffff",fg:"#1f2937",sub:"#4b5563",accent:"#991b1b",chip:"#991b1b",chipFg:"#ffffff",card:"#ffffff",cardFg:"#1f2937",cardSub:"#991b1b"},
+  {name:"One Donation, Many Smiles",bnTitle:"এক ব্যাগ রক্ত, অনেক হাসি",enTitle:"One Donation, Many Smiles",
+   bnHead:"আজ হাসি ফুটল কারো মুখে",enHead:"Today, someone smiles again",
+   bnMsg:"আপনার রক্তে ফিরতে পারে একটি পরিবারের হাসি।",enMsg:"Your donation can bring back a family's smile.",
+   bg:"#f3f4f6",fg:"#1f2937",sub:"#4b5563",accent:"#991b1b",chip:"#991b1b",chipFg:"#ffffff",card:"#ffffff",cardFg:"#1f2937",cardSub:"#991b1b"},
+  {name:"Blood Donation Achievement",bnTitle:"রক্তদানের অর্জন",enTitle:"Blood Donation Achievement",
+   bnHead:"মানবতার সেবায় একটি পদক্ষেপ",enHead:"A step in serving humanity",
+   bnMsg:"প্রতিটি রক্তদান একটি নতুন অর্জন, একটি নতুন আশা।",enMsg:"Every donation is a new achievement, a new hope.",
+   bg:"#1f2937",fg:"#ffffff",sub:"#d1d5db",accent:"#fca5a5",chip:"#991b1b",chipFg:"#ffffff",card:"rgba(255,255,255,.08)",cardFg:"#ffffff",cardSub:"#fca5a5"}
+ ];
+ function openPoster(prefill){
+  prefill=prefill||{};
   var today=new Date().toISOString().slice(0,10);
-  openModal('<h3>My Donation Story — আমার রক্তদানের গল্প</h3>'+
-   '<p class="note">নিজের তথ্য দিয়ে পোস্টার তৈরি করুন। রোগীর নাম, ফোন নম্বর বা চিকিৎসা তথ্য দেবেন না। অন্যের ছবি বা তথ্য অনুমতি ছাড়া ব্যবহার করবেন না। এই পোস্টার Verified রক্তদানের প্রমাণ নয়।</p>'+
+  var photoImgObj=null, photoData=prefill.photo||null;
+  openModal('<h3>Blood Donation Poster Generator</h3>'+
+   '<p class="note">নিজের তথ্য দিয়ে পোস্টার তৈরি করুন। রোগীর নাম, ফোন নম্বর বা চিকিৎসা তথ্য দেবেন না। অন্যের ছবি বা তথ্য অনুমতি ছাড়া ব্যবহার করবেন না। এই পোস্টার নিজে থেকে Verified রক্তদানের প্রমাণ নয়'+(prefill.verified?' — আপনার যাচাইকৃত প্রোফাইল থেকে Verified Donation ব্যাজ যুক্ত হবে।':'।')+'</p>'+
    '<form id="posterForm"><div class="form-grid">'+
-   '<label class="f"><span>আপনার নাম *</span><input name="pname" required maxlength="40" placeholder="আপনার নাম"></label>'+
-   '<label class="f"><span>রক্তের গ্রুপ *</span><select name="pgroup">'+GROUPS.map(function(g){return '<option>'+g+'</option>';}).join("")+'</select></label>'+
+   '<label class="f"><span>আপনার নাম *</span><input name="pname" required maxlength="40" placeholder="আপনার নাম" value="'+esc(prefill.name||"")+'"></label>'+
+   '<label class="f"><span>রক্তের গ্রুপ *</span><select name="pgroup">'+GROUPS.map(function(g){return '<option'+(g===prefill.group?' selected':'')+'>'+g+'</option>';}).join("")+'</select></label>'+
    '<label class="f"><span>রক্তদানের তারিখ *</span><input name="pdate" type="date" value="'+today+'" required></label>'+
-   '<label class="f"><span>স্থান (ঐচ্ছিক)</span><input name="pplace" maxlength="50" placeholder="যেমন: রংপুর"></label>'+
+   '<label class="f"><span>রক্তদানের স্থান (ঐচ্ছিক)</span><input name="pplace" maxlength="50" placeholder="যেমন: রংপুর মেডিকেল কলেজ হাসপাতাল"></label>'+
+   '<label class="f"><span>নিজের ছবি (ঐচ্ছিক)</span><input name="pphoto" type="file" accept="image/*"></label>'+
    '<label class="f"><span>ভাষা (Language)</span><select name="plang"><option value="bn">বাংলা</option><option value="en">English</option></select></label>'+
-   '<label class="f"><span>টেমপ্লেট (Template)</span><select name="ptpl">'+
-     '<option value="0">১. Deep Red</option><option value="1">২. White</option>'+
-     '<option value="2">৩. Light Gray</option><option value="3">৪. Dark</option></select></label>'+
+   '<label class="f full"><span>টেমপ্লেট (Template)</span><select name="ptpl">'+
+     TEMPLATES.map(function(t,i){return '<option value="'+i+'">'+(i+1)+'. '+t.name+'</option>';}).join("")+'</select></label>'+
    '</div>'+
+   '<div id="posterPhotoPrev" style="margin-top:10px"></div>'+
    '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px">'+
    '<button class="btn btn-red btn-sm" type="submit">পোস্টার তৈরি করুন</button>'+
-   '<button class="btn btn-soft btn-sm" type="button" id="posterDownload" disabled>PNG ডাউনলোড</button>'+
-   '<button class="btn btn-soft btn-sm" type="button" id="posterFb" disabled>Facebook-এ শেয়ার</button>'+
-   '<button class="btn btn-soft btn-sm" type="button" id="posterCopy" disabled>শেয়ার লিংক কপি করুন</button></div>'+
+   '<button class="btn btn-soft btn-sm" type="button" id="posterDownload">Download Poster</button>'+
+   '<button class="btn btn-soft btn-sm" type="button" id="posterFb">Facebook Share</button>'+
+   '<button class="btn btn-soft btn-sm" type="button" id="posterShare">Share</button>'+
+   '<button class="btn btn-soft btn-sm" type="button" id="posterCopy">Copy Link</button></div>'+
    '<div style="margin-top:16px;text-align:center"><canvas id="posterCanvas" width="1080" height="1350" style="width:min(100%,420px);height:auto;border:1px solid var(--line);border-radius:14px" role="img" aria-label="রক্তদানের পোস্টারের প্রিভিউ"></canvas></div>'+
    '</form>');
   var form=document.getElementById("posterForm");
+  function setPhoto(data){
+    photoData=data;
+    var box=document.getElementById("posterPhotoPrev");
+    if(!data){photoImgObj=null;box.innerHTML="";draw();return;}
+    var img=new Image();
+    img.onload=function(){photoImgObj=img;draw();};
+    img.onerror=function(){photoImgObj=null;draw();};
+    img.src=data;
+    box.innerHTML='<img src="'+data+'" alt="আপনার ছবি" style="width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid var(--line)"> '+
+      '<button class="btn btn-soft btn-sm" type="button" id="posterPhotoRemove">ছবি সরিয়ে ফেলুন</button>';
+    document.getElementById("posterPhotoRemove").addEventListener("click",function(){form.pphoto.value="";setPhoto(null);});
+  }
   function draw(){
     var f=new FormData(form);
     drawPoster(document.getElementById("posterCanvas"),{
       name:f.get("pname")||"রক্তদাতা",group:f.get("pgroup"),date:f.get("pdate"),
-      place:f.get("pplace")||"",lang:f.get("plang"),tpl:+f.get("ptpl")});
-    ["posterDownload","posterFb","posterCopy"].forEach(function(id){document.getElementById(id).disabled=false;});
+      place:f.get("pplace")||"",lang:f.get("plang"),tpl:+f.get("ptpl"),
+      photo:photoImgObj,verified:!!prefill.verified});
   }
-  form.addEventListener("submit",function(e){e.preventDefault();draw();toast("পোস্টার তৈরি হয়েছে। ডাউনলোড বা শেয়ার করুন।");});
-  form.addEventListener("change",function(){if(form.pname.value)draw();});
+  form.pphoto.addEventListener("change",function(){
+    var file=this.files&&this.files[0];if(!file)return;
+    if(file.size>8*1024*1024){toast("ছবিটি অনেক বড়। ছোট আকারের ছবি দিন।");this.value="";return;}
+    var r=new FileReader();
+    r.onload=function(){setPhoto(r.result);};
+    r.readAsDataURL(file);
+  });
+  form.addEventListener("submit",function(e){e.preventDefault();draw();toast("পোস্টার তৈরি হয়েছে। Download Poster বা Share করুন।");});
+  form.addEventListener("change",function(e){if(e.target!==form.pphoto)draw();});
+  form.addEventListener("input",function(){draw();});
+  function shareText(){
+    var bn=form.plang.value!=="en";
+    return (bn?"আলহামদুলিল্লাহ, আজ রক্তদান করলাম। আপনিও রক্তদাতা হিসেবে যুক্ত হোন: "
+              :"Alhamdulillah, I donated blood today. Join us as a blood donor: ")+SITE;
+  }
+  function fbFallback(){
+    window.open("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(SITE)+
+      "&quote="+encodeURIComponent(shareText()),"_blank","noopener");
+    toast("পোস্টারটি Download করে Facebook পোস্টে ছবি হিসেবে যুক্ত করুন।");
+  }
+  function shareFile(fallback){
+    var c=document.getElementById("posterCanvas");
+    if(navigator.share&&c.toBlob){
+      c.toBlob(function(blob){
+        if(!blob){fallback();return;}
+        var file=new File([blob],"blood-donation-poster.png",{type:"image/png"});
+        var data={files:[file],text:shareText(),title:"Blood Donation Poster"};
+        if(!navigator.canShare||navigator.canShare(data)){
+          navigator.share(data).catch(function(){});
+          return;
+        }
+        fallback();
+      },"image/png");
+    }else fallback();
+  }
   document.getElementById("posterDownload").addEventListener("click",function(){
+    draw();
     var a=document.createElement("a");
-    a.download="my-donation-story.png";
+    a.download="blood-donation-poster.png";
     a.href=document.getElementById("posterCanvas").toDataURL("image/png");
     a.click();
   });
-  document.getElementById("posterFb").addEventListener("click",function(){
-    var c=document.getElementById("posterCanvas");
-    var text="আলহামদুলিল্লাহ, আজ রক্তদান করলাম। আপনিও এগিয়ে আসুন। "+SITE;
-    if(navigator.canShare&&c.toBlob){
-      c.toBlob(function(blob){
-        var file=new File([blob],"my-donation-story.png",{type:"image/png"});
-        if(navigator.canShare({files:[file]})){
-          navigator.share({files:[file],text:text,title:"My Donation Story"}).catch(function(){});
-          return;
-        }
-        window.open("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(SITE)+
-          "&quote="+encodeURIComponent(text),"_blank","noopener");
-      },"image/png");
-    }else{
-      window.open("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(SITE)+
-        "&quote="+encodeURIComponent(text),"_blank","noopener");
-      toast("পোস্টারটি PNG ডাউনলোড করে Facebook পোস্টে যুক্ত করুন।");
-    }
+  document.getElementById("posterFb").addEventListener("click",function(){draw();shareFile(fbFallback);});
+  document.getElementById("posterShare").addEventListener("click",function(){
+    draw();
+    shareFile(function(){
+      if(navigator.share){navigator.share({title:"Blood Donation Poster",text:shareText(),url:SITE}).catch(function(){});}
+      else{copyText(shareText(),"শেয়ার লিংক কপি করা হয়েছে। Download Poster করে ছবিটি শেয়ার করুন।");}
+    });
   });
   document.getElementById("posterCopy").addEventListener("click",function(){
-    copyText("আলহামদুলিল্লাহ, আজ রক্তদান করলাম। আপনিও এগিয়ে আসুন: "+SITE,"শেয়ার লিংক কপি করা হয়েছে।");
+    copyText(shareText(),"শেয়ার লিংক কপি করা হয়েছে।");
   });
-  draw();
+  if(photoData)setPhoto(photoData);else draw();
+ }
+ window.openPosterGenerator=openPoster;
+ var btn=document.getElementById("openPoster");
+ if(btn)btn.addEventListener("click",function(){openPoster({});});
+ document.addEventListener("click",function(ev){
+   var own=ev.target.closest("[data-poster-own]");
+   if(own){
+     var d=(typeof findDonor==="function")?findDonor(+own.getAttribute("data-poster-own")):null;
+     if(d)openPoster({name:d.name,group:d.group,photo:d.photo||null,verified:!!d.verified});
+     else openPoster({});
+     return;
+   }
+   if(ev.target.closest("[data-poster-open]"))openPoster({});
  });
  function roundRect2(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath();}
  function drawQr(x,px,py,size,fg,bg){
@@ -1652,8 +1722,12 @@ var QR_MATRIX=["111111101110010110001001001111111", "100000100110111010011010101
    x.bezierCurveTo(5.5,9.7,12,2.7,12,2.7);
    x.fillStyle=color;x.fill();x.restore();
  }
+ function logoMark(x,cx,cy,r){
+   x.fillStyle="#991b1b";x.beginPath();x.arc(cx,cy,r,0,7);x.fill();
+   drop(x,cx,cy+2,r*1.15,"#ffffff");
+ }
  function wrap(x,text,cx,y,maxW,lh){
-   var words=text.split(" "),line="",yy=y;
+   var words=String(text).split(" "),line="",yy=y;
    words.forEach(function(w){
      if(x.measureText(line+" "+w).width>maxW&&line){x.fillText(line.trim(),cx,yy);line=w;yy+=lh;}
      else line+=" "+w;
@@ -1662,53 +1736,68 @@ var QR_MATRIX=["111111101110010110001001001111111", "100000100110111010011010101
    return yy;
  }
  function drawPoster(canvas,o){
-   var x=canvas.getContext("2d"),W=1080,H=1350;
-   var T=[
-     {bg:"#7f1d1d",fg:"#ffffff",sub:"#fecaca",accent:"#ffffff",chip:"#ffffff",chipFg:"#7f1d1d",qrFg:"#7f1d1d"},
-     {bg:"#ffffff",fg:"#1f2937",sub:"#4b5563",accent:"#991b1b",chip:"#991b1b",chipFg:"#ffffff",qrFg:"#1f2937"},
-     {bg:"#f3f4f6",fg:"#1f2937",sub:"#4b5563",accent:"#991b1b",chip:"#991b1b",chipFg:"#ffffff",qrFg:"#1f2937"},
-     {bg:"#1f2937",fg:"#ffffff",sub:"#d1d5db",accent:"#fca5a5",chip:"#991b1b",chipFg:"#ffffff",qrFg:"#1f2937"}
-   ][o.tpl];
+   var x=canvas.getContext("2d"),W=1080,H=1350,T=TEMPLATES[o.tpl]||TEMPLATES[0];
    var bn=o.lang!=="en";
    x.fillStyle=T.bg;x.fillRect(0,0,W,H);
-   x.fillStyle=o.tpl===0?"rgba(255,255,255,.08)":"rgba(153,27,27,.07)";
-   x.beginPath();x.arc(980,90,260,0,7);x.fill();
-   x.beginPath();x.arc(60,1280,220,0,7);x.fill();
+   x.fillStyle=(o.tpl===1||o.tpl===2)?"rgba(153,27,27,.06)":"rgba(255,255,255,.07)";
+   x.beginPath();x.arc(990,70,270,0,7);x.fill();
+   x.beginPath();x.arc(50,1290,230,0,7);x.fill();
+   x.fillStyle="#991b1b";x.fillRect(0,0,W,16);
    x.textAlign="center";
-   drop(x,W/2,150,120,T.accent);
+   logoMark(x,W/2,118,52);
    x.fillStyle=T.fg;
-   x.font="700 54px 'Hind Siliguri','Inter',sans-serif";
-   x.fillText(bn?"আলহামদুলিল্লাহ":"Alhamdulillah",W/2,300);
-   x.font="700 76px 'Hind Siliguri','Inter',sans-serif";
-   wrap(x,bn?"আজ রক্তদান করলাম":"I donated blood today",W/2,400,900,92);
+   x.font="700 62px 'Hind Siliguri','Inter',sans-serif";
+   wrap(x,bn?T.bnTitle:T.enTitle,W/2,248,940,76);
+   x.fillStyle=T.accent;
+   x.font="700 72px 'Hind Siliguri','Inter',sans-serif";
+   wrap(x,bn?T.bnHead:T.enHead,W/2,340,940,88);
+   /* photo or drop medallion */
+   var cy=500;
+   if(o.photo){
+     x.save();x.beginPath();x.arc(W/2,cy,104,0,7);x.closePath();x.clip();
+     var iw=o.photo.naturalWidth||o.photo.width,ih=o.photo.naturalHeight||o.photo.height;
+     var sc=Math.max(208/iw,208/ih),dw=iw*sc,dh=ih*sc;
+     x.drawImage(o.photo,W/2-dw/2,cy-dh/2,dw,dh);
+     x.restore();
+     x.strokeStyle="#991b1b";x.lineWidth=7;x.beginPath();x.arc(W/2,cy,104,0,7);x.stroke();
+   }else{
+     x.fillStyle=(o.tpl===1||o.tpl===2)?"#fef2f2":"rgba(255,255,255,.12)";
+     x.beginPath();x.arc(W/2,cy,104,0,7);x.fill();
+     drop(x,W/2,cy+6,150,"#991b1b");
+   }
    /* group chip */
-   x.fillStyle=T.chip;roundRect2(x,W/2-130,470,260,110,28);x.fill();
-   x.fillStyle=T.chipFg;x.font="800 64px 'Inter',sans-serif";
-   x.fillText(o.group,W/2,545);
-   x.fillStyle=T.fg;x.font="700 68px 'Hind Siliguri','Inter',sans-serif";
-   wrap(x,o.name,W/2,690,920,84);
-   x.fillStyle=T.sub;x.font="500 42px 'Hind Siliguri','Inter',sans-serif";
+   x.fillStyle=T.chip;roundRect2(x,W/2-120,638,240,96,26);x.fill();
+   x.fillStyle=T.chipFg;x.font="800 58px 'Inter',sans-serif";
+   x.fillText(o.group,W/2,703);
+   x.fillStyle=T.fg;x.font="700 66px 'Hind Siliguri','Inter',sans-serif";
+   var ny=wrap(x,o.name,W/2,822,920,80);
+   var yy=ny+58;
+   if(o.verified){
+     var label=bn?"✓ যাচাইকৃত রক্তদান (Verified Donation)":"✓ Verified Donation";
+     x.font="700 34px 'Hind Siliguri','Inter',sans-serif";
+     var w=x.measureText(label).width+56;
+     x.fillStyle="#047857";roundRect2(x,W/2-w/2,yy-42,w,58,29);x.fill();
+     x.fillStyle="#ffffff";x.fillText(label,W/2,yy);
+     yy+=52;
+   }
+   x.fillStyle=T.sub;x.font="500 40px 'Hind Siliguri','Inter',sans-serif";
    var dateTxt=o.date?fmtDate(o.date):"";
    if(!bn&&o.date)dateTxt=new Date(o.date+"T00:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
-   x.fillText((bn?"তারিখ: ":"Date: ")+dateTxt+(o.place?"  ·  "+o.place:""),W/2,770);
-   x.fillStyle=T.fg;x.font="600 46px 'Hind Siliguri','Inter',sans-serif";
-   wrap(x,bn?"আপনার এক ব্যাগ রক্ত, কারো নতুন জীবন। আপনিও এগিয়ে আসুন।"
-            :"Your one bag of blood can save a life. Please come forward.",W/2,880,880,64);
+   yy=wrap(x,(bn?"রক্তদানের তারিখ: ":"Donation date: ")+dateTxt+(o.place?"  ·  "+o.place:""),W/2,yy+6,920,54);
+   x.fillStyle=T.fg;x.font="600 44px 'Hind Siliguri','Inter',sans-serif";
+   wrap(x,bn?T.bnMsg:T.enMsg,W/2,yy+72,880,60);
    /* footer branding + QR */
-   x.fillStyle=o.tpl===1||o.tpl===2?"#ffffff":"rgba(255,255,255,.10)";
-   roundRect2(x,70,1030,W-140,250,30);x.fill();
-   if(o.tpl===1||o.tpl===2){x.strokeStyle="#e5e7eb";x.lineWidth=2;roundRect2(x,70,1030,W-140,250,30);x.stroke();}
-   drawQr(x,120,1075,160,T.qrFg,"#ffffff");
+   x.fillStyle=T.card;roundRect2(x,64,1064,W-128,232,28);x.fill();
+   if(o.tpl===1||o.tpl===2){x.strokeStyle="#e5e7eb";x.lineWidth=2;roundRect2(x,64,1064,W-128,232,28);x.stroke();}
+   drawQr(x,116,1104,152,"#1f2937","#ffffff");
+   logoMark(x,352,1132,34);
    x.textAlign="left";
-   drop(x,360,1115,54,"#991b1b");
-   x.fillStyle=o.tpl===1||o.tpl===2?"#1f2937":"#ffffff";
-   x.font="800 46px 'Inter','Hind Siliguri',sans-serif";
-   x.fillText("AH Blood Connect",400,1132);
-   x.font="600 38px 'Hind Siliguri','Inter',sans-serif";
-   x.fillText("Rangpur",400,1182);
-   x.fillStyle=o.tpl===1||o.tpl===2?"#991b1b":"#fecaca";
-   x.font="600 30px 'Inter',sans-serif";
-   x.fillText("mssujonsarkar11-wq.github.io/ah-blood-connect",330,1245);
+   x.fillStyle=T.cardFg;x.font="800 44px 'Inter','Hind Siliguri',sans-serif";
+   x.fillText("AH Blood Connect Rangpur",402,1148);
+   x.fillStyle=T.cardSub;x.font="700 38px 'Hind Siliguri','Inter',sans-serif";
+   x.fillText(bn?"আপনিও রক্তদাতা হিসেবে যুক্ত হোন":"Join us as a blood donor · আপনিও যুক্ত হোন",330,1212);
+   x.font="600 29px 'Inter',sans-serif";
+   x.fillText("mssujonsarkar11-wq.github.io/ah-blood-connect",330,1262);
    x.textAlign="center";
  }
 })();
