@@ -215,3 +215,12 @@ grant select, insert, update, delete on public.receivers to authenticated;
 --   alter table public.receivers add column if not exists current_area text;
 -- Then add current_city/current_area to the donor_public view.
 -- ============================================================
+
+-- OTP login (run once before deploying otp-login Edge Function)
+create table if not exists public.otp_codes(
+  id uuid primary key default gen_random_uuid(),
+  phone text not null, code_hash text not null,
+  expires_at timestamptz not null, used_at timestamptz,
+  created_at timestamptz not null default now());
+alter table public.otp_codes enable row level security;
+-- No public policies: only Edge Function service role can access.
