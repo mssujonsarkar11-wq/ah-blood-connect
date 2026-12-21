@@ -598,7 +598,7 @@ body{padding-bottom:24px}
           <div class="tick" aria-hidden="true">✓</div>
           <h4>নিবন্ধন সফল হয়েছে</h4>
           <p id="regSuccessText"></p>
-          <a class="btn btn-red" href="../#my-dashboard" style="margin-right:8px">আমার ড্যাশবোর্ডে যান</a><button class="btn btn-soft" type="button" id="regAgain">আরেকজন রক্তদাতা নিবন্ধন করুন</button>
+          <a class="btn btn-red" href="../profile/" style="margin-right:8px">আমার প্রোফাইলে যান</a><button class="btn btn-soft" type="button" id="regAgain">আরেকজন রক্তদাতা নিবন্ধন করুন</button>
         </div>
       </form>
 </main>
@@ -1050,14 +1050,14 @@ function initRegister(){
      /* register page: no homepage lists to refresh */
      reg.reset();regPhotoData=null;refreshRegPreview();adaptRole();
      /* account toiri + login session; dashboard-e niye jao */
-     accountReady.then(function(){setTimeout(function(){location.href="../#my-dashboard";},1400);});
+     accountReady.then(function(){setTimeout(function(){location.href="../profile/";},1400);});
      reg.querySelector('[name="group"]').value="";reg.querySelector('[name="district"]').value="";
      fillUpazilas(reg.querySelector('[name="upazila"]'),"");
      goStep(1);
      $("#regWizard").style.display="none";
      $("#regSuccessText").textContent=role==="receiver"?
-       "ধন্যবাদ "+d.name+"। মোবাইল নম্বর যাচাই হয়েছে, রক্তগ্রহীতা হিসেবে আপনার অ্যাকাউন্ট তৈরি হয়েছে এবং আপনি লগইন আছেন। পরে লগইন করতে রেজিস্ট্রেশনের পাসওয়ার্ড ব্যবহার করুন। আপনার ড্যাশবোর্ডে নিয়ে যাওয়া হচ্ছে…":
-       "ধন্যবাদ "+d.name+"। মোবাইল নম্বর যাচাই হয়েছে, আপনার অ্যাকাউন্ট তৈরি হয়েছে এবং আপনি লগইন আছেন। পরে লগইন করতে রেজিস্ট্রেশনের পাসওয়ার্ড ব্যবহার করুন। আমাদের টিম তথ্য যাচাই করবে; Admin Approval-এর পর Verified Badge যুক্ত হবে। আপনার ড্যাশবোর্ডে নিয়ে যাওয়া হচ্ছে…";
+       "ধন্যবাদ "+d.name+"। মোবাইল নম্বর যাচাই হয়েছে, রক্তগ্রহীতা হিসেবে আপনার অ্যাকাউন্ট তৈরি হয়েছে এবং আপনি লগইন আছেন। পরে লগইন করতে রেজিস্ট্রেশনের পাসওয়ার্ড ব্যবহার করুন। আপনার প্রোফাইলে নিয়ে যাওয়া হচ্ছে…":
+       "ধন্যবাদ "+d.name+"। মোবাইল নম্বর যাচাই হয়েছে, আপনার অ্যাকাউন্ট তৈরি হয়েছে এবং আপনি লগইন আছেন। পরে লগইন করতে রেজিস্ট্রেশনের পাসওয়ার্ড ব্যবহার করুন। আমাদের টিম তথ্য যাচাই করবে; Admin Approval-এর পর Verified Badge যুক্ত হবে। আপনার প্রোফাইলে নিয়ে যাওয়া হচ্ছে…";
      $("#regSuccess").classList.add("on");
      toast(role==="receiver"?"রক্তগ্রহীতা নিবন্ধন সফল হয়েছে।":"নিবন্ধন সফল হয়েছে। যাচাইয়ের পর Verified Badge যুক্ত হবে।");
      reg.scrollIntoView({behavior:"smooth",block:"start"});
@@ -1125,7 +1125,7 @@ document.addEventListener("DOMContentLoaded",initRegister);
    box.style.display="block";
    box.innerHTML="আপনি ইতিমধ্যে লগইন আছেন"+(s.name?" ("+String(s.name).replace(/</g,"&lt;")+")":"")+
      "। আবার রেজিস্ট্রেশন করতে হবে না। "+
-     '<a href="../#my-dashboard"><b>আমার ড্যাশবোর্ডে যান</b></a> · '+
+     '<a href="../profile/"><b>আমার প্রোফাইলে যান</b></a> · '+
      '<a href="#" id="regLogout"><b>লগআউট করুন</b></a>';
    document.getElementById("regLogout").addEventListener("click",function(ev){
      ev.preventDefault();AH_AUTH.logout();location.reload();});

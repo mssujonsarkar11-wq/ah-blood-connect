@@ -80,8 +80,8 @@ if(s){
   already.innerHTML="আপনি ইতিমধ্যে লগইন আছেন"+(s.name?" ("+s.name.replace(/</g,"&lt;")+")":"")+
     "। আবার রেজিস্ট্রেশন করতে হবে না।";
   already.classList.add("on");
-  var go=document.createElement("a");go.className="btn";go.href="../#my-dashboard";
-  go.textContent="আমার ড্যাশবোর্ডে যান";go.style.marginBottom="10px";
+  var go=document.createElement("a");go.className="btn";go.href="../profile/";
+  go.textContent="আমার প্রোফাইলে যান";go.style.marginBottom="10px";
   form.parentNode.insertBefore(go,form);
   var out=document.createElement("button");out.className="btn btn-soft";out.type="button";
   out.textContent="লগআউট করুন";
@@ -95,7 +95,7 @@ form.addEventListener("submit",function(ev){
   if(!pw){showErr("পাসওয়ার্ড দিন।");return;}
   btn.disabled=true;btn.textContent="লগইন হচ্ছে…";
   AH_AUTH.login(phone,pw).then(function(r){
-    if(r.ok){location.href="../#my-dashboard";return;}
+    if(r.ok){location.href="../profile/";return;}
     btn.disabled=false;btn.textContent="লগইন করুন";
     showErr(r.reason==="wrong_password"
       ?"পাসওয়ার্ড সঠিক নয়। আবার চেষ্টা করুন।"

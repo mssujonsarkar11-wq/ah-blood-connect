@@ -546,18 +546,6 @@ body.reg-focus .toast{bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var
   </section>
 
 
-  <section id="my-dashboard" aria-label="আমার ড্যাশবোর্ড">
-    <div style="max-width:760px;margin:0 auto">
-      <div class="card panel" id="dashboard">
-        <h3>আমার প্রোফাইল</h3>
-        <form id="lookupForm" style="display:none">
-          <input name="phone" inputmode="tel" placeholder="01XXXXXXXXX">
-        </form>
-        <div id="selfEditBox"></div>
-        <p class="note" id="dashAuthNote"><a href="login/"><b>লগইন করুন</b></a> · <a href="register/"><b>রেজিস্ট্রেশন করুন</b></a></p>
-      </div>
-    </div>
-  </section>
 
   <section id="how">
     <div class="sec-head"><div><h2>কীভাবে কাজ করে (How It Works)</h2></div></div>
@@ -1691,7 +1679,7 @@ function init(){
    }
  });
 
- $("#lookupForm").addEventListener("submit",function(ev){
+ var lookupForm=$("#lookupForm");if(lookupForm)lookupForm.addEventListener("submit",function(ev){
    ev.preventDefault();
    var phone=cleanPhone(new FormData(this).get("phone"));
    var d=state.donors.filter(function(x){return x.phone===phone;})[0];
@@ -1721,6 +1709,7 @@ function myRequestsHtml(d){
  }).join("");
 }
 function renderSelfEdit(){
+ if(!$("#selfEditBox"))return;
  var d=findDonor(selfDonorId);if(!d)return;
  var area=[d.currentArea||d.area,d.currentCity||d.district].filter(Boolean).join(", ");
  var availLabel={available:"Available · রক্ত দিতে আগ্রহী",unavailable:"Unavailable · সাময়িকভাবে পারব না",not_confirmed:"Not Confirmed · নিশ্চিত নই"}[availabilityOf(d).key];
@@ -2096,7 +2085,7 @@ function esc(t){return String(t||"").replace(/</g,"&lt;");}
 function applyAuthUI(){
   var s=window.AH_AUTH&&AH_AUTH.session();
   document.querySelectorAll("[data-auth-register]").forEach(function(a){
-    if(s){a.textContent="আমার প্রোফাইল";a.setAttribute("href","#my-dashboard");}
+    if(s){a.textContent="আমার প্রোফাইল";a.setAttribute("href","profile/");}
   });
   document.querySelectorAll("[data-auth-login]").forEach(function(a){
     if(s){a.textContent="লগআউট করুন";a.setAttribute("href","#");
