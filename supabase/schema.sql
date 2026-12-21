@@ -203,3 +203,15 @@ grant select, insert, update, delete on public.receivers to authenticated;
 -- until then registration safely saves DOB inside donors.note):
 -- alter table public.donors add column if not exists date_of_birth date;
 -- alter table public.receivers add column if not exists date_of_birth date;
+
+
+-- ============================================================
+-- Current location (বর্তমান ঠিকানা) — optional, run once before
+-- Public Launch if you want it as real columns (site already
+-- stores it safely in donors.note as "বর্তমানে: ..." until then):
+--   alter table public.donors add column if not exists current_city text;
+--   alter table public.donors add column if not exists current_area text;
+--   alter table public.receivers add column if not exists current_city text;
+--   alter table public.receivers add column if not exists current_area text;
+-- Then add current_city/current_area to the donor_public view.
+-- ============================================================

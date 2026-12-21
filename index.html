@@ -452,7 +452,8 @@ body.reg-focus .toast{bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var
   <div class="nav-links" id="navLinks">
     <a class="link" href="#urgent">জরুরি রক্তের অনুরোধ</a>
     <a class="link" href="#donors">রক্তদাতা খুঁজুন</a>
-    <a class="link" href="register/">রক্তদাতা হিসেবে যুক্ত হোন</a>
+    <a class="link" href="register/" data-auth-register>রক্তদাতা হিসেবে যুক্ত হোন</a>
+    <a class="link" href="login/" data-auth-login>লগইন করুন</a>
     <a class="link" href="#guidelines">তথ্য ও নির্দেশনা</a>
   </div>
   <a class="nav-cta" href="#emergency">জরুরি রক্তের অনুরোধ</a>
@@ -468,7 +469,7 @@ body.reg-focus .toast{bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var
       <div class="cta-row">
         <a class="btn btn-gold" href="#emergency">জরুরি রক্তের অনুরোধ</a>
         <a class="btn btn-ghost" href="#donors">রক্তদাতা খুঁজুন</a>
-        <a class="btn btn-ghost" href="register/">রক্তদাতা হিসেবে যুক্ত হোন</a>
+        <a class="btn btn-ghost" href="register/" data-auth-register>রক্তদাতা হিসেবে যুক্ত হোন</a>
       </div>
       <p class="hero-note"><span>নারী রক্তদাতাদের মোবাইল নম্বর প্রকাশ করা হয় না; প্রয়োজনে আমাদের টিম যোগাযোগ করিয়ে দেয়।</span></p>
     </div>
@@ -525,7 +526,7 @@ body.reg-focus .toast{bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var
       <div class="form-grid form-grid-4">
         <label class="f"><span>জেলা</span><select id="fDistrict"></select></label>
         <label class="f"><span>উপজেলা</span><select id="fUpazila"></select></label>
-        <label class="f"><span>নাম অথবা এলাকা</span><input id="fText" type="search" placeholder="যেমন: মিঠাপুকুর"></label>
+        <label class="f"><span>নাম অথবা এলাকা</span><input id="fText" type="search" placeholder="যেমন: মিঠাপুকুর, ঢাকা"></label>
         <label class="f"><span>ক্রম অনুযায়ী সাজান</span><select id="fSort">
           <option value="ready">প্রস্তুত রক্তদাতা আগে</option>
           <option value="total">সর্বাধিক রক্তদানকারী আগে</option>
@@ -555,7 +556,7 @@ body.reg-focus .toast{bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var
           <button class="btn btn-em" type="submit" style="width:100%;margin-top:12px">আমার প্রোফাইল দেখুন</button>
         </form>
         <div id="selfEditBox" style="margin-top:16px"></div>
-        <p class="note">Demo Mode-এ নমুনা প্রোফাইলের নম্বর ব্যবহার করে পরীক্ষা করা যাবে (যেমন 01700-000001)। Public Launch-এর পর মোবাইলে যাচাইকরণ কোড (OTP) দিয়ে নিরাপদ লগইন চালু করা হবে — তার আগে অন্যের তথ্য পরিবর্তন করা যাবে না।</p>
+        <p class="note" id="dashAuthNote">রেজিস্ট্রেশন করা থাকলে <a href="login/"><b>লগইন করুন</b></a> — লগইন থাকলে প্রোফাইল সরাসরি এখানে খুলবে, আবার রেজিস্ট্রেশন করতে হবে না। Demo / Pre-launch Login এই ডিভাইসেই থাকে; Public Launch-এর পর মোবাইলে OTP দিয়ে যেকোনো ডিভাইস থেকে নিরাপদ লগইন চালু হবে।</p>
       </div>
     </div>
   </section>
@@ -710,7 +711,7 @@ body.reg-focus .toast{bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var
 <div class="bottom-bar">
   <a class="bb-red" href="#emergency">জরুরি রক্তের অনুরোধ</a>
   <a class="bb-soft" href="#donors">রক্তদাতা খুঁজুন</a>
-  <a class="bb-gold" href="register/">রক্তদাতা হিসেবে যুক্ত হোন</a>
+  <a class="bb-gold" href="register/" data-auth-register>রক্তদাতা হিসেবে যুক্ত হোন</a>
 </div>
 
 <div class="modal-back" id="modalBack" role="dialog" aria-modal="true"><div class="modal" id="modalBox"></div></div>
@@ -748,10 +749,10 @@ function seed(){
  return {
   notice:"আসন্ন রক্তদান ক্যাম্পের রেজিস্ট্রেশন চলছে। অংশগ্রহণের সময় পরিচয়পত্র সঙ্গে আনুন এবং হালকা খাবার খেয়ে আসুন।",
   donors:[
-   {id:1,name:"আরিফুল ইসলাম",group:"O+",gender:"male",district:"রংপুর",upazila:"মিঠাপুকুর",area:"কলেজ রোড",phone:"01700000001",last:daysAgoDate(140),total:12,verified:true,platelet:true,paused:false,hideNumber:false,note:"সন্ধ্যার পর যোগাযোগ করলে সুবিধা হয়",demo:true,photo:null},
+   {id:1,name:"আরিফুল ইসলাম",group:"O+",gender:"male",district:"রংপুর",upazila:"মিঠাপুকুর",area:"কলেজ রোড",phone:"01700000001",last:daysAgoDate(140),total:12,verified:true,platelet:true,paused:false,hideNumber:false,note:"সন্ধ্যার পর যোগাযোগ করলে সুবিধা হয়",currentCity:"ঢাকা",currentArea:"মিরপুর",demo:true,photo:null},
    {id:2,name:"ফারহানা আক্তার",group:"A+",gender:"female",district:"রংপুর",upazila:"রংপুর সদর",area:"ধাপ",phone:"01700000002",last:daysAgoDate(100),total:4,verified:true,platelet:false,paused:false,hideNumber:true,note:"",demo:true,photo:null},
    {id:3,name:"রাকিবুল হাসান",group:"B+",gender:"male",district:"রংপুর",upazila:"বদরগঞ্জ",area:"বাজার পাড়া",phone:"01700000003",last:daysAgoDate(45),total:6,verified:true,platelet:false,paused:false,hideNumber:false,note:"",demo:true,photo:null},
-   {id:4,name:"তানভীর আহমেদ",group:"O-",gender:"male",district:"দিনাজপুর",upazila:"দিনাজপুর সদর",area:"বালুবাড়ী",phone:"01700000004",last:daysAgoDate(200),total:21,verified:true,platelet:true,paused:false,hideNumber:false,note:"এই গ্রুপের রক্ত সহজে পাওয়া যায় না। জরুরি প্রয়োজনে যেকোনো সময় যোগাযোগ করতে পারেন।",demo:true,photo:null},
+   {id:4,name:"তানভীর আহমেদ",group:"O-",gender:"male",district:"দিনাজপুর",upazila:"দিনাজপুর সদর",area:"বালুবাড়ী",phone:"01700000004",last:daysAgoDate(200),total:21,verified:true,platelet:true,paused:false,hideNumber:false,note:"এই গ্রুপের রক্ত সহজে পাওয়া যায় না। জরুরি প্রয়োজনে যেকোনো সময় যোগাযোগ করতে পারেন।",currentCity:"চট্টগ্রাম",currentArea:"আগ্রাবাদ",demo:true,photo:null},
    {id:5,name:"শারমিন সুলতানা",group:"AB+",gender:"female",district:"দিনাজপুর",upazila:"পার্বতীপুর",area:"স্টেশন রোড",phone:"01700000005",last:daysAgoDate(160),total:3,verified:false,platelet:false,paused:false,hideNumber:true,note:"",demo:true,photo:null},
    {id:6,name:"মেহেদী হাসান",group:"A-",gender:"male",district:"কুড়িগ্রাম",upazila:"কুড়িগ্রাম সদর",area:"পুরাতন বাজার",phone:"01700000006",last:null,total:0,verified:true,platelet:false,paused:false,hideNumber:false,note:"এবারই প্রথম রক্ত দিতে আগ্রহী।",demo:true,photo:null},
    {id:7,name:"নুসরাত জাহান",group:"O+",gender:"female",district:"কুড়িগ্রাম",upazila:"উলিপুর",area:"থানা রোড",phone:"01700000007",last:daysAgoDate(130),total:5,verified:true,platelet:true,paused:false,hideNumber:true,note:"",demo:true,photo:null},
@@ -951,6 +952,12 @@ function renderRequests(){
  }).join("");
 }
 
+function currentLoc(d){
+ if(d.currentCity)return d.currentCity+(d.currentArea?" · "+d.currentArea:"");
+ var m=String(d.note||"").match(/বর্তমানে:\s*([^·]+)/);
+ if(m)return m[1].trim();
+ return d.district||"";
+}
 function donorCard(d){
  var e=eligibility(d), rare=d.group.indexOf("-")>0, b=badge(d.total,d.verified);
  var contact="";
@@ -968,7 +975,8 @@ function donorCard(d){
   '<div class="donor-head"><div class="photo-wrap">'+photoImg(d,"donor-photo")+
    '<span class="status-dot '+e.state+'" title="'+esc(e.label)+'"></span></div>'+
    '<div class="donor-name"><h3>'+esc(d.name)+(d.verified?VERIFIED:"")+'</h3>'+
-   '<div class="donor-loc">'+PIN+'<span>'+esc(d.upazila)+', '+esc(d.district)+(d.area?" · "+esc(d.area):"")+'</span></div>'+
+   '<div class="donor-loc">'+PIN+'<span>স্থায়ী: '+esc(d.upazila)+', '+esc(d.district)+(d.area?" · "+esc(d.area):"")+'</span></div>'+
+   '<div class="donor-loc"><span style="font-weight:700;color:var(--red-dark)">বর্তমানে: '+esc(currentLoc(d))+'</span></div>'+
    '</div></div>'+
   '<div class="donor-stats">'+
    '<div><b>'+d.group+'</b><span>রক্তের গ্রুপ</span></div>'+
@@ -996,18 +1004,24 @@ function filteredDonors(){
     if(filters.compat){ if(COMPAT[filters.group].indexOf(d.group)<0)return false; }
     else if(d.group!==filters.group)return false;
   }
-  if(filters.district&&d.district!==filters.district)return false;
+  if(filters.district&&d.district!==filters.district&&currentLoc(d).indexOf(filters.district)<0)return false;
   if(filters.upazila&&d.upazila!==filters.upazila)return false;
   if(filters.platelet&&!d.platelet)return false;
   if(filters.verified&&!d.verified)return false;
   if(filters.ready&&!eligibility(d).ready)return false;
   if(filters.text){
-    var hay=(d.name+" "+d.district+" "+d.upazila+" "+(d.area||"")).toLowerCase();
+    var hay=(d.name+" "+d.district+" "+d.upazila+" "+(d.area||"")+" "+currentLoc(d)).toLowerCase();
     if(hay.indexOf(filters.text.toLowerCase())<0)return false;
   }
   return true;
  });
  list.sort(function(a,b){
+   var q=(filters.district||filters.text||"").toLowerCase();
+   if(q){
+     var ca=currentLoc(a).toLowerCase().indexOf(q)>-1?0:1,
+         cb=currentLoc(b).toLowerCase().indexOf(q)>-1?0:1;
+     if(ca!==cb)return ca-cb;
+   }
    if(filters.sort==="total")return b.total-a.total;
    if(filters.sort==="name")return a.name.localeCompare(b.name,"bn");
    if(filters.sort==="verified"&&a.verified!==b.verified)return a.verified?-1:1;
@@ -1136,7 +1150,8 @@ function profileModal(id){
  var e=eligibility(d), b=badge(d.total,d.verified), nb=nextBadge(d.total);
  openModal('<div class="profile-hero">'+photoImg(d,"")+
   '<div><h3 style="margin:0;display:flex;gap:6px;align-items:center;flex-wrap:wrap">'+esc(d.name)+(d.verified?VERIFIED:"")+'</h3>'+
-  '<div class="donor-loc">'+PIN+'<span>'+esc(d.upazila)+', '+esc(d.district)+(d.area?" · "+esc(d.area):"")+'</span></div>'+
+  '<div class="donor-loc">'+PIN+'<span>স্থায়ী: '+esc(d.upazila)+', '+esc(d.district)+(d.area?" · "+esc(d.area):"")+'</span></div>'+
+  '<div class="donor-loc"><span style="font-weight:700;color:var(--red-dark)">বর্তমানে: '+esc(currentLoc(d))+'</span></div>'+
   '<div class="pill-row" style="margin-top:7px"><span class="pill red">'+d.group+'</span>'+
   (b?'<span class="pill '+b.cls+'">'+b.label+'</span>':"")+
   (d.platelet?'<span class="pill em">প্লাটিলেট দিতে প্রস্তুত</span>':"")+
@@ -1732,11 +1747,13 @@ function renderSelfEdit(){
       :'<option value="no"'+(!d.hideNumber?" selected":"")+'>প্রয়োজনে নম্বর প্রদর্শিত হবে</option>'+
        '<option value="yes"'+(d.hideNumber?" selected":"")+'>গোপন থাকুক — টিম যোগাযোগ করিয়ে দেবে</option>')+
     '</select></label>'+
-  '<label class="f"><span>জেলা</span><select name="district">'+
+  '<label class="f"><span>স্থায়ী জেলা</span><select name="district">'+
     Object.keys(DISTRICTS).map(function(x){return '<option'+(x===d.district?" selected":"")+'>'+x+'</option>';}).join("")+'</select></label>'+
-  '<label class="f"><span>উপজেলা</span><select name="upazila">'+
+  '<label class="f"><span>স্থায়ী উপজেলা</span><select name="upazila">'+
     DISTRICTS[d.district].map(function(x){return '<option'+(x===d.upazila?" selected":"")+'>'+x+'</option>';}).join("")+'</select></label>'+
-  '<label class="f"><span>এলাকা</span><input name="area" value="'+esc(d.area||"")+'"></label>'+
+  '<label class="f"><span>স্থায়ী এলাকা</span><input name="area" value="'+esc(d.area||"")+'"></label>'+
+  '<label class="f"><span>বর্তমানে যে শহর / জেলায় আছেন</span><input name="currentCity" value="'+esc(d.currentCity||currentLoc(d))+'" placeholder="যেমন: ঢাকা"></label>'+
+  '<label class="f"><span>বর্তমান এলাকা</span><input name="currentArea" value="'+esc(d.currentArea||"")+'" placeholder="যেমন: মিরপুর"></label>'+
   '<label class="f full"><span>প্রোফাইলে প্রদর্শিত বার্তা</span><input name="note" value="'+esc(d.note||"")+'" placeholder="যেমন: সন্ধ্যার পর যোগাযোগ করুন"></label>'+
   '</div>'+
   '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">'+
@@ -1774,6 +1791,9 @@ function renderSelfEdit(){
    if(d.gender!=="female")d.hideNumber=f.get("hide")==="yes";
    d.district=f.get("district");d.upazila=f.get("upazila");
    d.area=f.get("area")||"";d.note=f.get("note")||"";
+   d.currentCity=String(f.get("currentCity")||"").trim()||d.district;
+   d.currentArea=String(f.get("currentArea")||"").trim();
+   d.sameCurrent=d.currentCity===d.district;
    renderAll();renderSelfEdit();toast("পরিবর্তন সংরক্ষণ করা হয়েছে");
  });
  var hf=$("#historyForm");
@@ -2113,6 +2133,77 @@ var QR_MATRIX=["111111101110010110001001001111111", "100000100110111010011010101
   window.addEventListener("hashchange",hashFocus);hashFocus();
   var form=document.getElementById("registerForm");
   if(form)form.addEventListener("focusin",function(){setFocus(true);});
+})();
+</script>
+<script src="assets/auth.js"></script>
+<script>
+(function(){
+"use strict";
+function esc(t){return String(t||"").replace(/</g,"&lt;");}
+function applyAuthUI(){
+  var s=window.AH_AUTH&&AH_AUTH.session();
+  document.querySelectorAll("[data-auth-register]").forEach(function(a){
+    if(s){a.textContent="আমার প্রোফাইল";a.setAttribute("href","#my-dashboard");}
+  });
+  document.querySelectorAll("[data-auth-login]").forEach(function(a){
+    if(s){a.textContent="লগআউট করুন";a.setAttribute("href","#");
+      a.addEventListener("click",function(ev){ev.preventDefault();AH_AUTH.logout();location.reload();});}
+  });
+  if(!s)return;
+  /* registered profile ei device-e thakle donor list-e boshao jate dashboard pay */
+  var acc=AH_AUTH.account(s.phone);
+  if(acc&&acc.profile&&typeof state!=="undefined"&&state.donors&&
+     !state.donors.some(function(d){return d.phone===s.phone;})){
+    var prof=Object.assign({},acc.profile);
+    if(!prof.id)prof.id=900000+Math.floor(Math.random()*9999);
+    if(prof.role!=="receiver")state.donors.unshift(prof);
+    if(typeof renderAll==="function")renderAll();
+  }
+  var form=document.getElementById("lookupForm");
+  if(form){
+    var input=form.querySelector('[name="phone"]');
+    if(input)input.value=s.phone;
+    var note=document.getElementById("dashAuthNote");
+    if(note)note.innerHTML="আপনি লগইন আছেন"+(s.name?" ("+esc(s.name)+")":"")+
+      " — আপনার প্রোফাইল নিচে দেখানো হচ্ছে। "+
+      '<a href="#" id="dashLogout"><b>লগআউট করুন</b></a>';
+    var lo=document.getElementById("dashLogout");
+    if(lo)lo.addEventListener("click",function(ev){ev.preventDefault();AH_AUTH.logout();location.reload();});
+    /* profile auto-open (once) */
+    if(window.__ahOpened)return;window.__ahOpened=true;
+    setTimeout(function(){
+      if(typeof state!=="undefined"&&state.donors.some(function(d){return d.phone===s.phone;})){
+        form.dispatchEvent(new Event("submit",{cancelable:true}));
+      }else{
+        var box=document.getElementById("selfEditBox");
+        if(box)box.innerHTML='<div class="elig green">স্বাগতম'+(s.name?", "+esc(s.name):"")+
+          '। আপনার অ্যাকাউন্ট তৈরি ও লগইন সম্পন্ন। তথ্য যাচাইয়ের পর Verified Badge যুক্ত হবে; '+
+          'রক্তের প্রয়োজন হলে জরুরি রক্তের অনুরোধ পাঠান।</div>';
+      }
+    },600);
+  }
+  /* dashboard edit/delete account-e sync */
+  var box2=document.getElementById("selfEditBox");
+  if(box2&&!window.__ahSync){window.__ahSync=true;
+    box2.addEventListener("submit",function(){
+      setTimeout(function(){
+        var d=(typeof state!=="undefined")&&state.donors.filter(function(x){return x.phone===s.phone;})[0];
+        if(d)AH_AUTH.syncProfile(d);
+      },50);
+    },true);
+    box2.addEventListener("click",function(ev){
+      if(ev.target&&ev.target.id==="deleteBtn"){
+        setTimeout(function(){
+          var still=(typeof state!=="undefined")&&state.donors.some(function(x){return x.phone===s.phone;});
+          if(!still){AH_AUTH.deleteAccount();setTimeout(function(){location.reload();},800);}
+        },100);
+      }
+    },true);
+  }
+}
+function boot(){[300,1200,2500,4500].forEach(function(t){setTimeout(applyAuthUI,t);});}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);
+else boot();
 })();
 </script>
 </body>

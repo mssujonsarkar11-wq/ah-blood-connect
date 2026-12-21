@@ -453,6 +453,8 @@ body{padding-bottom:24px}
 </div></header>
 <main class="reg-main">
 <h1>রেজিস্ট্রেশন করুন</h1>
+<div id="alreadyLoggedIn" role="status" style="display:none;background:var(--green-soft);color:var(--green);border-radius:12px;padding:14px 16px;margin-bottom:14px;font-weight:600"></div>
+<p style="margin:0 0 14px;color:var(--muted)">আগে রেজিস্ট্রেশন করে থাকলে আবার রেজিস্ট্রেশন করতে হবে না — <a href="../login/"><b>লগইন করুন</b></a></p>
 <form class="card panel" id="registerForm" novalidate>
         <div class="ms-alert" id="regAlert" role="alert"></div>
         <div id="regWizard">
@@ -494,6 +496,12 @@ body{padding-bottom:24px}
             <label class="f"><span>জন্ম তারিখ <span class="req">*</span></span>
                 <input name="dob" type="date" required autocomplete="bday">
                 <small class="ferr" data-err="dob" role="alert"></small></label>
+              <label class="f"><span>পাসওয়ার্ড তৈরি করুন <span class="req">*</span></span>
+                <input name="password" type="password" required autocomplete="new-password" placeholder="কমপক্ষে ৬ অক্ষর — পরে লগইনে লাগবে">
+                <small class="ferr" data-err="password" role="alert"></small></label>
+              <label class="f"><span>পাসওয়ার্ড আবার দিন <span class="req">*</span></span>
+                <input name="password2" type="password" required autocomplete="new-password" placeholder="একই পাসওয়ার্ড আবার লিখুন">
+                <small class="ferr" data-err="password2" role="alert"></small></label>
             </div>
           </div>
 
@@ -517,16 +525,40 @@ body{padding-bottom:24px}
           </div>
 
           <div class="ms-panel" data-step="3">
+            <p style="font-weight:700;margin:0 0 10px">স্থায়ী ঠিকানা</p>
             <div class="form-grid">
-              <label class="f"><span>জেলা <span class="req">*</span></span>
+              <label class="f"><span>স্থায়ী জেলা <span class="req">*</span></span>
                 <select name="district" required></select>
                 <small class="ferr" data-err="district" role="alert"></small></label>
-              <label class="f"><span>উপজেলা <span class="req">*</span></span>
+              <label class="f"><span>স্থায়ী উপজেলা <span class="req">*</span></span>
                 <select name="upazila" required></select>
                 <small class="ferr" data-err="upazila" role="alert"></small></label>
-              <label class="f full"><span>এলাকা বা গ্রাম (ঐচ্ছিক)</span>
+              <label class="f full"><span>স্থায়ী এলাকা বা গ্রাম (ঐচ্ছিক)</span>
                 <input name="area" placeholder="যেমন: কলেজ রোড"></label>
             </div>
+            <p style="font-weight:700;margin:16px 0 10px">বর্তমান ঠিকানা</p>
+            <label style="display:flex;gap:8px;align-items:center;font-weight:600;margin-bottom:12px">
+              <input type="checkbox" name="sameCurrent" checked style="width:20px;height:20px">
+              বর্তমানে স্থায়ী ঠিকানাতেই আছি</label>
+            <div class="form-grid" id="currentLocFields" style="display:none">
+              <label class="f"><span>বর্তমানে যে শহর / জেলায় আছেন <span class="req">*</span></span>
+                <input name="currentCity" list="cityList" placeholder="যেমন: ঢাকা, চট্টগ্রাম, রংপুর">
+                <datalist id="cityList">
+                  <option value="ঢাকা"></option><option value="চট্টগ্রাম"></option>
+                  <option value="খুলনা"></option><option value="রাজশাহী"></option>
+                  <option value="সিলেট"></option><option value="বরিশাল"></option>
+                  <option value="কুমিল্লা"></option><option value="নারায়ণগঞ্জ"></option>
+                  <option value="গাজীপুর"></option><option value="ময়মনসিংহ"></option>
+                  <option value="রংপুর"></option><option value="দিনাজপুর"></option>
+                  <option value="কুড়িগ্রাম"></option><option value="গাইবান্ধা"></option>
+                  <option value="নীলফামারী"></option><option value="লালমনিরহাট"></option>
+                  <option value="ঠাকুরগাঁও"></option><option value="পঞ্চগড়"></option>
+                </datalist>
+                <small class="ferr" data-err="currentCity" role="alert"></small></label>
+              <label class="f"><span>বর্তমান এলাকা (ঐচ্ছিক)</span>
+                <input name="currentArea" placeholder="যেমন: মিরপুর, উত্তরা"></label>
+            </div>
+            <p style="color:var(--muted);font-size:.88rem;margin:10px 0 0">অন্য শহরে থাকলে বর্তমান ঠিকানা দিন — রক্তের প্রয়োজনে কাছের এলাকার রক্তদাতা আগে দেখানো হবে। পরে ড্যাশবোর্ড থেকে যেকোনো সময় বদলাতে পারবেন।</p>
           </div>
 
           <div class="ms-panel" data-step="4">
@@ -552,7 +584,7 @@ body{padding-bottom:24px}
           <div class="tick" aria-hidden="true">✓</div>
           <h4>নিবন্ধন সফল হয়েছে</h4>
           <p id="regSuccessText"></p>
-          <a class="btn btn-red" href="../" style="margin-right:8px">হোম পেজে যান</a><button class="btn btn-soft" type="button" id="regAgain">আরেকজন রক্তদাতা নিবন্ধন করুন</button>
+          <a class="btn btn-red" href="../#my-dashboard" style="margin-right:8px">আমার ড্যাশবোর্ডে যান</a><button class="btn btn-soft" type="button" id="regAgain">আরেকজন রক্তদাতা নিবন্ধন করুন</button>
         </div>
       </form>
 </main>
@@ -779,6 +811,13 @@ function initRegister(){
  reg.querySelectorAll('[name="role"]').forEach(function(r){
    r.addEventListener("change",adaptRole);});
  adaptRole();
+ (function(){
+   var cb=reg.querySelector('[name="sameCurrent"]'),box=document.getElementById("currentLocFields");
+   if(cb&&box)cb.addEventListener("change",function(){
+     box.style.display=cb.checked?"none":"";
+     if(cb.checked)setErr("currentCity","");
+   });
+ })();
  var neverBox=reg.querySelector('[name="neverDonated"]');
  function syncNever(){var pc=regField("prevCount");pc.disabled=neverBox.checked;if(neverBox.checked)pc.value="0";setErr("prevCount","");}
  neverBox.addEventListener("change",syncNever);
@@ -800,6 +839,8 @@ function initRegister(){
      var dobV=regField("dob").value, dobAge=dobV?Math.floor((Date.now()-new Date(dobV+"T00:00:00"))/(365.25*86400000)):-1;
      chk("dob",!!dobV&&dobAge>=0&&dobAge<=120,"সঠিক জন্ম তারিখ দিন।");
      if(dobV&&regRole()!=="receiver")chk("dob",dobAge>=18&&dobAge<=60,"রক্তদাতা হিসেবে বয়স ১৮ থেকে ৬০ বছরের মধ্যে হতে হবে।");
+     chk("password",regField("password").value.length>=6,"লগইনের জন্য কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন।");
+     chk("password2",regField("password2").value===regField("password").value&&regField("password2").value.length>=6,"দুইবার দেওয়া পাসওয়ার্ড এক নয়।");
    }else if(n===2){
      chk("group",GROUPS.indexOf(regField("group").value)>-1,"রক্তের গ্রুপ নির্বাচন করুন।");
      var last=regField("last").value;
@@ -807,8 +848,10 @@ function initRegister(){
      var pc=regField("prevCount").value;
      chk("prevCount",pc===""||(/^\d+$/.test(pc)&&+pc<=200),"আগে কতবার রক্ত দিয়েছেন সঠিক সংখ্যায় লিখুন (0–200)।");
    }else if(n===3){
-     chk("district",!!regField("district").value,"জেলা নির্বাচন করুন।");
-     chk("upazila",!!regField("upazila").value,"উপজেলা নির্বাচন করুন।");
+     chk("district",!!regField("district").value,"স্থায়ী জেলা নির্বাচন করুন।");
+     chk("upazila",!!regField("upazila").value,"স্থায়ী উপজেলা নির্বাচন করুন।");
+     if(!reg.querySelector('[name="sameCurrent"]').checked)
+       chk("currentCity",regField("currentCity").value.trim().length>=2,"বর্তমানে যে শহর / জেলায় আছেন তা লিখুন।");
    }else if(n===4){
      chk("consent",regField("consent").checked,"নিবন্ধনের জন্য সম্মতি দেওয়া আবশ্যক।");
    }
@@ -831,9 +874,11 @@ function initRegister(){
     reviewRow("আগে রক্তদান",reg.querySelector('[name="neverDonated"]').checked||!(+regField("prevCount").value)?"এর আগে দেই নাই":bn(regField("prevCount").value)+" বার (নিজের দেওয়া তথ্য, যাচাই হয়নি)")+
     reviewRow("বর্তমান অবস্থা",avail[regField("availability").value])+
     reviewRow("প্লাটিলেট",regField("platelet").value==="yes"?"দিতে প্রস্তুত":"না / নিশ্চিত নই"))+
-    reviewRow("জেলা",regField("district").value)+
-    reviewRow("উপজেলা",regField("upazila").value)+
-    reviewRow("এলাকা বা গ্রাম",regField("area").value.trim())+
+    reviewRow("স্থায়ী ঠিকানা",regField("upazila").value+", "+regField("district").value+
+      (regField("area").value.trim()?" · "+regField("area").value.trim():""))+
+    reviewRow("বর্তমানে",reg.querySelector('[name="sameCurrent"]').checked
+      ?"স্থায়ী ঠিকানাতেই আছেন"
+      :regField("currentCity").value.trim()+(regField("currentArea").value.trim()?" · "+regField("currentArea").value.trim():""))+
     reviewRow("ছবি",regPhotoData?"যুক্ত করা হয়েছে":"দেওয়া হয়নি")+
     "</dl>";
  }
@@ -873,10 +918,13 @@ function initRegister(){
    var f=new FormData(this),phone=cleanPhone(f.get("phone")),role=regRole();
    if(role!=="receiver"&&state.donors.some(function(d){return d.phone===phone;})){
      goStep(1);
-     setErr("phone","এই নম্বরে ইতিমধ্যে রেজিস্ট্রেশন রয়েছে। ‘আমার ড্যাশবোর্ড’ অংশ থেকে তথ্য হালনাগাদ করুন।");
+     setErr("phone","এই নম্বরে ইতিমধ্যে রেজিস্ট্রেশন রয়েছে। আবার রেজিস্ট্রেশন না করে লগইন করুন।");
      regField("phone").focus();return;}
    var d={id:state.nextId++,role:role,name:String(f.get("name")).trim(),group:f.get("group"),gender:f.get("gender"),
      district:f.get("district"),upazila:f.get("upazila"),area:f.get("area")||"",phone:phone,
+     sameCurrent:!!f.get("sameCurrent"),
+     currentCity:f.get("sameCurrent")?f.get("district"):String(f.get("currentCity")||"").trim(),
+     currentArea:f.get("sameCurrent")?(f.get("area")||""):String(f.get("currentArea")||"").trim(),
      last:f.get("last")||null,total:Math.min(200,parseInt(f.get("prevCount"),10)||0),prevCount:Math.min(200,parseInt(f.get("prevCount"),10)||0),verified:false,
      platelet:f.get("platelet")==="yes",paused:f.get("availability")==="unavailable",availState:f.get("availability")||"available",hideNumber:f.get("gender")==="female"||f.get("privacy")==="hidden",
      note:"জন্ম তারিখ: "+(f.get("dob")||""),dob:f.get("dob")||null,demo:false,photo:regPhotoData};
@@ -887,19 +935,23 @@ function initRegister(){
    }
    function succeed(){
      setBusy(false);
+     var pw=f.get("password");
+     var accountReady=(window.AH_AUTH&&pw)?AH_AUTH.register(d,pw):Promise.resolve(null);
      if(role==="receiver"){
        state.inbox.unshift({id:state.nextId++,type:"রক্তগ্রহীতা নিবন্ধন (Receiver)",
          text:d.name+" — "+d.group+" — জন্ম: "+(d.dob||"")+" — "+d.district+", "+d.upazila+" — "+d.phone,when:"এইমাত্র"});
      }else state.donors.unshift(d);
      /* register page: no homepage lists to refresh */
      reg.reset();regPhotoData=null;refreshRegPreview();adaptRole();
+     /* account toiri + login session; dashboard-e niye jao */
+     accountReady.then(function(){setTimeout(function(){location.href="../#my-dashboard";},1400);});
      reg.querySelector('[name="group"]').value="";reg.querySelector('[name="district"]').value="";
      fillUpazilas(reg.querySelector('[name="upazila"]'),"");
      goStep(1);
      $("#regWizard").style.display="none";
      $("#regSuccessText").textContent=role==="receiver"?
-       "ধন্যবাদ "+d.name+"। রক্তগ্রহীতা হিসেবে আপনার নিবন্ধন জমা হয়েছে। রক্তের প্রয়োজন হলে জরুরি রক্তের অনুরোধ পাঠান; আমাদের টিম যোগাযোগ করবে।":
-       "ধন্যবাদ "+d.name+"। আপনার নিবন্ধন জমা হয়েছে; আমাদের টিম ফোনে তথ্য যাচাই করবে। Admin Approval-এর পর Verified Badge যুক্ত হবে।";
+       "ধন্যবাদ "+d.name+"। রক্তগ্রহীতা হিসেবে আপনার নিবন্ধন জমা হয়েছে এবং আপনি লগইন আছেন। আপনার ড্যাশবোর্ডে নিয়ে যাওয়া হচ্ছে…":
+       "ধন্যবাদ "+d.name+"। আপনার নিবন্ধন জমা হয়েছে এবং আপনি লগইন আছেন। আমাদের টিম ফোনে তথ্য যাচাই করবে; Admin Approval-এর পর Verified Badge যুক্ত হবে। আপনার ড্যাশবোর্ডে নিয়ে যাওয়া হচ্ছে…";
      $("#regSuccess").classList.add("on");
      toast(role==="receiver"?"রক্তগ্রহীতা নিবন্ধন সফল হয়েছে।":"নিবন্ধন সফল হয়েছে। যাচাইয়ের পর Verified Badge যুক্ত হবে।");
      reg.scrollIntoView({behavior:"smooth",block:"start"});
@@ -942,13 +994,13 @@ function initRegister(){
        district:BN2EN[d.district]||d.district,upazila:d.upazila,area:d.area||null,
        last_donation_date:d.last,total_donations:0,platelet_willing:d.platelet,
        available:d.availState==="available",hide_number:d.hideNumber,status:"pending",
-       note:(role==="both"?"রক্তদাতা ও রক্তগ্রহীতা (Donor + Receiver) · ":"")+"জন্ম তারিখ: "+(d.dob||"")+" · আগে রক্তদান: "+(d.prevCount?d.prevCount+" বার (নিজের দেওয়া, যাচাই হয়নি)":"এর আগে দেই নাই")})})
+       note:(role==="both"?"রক্তদাতা ও রক্তগ্রহীতা (Donor + Receiver) · ":"")+"জন্ম তারিখ: "+(d.dob||"")+" · আগে রক্তদান: "+(d.prevCount?d.prevCount+" বার (নিজের দেওয়া, যাচাই হয়নি)":"এর আগে দেই নাই")+" · বর্তমানে: "+d.currentCity+(d.currentArea?" · "+d.currentArea:"")})})
    .then(function(r){
      if(r.ok){succeed();return;}
      return r.text().then(function(t){
        if(t.indexOf("duplicate")>-1||t.indexOf("23505")>-1||t.indexOf("donors_mobile")>-1){
          setBusy(false);goStep(1);
-         setErr("phone","এই নম্বরে ইতিমধ্যে রেজিস্ট্রেশন রয়েছে। ‘আমার ড্যাশবোর্ড’ অংশ থেকে তথ্য হালনাগাদ করুন।");
+         setErr("phone","এই নম্বরে ইতিমধ্যে রেজিস্ট্রেশন রয়েছে। আবার রেজিস্ট্রেশন না করে লগইন করুন।");
          regField("phone").focus();
        }else fail("নিবন্ধন জমা হয়নি। তথ্য যাচাই করে আবার চেষ্টা করুন।");
      });
@@ -958,6 +1010,21 @@ function initRegister(){
 
 }
 document.addEventListener("DOMContentLoaded",initRegister);
+</script>
+<script src="../assets/auth.js"></script>
+<script>
+(function(){
+ var s=window.AH_AUTH&&AH_AUTH.session(),box=document.getElementById("alreadyLoggedIn");
+ if(s&&box){
+   box.style.display="block";
+   box.innerHTML="আপনি ইতিমধ্যে লগইন আছেন"+(s.name?" ("+String(s.name).replace(/</g,"&lt;")+")":"")+
+     "। আবার রেজিস্ট্রেশন করতে হবে না। "+
+     '<a href="../#my-dashboard"><b>আমার ড্যাশবোর্ডে যান</b></a> · '+
+     '<a href="#" id="regLogout"><b>লগআউট করুন</b></a>';
+   document.getElementById("regLogout").addEventListener("click",function(ev){
+     ev.preventDefault();AH_AUTH.logout();location.reload();});
+ }
+})();
 </script>
 <script src="../assets/config.js"></script>
 <script>
