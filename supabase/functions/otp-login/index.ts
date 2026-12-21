@@ -53,12 +53,19 @@ Deno.serve(async(req)=>{
     const hash=await sha(p+c);
     const hit=(data||[]).find((r:any)=>r.code_hash===hash);
     if(!hit)return {ok:false,error:(data&&data.length)?"wrong_code":"expired_code",status:401};
-    await db.from("otp_codes").update({used_at:new Date().toISOString()}).eq("phone",p).is("used_at",null);
-    return {ok:true};
+    /* Ekhan-e used mark korbo na. Account/reset success holei
+       consumeOtp() cholbe; fail hole eki code meyad-er moddhe
+       abar use kora jabe. */
+    return {ok:true,id:hit.id};
+  }
+  async function consumeOtp(){
+    await db.from("otp_codes").update({used_at:new Date().toISOString()})
+      .eq("phone",p).is("used_at",null);
   }
   if(action==="verify"){
     const v=await verifyOtp();
     if(!v.ok)return json({ok:false,error:v.error},v.status||401);
+    await consumeOtp();
     return json({ok:true,phone:p});
   }
   if(action==="reset"){
@@ -70,11 +77,12 @@ Deno.serve(async(req)=>{
     const lr=await fetch(url+"/auth/v1/admin/users?per_page=1000",{headers:{apikey:svc,Authorization:`Bearer ${svc}`}});
     const lj=await lr.json().catch(()=>null);
     const user=(lj?.users||[]).find((u:any)=>u.email===email);
-    if(!user)return json({ok:false,error:"no_account"},404);
+    if(!user)return json({ok:false,error:"no_account",otp_reusable:true},404);
     const ur=await fetch(url+"/auth/v1/admin/users/"+user.id,{method:"PUT",
       headers:{apikey:svc,Authorization:`Bearer ${svc}`,"Content-Type":"application/json"},
       body:JSON.stringify({password:pw})});
-    if(!ur.ok)return json({ok:false,error:"reset_failed"},502);
+    if(!ur.ok)return json({ok:false,error:"reset_failed",otp_reusable:true},502);
+    await consumeOtp();
     return json({ok:true,phone:p});
   }
   if(action==="register"){
@@ -111,7 +119,7 @@ Deno.serve(async(req)=>{
         body:JSON.stringify({email,password:pw})});
       const lj=await lr.json().catch(()=>null);
       if(!lr.ok||!lj?.access_token)
-        return json({ok:false,error:"account_exists"},409);
+        return json({ok:false,error:"account_exists",otp_reusable:true},409);
       userId=lj.user?.id||null;
       // metadata refresh
       await fetch(url+"/auth/v1/user",{method:"PUT",
@@ -144,14 +152,15 @@ Deno.serve(async(req)=>{
       up=await db.from(table).upsert(slim,{onConflict:"mobile"});
     }
     if(up.error)return json({ok:false,error:"profile_save_failed",
-      detail:up.error.message||null},502);
+      otp_reusable:true,detail:up.error.message||null},502);
     // login session ferot dao
     const sr=await fetch(url+"/auth/v1/token?grant_type=password",{method:"POST",
       headers:{apikey:anon,"Content-Type":"application/json"},
       body:JSON.stringify({email,password:pw})});
     const sj=await sr.json().catch(()=>null);
     if(!sr.ok||!sj?.access_token)
-      return json({ok:false,error:"account_created_login_failed"},502);
+      return json({ok:false,error:"account_created_login_failed",otp_reusable:true},502);
+    await consumeOtp();
     return json({ok:true,phone:p,session:sj,profile:cleanProfile});
   }
   return json({ok:false,error:"bad_action"},400);

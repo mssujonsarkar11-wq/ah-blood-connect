@@ -139,7 +139,7 @@ rf.addEventListener("submit",function(ev){
       showErr("");alertBox.className="ok on";alertBox.textContent="পাসওয়ার্ড বদলেছে। নতুন পাসওয়ার্ড দিয়ে লগইন করুন।";return;}
     rErr(r.reason==="no_account"?"এই নম্বরে অ্যাকাউন্ট নেই। আগে রেজিস্ট্রেশন করুন।":
       r.reason==="wrong_code"||r.reason==="expired_code"?"OTP কোড সঠিক নয় বা মেয়াদ শেষ। আবার OTP পাঠান।":
-      "পাসওয়ার্ড বদলানো যায়নি। আবার চেষ্টা করুন।");
+      "পাসওয়ার্ড বদলানো যায়নি। একই OTP কোড দিয়ে আবার চেষ্টা করুন।");
   });});
 })();
 </script>

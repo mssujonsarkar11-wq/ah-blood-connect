@@ -1056,8 +1056,15 @@ function initRegister(){
        regAlert("ইন্টারনেট সংযোগে সমস্যা হয়েছে। আবার চেষ্টা করুন।");
      }else if(reason==="bad_action"){
        regAlert("সার্ভার আপডেট বাকি আছে (Edge Function redeploy)। Admin-কে জানান।");
+     }else if(reason==="profile_save_failed"||reason==="account_created_login_failed"||reason==="register_failed"){
+       regAlert("অ্যাকাউন্ট তৈরি হয়নি। একই OTP কোড দিয়েই আবার চেষ্টা করুন — কোডটি এখনো মেয়াদের মধ্যে থাকলে নতুন OTP লাগবে না।");
+       regField("otpCode").focus();
+     }else if(reason==="invalid_profile"){
+       regAlert("কোনো তথ্য ঠিকমতো যায়নি। তথ্যগুলো দেখে একই OTP কোড দিয়ে আবার চেষ্টা করুন।");
+     }else if(reason==="weak_password"){
+       regAlert("পাসওয়ার্ড কমপক্ষে ৬ অক্ষর দিন, তারপর একই OTP কোড দিয়ে আবার চেষ্টা করুন।");
      }else{
-       regAlert("অ্যাকাউন্ট তৈরি হয়নি। আবার চেষ্টা করুন।");
+       regAlert("অ্যাকাউন্ট তৈরি হয়নি। একই OTP কোড দিয়ে আবার চেষ্টা করুন।");
      }
      reg.scrollIntoView({behavior:"smooth",block:"start"});
    });
