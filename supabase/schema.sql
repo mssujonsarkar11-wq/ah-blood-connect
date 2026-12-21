@@ -1,0 +1,172 @@
+-- ============================================================
+-- AH Blood Connect Rangpur — Supabase schema
+-- Paste this whole file into Supabase Dashboard > SQL Editor > Run.
+-- Safe to re-run (uses IF NOT EXISTS / DROP POLICY IF EXISTS).
+-- ============================================================
+
+create extension if not exists pgcrypto;
+
+-- ---------- Tables ----------
+create table if not exists public.donors (
+  id uuid primary key default gen_random_uuid(),
+  name text not null check (char_length(name) between 2 and 80),
+  blood_group text not null check (blood_group in ('A+','A-','B+','B-','AB+','AB-','O+','O-')),
+  gender text not null check (gender in ('male','female')),
+  mobile text not null check (mobile ~ '^01[3-9][0-9]{8}$'),
+  whatsapp text check (whatsapp is null or whatsapp ~ '^01[3-9][0-9]{8}$'),
+  district text not null check (district in
+    ('Rangpur','Dinajpur','Kurigram','Gaibandha','Nilphamari','Lalmonirhat','Thakurgaon','Panchagarh')),
+  upazila text not null check (char_length(upazila) between 2 and 60),
+  area text check (area is null or char_length(area) <= 80),
+  age int check (age is null or age between 18 and 60),
+  weight_kg int check (weight_kg is null or weight_kg between 40 and 200),
+  last_donation_date date,
+  total_donations int not null default 0 check (total_donations >= 0),
+  platelet_willing boolean not null default false,
+  available boolean not null default true,
+  hide_number boolean not null default false,
+  note text check (note is null or char_length(note) <= 200),
+  photo_url text,
+  status text not null default 'pending' check (status in ('pending','verified','paused','rejected')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (mobile)
+);
+
+create table if not exists public.requests (
+  id uuid primary key default gen_random_uuid(),
+  patient_name text check (patient_name is null or char_length(patient_name) <= 80),
+  blood_group text not null check (blood_group in ('A+','A-','B+','B-','AB+','AB-','O+','O-')),
+  bags int not null default 1 check (bags between 1 and 20),
+  hospital text not null check (char_length(hospital) between 2 and 120),
+  district text not null check (district in
+    ('Rangpur','Dinajpur','Kurigram','Gaibandha','Nilphamari','Lalmonirhat','Thakurgaon','Panchagarh')),
+  upazila text check (upazila is null or char_length(upazila) <= 60),
+  needed_at timestamptz not null,
+  reason text check (reason is null or char_length(reason) <= 120),
+  contact_name text not null check (char_length(contact_name) between 2 and 80),
+  contact_mobile text not null check (contact_mobile ~ '^01[3-9][0-9]{8}$'),
+  status text not null default 'active' check (status in ('active','managed','expired','hidden')),
+  created_at timestamptz not null default now(),
+  expires_at timestamptz not null default (now() + interval '48 hours')
+);
+
+create table if not exists public.guest_responses (
+  id uuid primary key default gen_random_uuid(),
+  request_id uuid not null references public.requests(id) on delete cascade,
+  name text not null check (char_length(name) between 2 and 80),
+  blood_group text not null check (blood_group in ('A+','A-','B+','B-','AB+','AB-','O+','O-')),
+  mobile text not null check (mobile ~ '^01[3-9][0-9]{8}$'),
+  district text,
+  upazila text,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.notices (
+  id uuid primary key default gen_random_uuid(),
+  title text not null check (char_length(title) between 2 and 120),
+  body text not null check (char_length(body) between 2 and 1000),
+  active boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+-- Admin allow-list: only these Supabase Auth users get full access.
+create table if not exists public.admins (
+  user_id uuid primary key,
+  email text,
+  created_at timestamptz not null default now()
+);
+
+create or replace function public.is_admin()
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.admins where user_id = auth.uid());
+$$;
+
+-- ---------- Public donor view ----------
+-- Female donors' numbers NEVER leave the database through this view.
+-- Male numbers are hidden too when the donor chose hide_number.
+-- Only verified donors appear. "ready" applies the 90/120-day gap.
+create or replace view public.donor_public as
+select
+  d.id, d.name, d.blood_group, d.gender, d.district, d.upazila, d.area,
+  d.last_donation_date, d.total_donations, d.platelet_willing, d.note, d.photo_url,
+  d.available,
+  case when d.gender = 'female' or d.hide_number then null else d.mobile end as mobile,
+  case when d.gender = 'female' or d.hide_number then null else coalesce(d.whatsapp, d.mobile) end as whatsapp,
+  (d.gender = 'female' or d.hide_number) as contact_via_admin,
+  case when d.gender = 'female' then 120 else 90 end as gap_days,
+  case when d.last_donation_date is null then null
+       else d.last_donation_date + (case when d.gender = 'female' then 120 else 90 end) end as next_eligible_date,
+  (d.available and (d.last_donation_date is null
+     or d.last_donation_date <= current_date - (case when d.gender = 'female' then 120 else 90 end))) as ready
+from public.donors d
+where d.status = 'verified';
+
+-- ---------- Row Level Security ----------
+alter table public.donors enable row level security;
+alter table public.requests enable row level security;
+alter table public.guest_responses enable row level security;
+alter table public.notices enable row level security;
+alter table public.admins enable row level security;
+
+-- Donors: anyone may register (forced pending), nobody public can read the
+-- raw table (the view above is the only public window), admins full access.
+drop policy if exists donors_public_insert on public.donors;
+create policy donors_public_insert on public.donors
+  for insert to anon, authenticated
+  with check (status = 'pending' and total_donations = 0);
+drop policy if exists donors_admin_all on public.donors;
+create policy donors_admin_all on public.donors
+  for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+-- Requests: anyone may post and read active, unexpired requests.
+drop policy if exists requests_public_insert on public.requests;
+create policy requests_public_insert on public.requests
+  for insert to anon, authenticated with check (status = 'active');
+drop policy if exists requests_public_read on public.requests;
+create policy requests_public_read on public.requests
+  for select to anon, authenticated
+  using (status = 'active' and expires_at > now());
+drop policy if exists requests_admin_all on public.requests;
+create policy requests_admin_all on public.requests
+  for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+-- Guest responses: anyone may offer, only admins can read them.
+drop policy if exists guest_public_insert on public.guest_responses;
+create policy guest_public_insert on public.guest_responses
+  for insert to anon, authenticated with check (true);
+drop policy if exists guest_admin_all on public.guest_responses;
+create policy guest_admin_all on public.guest_responses
+  for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+-- Notices: public reads active ones, admins manage.
+drop policy if exists notices_public_read on public.notices;
+create policy notices_public_read on public.notices
+  for select to anon, authenticated using (active);
+drop policy if exists notices_admin_all on public.notices;
+create policy notices_admin_all on public.notices
+  for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+-- Admins table: an admin can see the list; changes only via SQL Editor.
+drop policy if exists admins_read on public.admins;
+create policy admins_read on public.admins
+  for select to authenticated using (public.is_admin());
+
+grant select on public.donor_public to anon, authenticated;
+grant insert on public.donors to anon, authenticated;
+grant select, insert on public.requests to anon, authenticated;
+grant insert on public.guest_responses to anon, authenticated;
+grant select on public.notices to anon, authenticated;
+grant select, insert, update, delete on public.donors, public.requests,
+  public.guest_responses, public.notices to authenticated;
+grant select on public.admins to authenticated;
+
+-- ============================================================
+-- AFTER running this file:
+-- 1) Authentication > Users > Add user: create the admin email+password.
+-- 2) Copy that user's UUID, then run:
+--      insert into public.admins (user_id, email)
+--      values ('PASTE-USER-UUID', 'admin-email@example.com');
+-- 3) Project Settings > API: copy Project URL + anon public key into
+--    assets/config.js in the GitHub repo. Never share service_role.
+-- ============================================================

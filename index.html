@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AH Blood Connect Rangpur — রক্ত দিন কিংবা রক্ত নিন</title>
+<meta name="description" content="রংপুর বিভাগের রক্তদাতা খোঁজার ওয়েবসাইট। রক্ত দিন কিংবা রক্ত নিন, সংযোগ হোক মানবতার বন্ধনে।">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header><div class="wrap nav">
+  <a class="logo" href="#"><span class="drop"><span>♥</span></span><span>AH Blood Connect<small>আলহেরা অ্যাসোসিয়েশনের একটি অঙ্গ সংগঠন</small></span></a>
+  <nav class="menu">
+    <a href="#requests">জরুরি রক্তের অনুরোধ</a>
+    <a href="#donors">রক্তদাতা খুঁজুন</a>
+    <a href="#register">রেজিস্ট্রেশন করুন</a>
+    <a href="#info">তথ্য ও নির্দেশনা</a>
+  </nav>
+  <a class="btn" href="#request-form">রক্ত লাগবে</a>
+</div></header>
+
+<div class="warn">⚠️ অগ্রিম টাকা পাঠাবেন না — আসল রক্তদাতা কখনো ভাড়া বা তেলের টাকা আগে চায় না।</div>
+
+<div class="hero"><div class="wrap">
+  <h1>রক্ত দিন কিংবা রক্ত নিন, সংযোগ হোক মানবতার বন্ধনে।</h1>
+  <p>রংপুর বিভাগের আট জেলার রক্তদাতারা এখানে আছেন। জরুরি প্রয়োজনে গ্রুপ আর জেলা দিয়ে খুঁজলেই কাছের প্রস্তুত দাতা পেয়ে যাবেন।</p>
+  <div class="row">
+    <a class="btn" href="#request-form">রক্ত লাগবে</a>
+    <a class="btn ghost" href="#register">রেজিস্ট্রেশন করুন</a>
+  </div>
+  <div class="strip" id="groupStrip" aria-label="গ্রুপ অনুযায়ী প্রস্তুত দাতা"></div>
+</div></div>
+
+<main class="wrap">
+  <div id="notices" style="padding-top:24px"></div>
+
+  <section id="requests">
+    <h2>জরুরি রক্তের অনুরোধ</h2>
+    <p class="sub">এই রোগীদের এখনই রক্ত দরকার। আপনার গ্রুপ মিললে সরাসরি ফোন করুন, অথবা “আমি দিতে পারব” জানিয়ে দিন।</p>
+    <div class="grid" id="requestGrid"><div class="empty">লোড হচ্ছে…</div></div>
+  </section>
+
+  <section id="donors">
+    <h2>রক্তদাতা খুঁজুন</h2>
+    <p class="sub">যাচাই করা দাতারাই এখানে দেখা যায়। আপাদের নম্বর দেখানো হয় না — যোগাযোগ হয় অ্যাডমিনের মাধ্যমে।</p>
+    <div class="filters">
+      <div><label>রক্তের গ্রুপ</label><select id="fGroup"><option value="">সব গ্রুপ</option></select></div>
+      <div><label>জেলা</label><select id="fDistrict"><option value="">সব জেলা</option></select></div>
+      <div><label>উপজেলা</label><input id="fUpazila" placeholder="যেমন: মিঠাপুকুর"></div>
+      <div><label>সাজানো</label><select id="fSort"><option value="ready">প্রস্তুত দাতা আগে</option><option value="donations">বেশি বার দিয়েছেন আগে</option><option value="oldest">শেষ দান পুরোনো আগে</option></select></div>
+      <label class="check"><input type="checkbox" id="fReady" checked> এখন দিতে পারবেন</label>
+      <label class="check"><input type="checkbox" id="fCompat"> মিলে যাওয়া গ্রুপও দেখান</label>
+      <label class="check"><input type="checkbox" id="fPlatelet"> প্লেটলেট দিতে পারবেন</label>
+    </div>
+    <div class="grid" id="donorGrid"><div class="empty">লোড হচ্ছে…</div></div>
+  </section>
+
+  <section id="register">
+    <h2>আমাদের সাথে যুক্ত হোন</h2>
+    <p class="sub">রেজিস্ট্রেশন করলে যাচাইয়ের পর আপনার নাম দাতার তালিকায় আসবে। তথ্য শুধু রক্তের প্রয়োজনে ব্যবহার হবে।</p>
+    <form class="panel" id="registerForm"><div class="fgrid">
+      <div><label>আপনার নাম *</label><input name="name" required></div>
+      <div><label>রক্তের গ্রুপ *</label><select name="blood_group" required class="groups"></select></div>
+      <div><label>আপনি *</label><select name="gender" required><option value="male">ভাই</option><option value="female">আপা</option></select></div>
+      <div><label>মোবাইল নম্বর *</label><input name="mobile" required pattern="01[3-9][0-9]{8}" placeholder="01XXXXXXXXX"></div>
+      <div><label>WhatsApp নম্বর</label><input name="whatsapp" pattern="01[3-9][0-9]{8}" placeholder="মোবাইলেরটাই হলে খালি রাখুন"></div>
+      <div><label>জেলা *</label><select name="district" required class="districts"></select></div>
+      <div><label>উপজেলা *</label><input name="upazila" required></div>
+      <div><label>এলাকা / পাড়া</label><input name="area"></div>
+      <div><label>বয়স</label><input name="age" type="number" min="18" max="60"></div>
+      <div><label>ওজন (কেজি)</label><input name="weight_kg" type="number" min="40" max="200"></div>
+      <div><label>শেষ রক্ত দিয়েছেন</label><input name="last_donation_date" type="date"></div>
+      <div><label>মোট কতবার দিয়েছেন</label><input name="total_donations" type="number" min="0" value="0"></div>
+      <label class="check"><input type="checkbox" name="platelet_willing"> প্লেটলেট দিতে পারব</label>
+      <label class="check"><input type="checkbox" name="hide_number"> আমার নম্বর দেখাবেন না</label>
+      <div class="full"><label>কিছু জানাতে চাইলে</label><textarea name="note" rows="2" placeholder="যেমন: শুধু নিজের উপজেলায় দিতে পারব"></textarea></div>
+    </div><p><button class="btn" type="submit">রেজিস্ট্রেশন করুন</button></p></form>
+  </section>
+
+  <section id="request-form">
+    <h2>রক্ত লাগবে</h2>
+    <p class="sub">রেজিস্ট্রেশন ছাড়াই অনুরোধ করা যায়। অনুরোধটি ৪৮ ঘণ্টা বোর্ডে থাকবে।</p>
+    <form class="panel" id="requestForm"><div class="fgrid">
+      <div><label>রোগীর নাম</label><input name="patient_name" placeholder="না দিলেও চলবে"></div>
+      <div><label>রক্তের গ্রুপ *</label><select name="blood_group" required class="groups"></select></div>
+      <div><label>কত ব্যাগ *</label><input name="bags" type="number" min="1" max="20" value="1" required></div>
+      <div><label>হাসপাতাল *</label><input name="hospital" required placeholder="যেমন: রংপুর মেডিকেল কলেজ হাসপাতাল"></div>
+      <div><label>জেলা *</label><select name="district" required class="districts"></select></div>
+      <div><label>উপজেলা</label><input name="upazila"></div>
+      <div><label>কখন লাগবে *</label><input name="needed_at" type="datetime-local" required></div>
+      <div><label>কেন লাগবে</label><input name="reason" placeholder="অপারেশন / ডেলিভারি / দুর্ঘটনা"></div>
+      <div><label>যোগাযোগের নাম *</label><input name="contact_name" required></div>
+      <div><label>যোগাযোগের মোবাইল *</label><input name="contact_mobile" required pattern="01[3-9][0-9]{8}" placeholder="01XXXXXXXXX"></div>
+    </div><p><button class="btn" type="submit">অনুরোধ পাঠান</button></p></form>
+  </section>
+
+  <section id="info">
+    <h2>তথ্য ও নির্দেশনা</h2>
+    <p class="sub">রক্ত দেওয়ার আগে এই বিষয়গুলো জানা থাকলে ভুল বোঝাবুঝি কমে।</p>
+    <details open><summary>কারা রক্ত দিতে পারবেন?</summary><p>বয়স ১৮–৬০ বছর, ওজন কমপক্ষে ৪৫–৫০ কেজি এবং সুস্থ থাকলে রক্ত দেওয়া যায়। ভাইয়েরা ৩ মাস (৯০ দিন) পরপর, আপারা ৪ মাস (১২০ দিন) পরপর দিতে পারেন। শেষ সিদ্ধান্ত হাসপাতালের পরীক্ষার পরই হবে।</p></details>
+    <details><summary>আপাদের নম্বর দেখা যায় না কেন?</summary><p>নিরাপত্তার জন্য। আপা দাতার সঙ্গে যোগাযোগ অ্যাডমিনের মাধ্যমে হয়, যাতে অযথা ফোন না আসে।</p></details>
+    <details><summary>প্রতারণা থেকে সতর্ক থাকুন</summary><p>কেউ যদি বলে “আসছি, আগে গাড়িভাড়া বিকাশ করুন” — সেটা প্রতারণা। আসল দাতা অগ্রিম টাকা চায় না। রক্ত কেনাবেচা আইনত নিষিদ্ধ; এখানে সবাই স্বেচ্ছায় দেন।</p></details>
+    <details><summary>কোন গ্রুপ কাকে দিতে পারে?</summary><p>O− সবাইকে দিতে পারে, AB+ সবার কাছ থেকে নিতে পারে। তবে হাসপাতালের ক্রস-ম্যাচই চূড়ান্ত — গ্রুপ মিললেও পরীক্ষা ছাড়া রক্ত দেওয়া হয় না।</p></details>
+    <details><summary>আমি এখন দিতে পারব কিনা বুঝব কীভাবে?</summary><p>শেষ দানের পর ভাইদের ৯০ দিন, আপাদের ১২০ দিন পার হলেই আবার দেওয়া যায়। দাতার কার্ডে পরের যোগ্য তারিখ দেখানো থাকে।</p></details>
+  </section>
+</main>
+
+<footer><div class="wrap">
+  <p class="tag">রক্ত দিন কিংবা রক্ত নিন, সংযোগ হোক মানবতার বন্ধনে।</p>
+  <p>AH Blood Connect Rangpur — Al Hera Association-এর একটি উদ্যোগ। রংপুর বিভাগের আট জেলা: রংপুর, দিনাজপুর, কুড়িগ্রাম, গাইবান্ধা, নীলফামারী, লালমনিরহাট, ঠাকুরগাঁও, পঞ্চগড়।</p>
+</div></footer>
+
+<nav class="bottombar">
+  <a href="#donors">রক্তদাতা খুঁজুন</a>
+  <a class="red" href="#request-form">রক্ত লাগবে</a>
+  <a href="#register">রেজিস্ট্রেশন করুন</a>
+</nav>
+<div class="toast" id="toast"></div>
+<script src="assets/config.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+:root{--red:#c8102e;--red-d:#9c0c24;--ink:#1c2430;--mut:#5b6675;--bg:#f7f5f2;--card:#fff;--line:#e7e1d8;--green:#14804a;--amber:#b7791f;--emerald:#0b5d4e}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:"Hind Siliguri",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+a{color:inherit;text-decoration:none}img{max-width:100%}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:18px;padding:10px 0;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px}
+.logo .drop{width:34px;height:34px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:var(--red);display:grid;place-items:center;color:#fff}
+.logo .drop span{transform:rotate(45deg);font-size:15px}
+.logo small{display:block;font-weight:500;color:var(--mut);font-size:12px;line-height:1.1}
+.menu{display:flex;gap:16px;margin-left:auto;flex-wrap:wrap;font-weight:600;font-size:15px}
+.menu a:hover{color:var(--red)}
+.btn{display:inline-block;border:0;cursor:pointer;font:inherit;font-weight:700;border-radius:10px;padding:10px 18px;background:var(--red);color:#fff}
+.btn:hover{background:var(--red-d)}.btn.ghost{background:#fff;color:var(--red);border:1.5px solid var(--red)}
+.btn.green{background:var(--emerald)}.btn.sm{padding:7px 12px;font-size:14px}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.hero{background:linear-gradient(135deg,#7d0a20,#c8102e 55%,#e0455a);color:#fff;padding:52px 0 44px}
+.hero h1{font-size:clamp(28px,5vw,44px);line-height:1.25;margin:0 0 12px;max-width:760px}
+.hero p{max-width:640px;margin:0 0 22px;color:#ffe3e8;font-size:17px}
+.hero .row{display:flex;gap:12px;flex-wrap:wrap}
+.hero .btn{background:#fff;color:var(--red-d)}.hero .btn.ghost{background:transparent;color:#fff;border-color:#fff}
+.strip{display:flex;gap:8px;flex-wrap:wrap;margin-top:26px}
+.strip button{border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.12);color:#fff;border-radius:999px;padding:6px 14px;font:inherit;font-weight:600;cursor:pointer}
+.strip button b{background:#fff;color:var(--red-d);border-radius:999px;padding:0 8px;margin-left:6px}
+.warn{background:#fff7e6;border-bottom:1px solid #f0dfae;color:#7a5a00;padding:10px 0;font-weight:600;text-align:center}
+section{padding:40px 0}h2{font-size:26px;margin:0 0 6px}.sub{color:var(--mut);margin:0 0 20px}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:18px}
+label{font-weight:600;font-size:14px;display:block;margin-bottom:4px}
+input,select,textarea{width:100%;font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:#fff}
+.check{display:flex;align-items:center;gap:8px;font-weight:600;padding-top:26px}.check input{width:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(262px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(28,36,48,.05)}
+.card .cover{height:52px;background:linear-gradient(90deg,var(--emerald),#12836b)}
+.card .body{padding:0 16px 16px;margin-top:-26px}
+.avatar{width:64px;height:64px;border-radius:50%;border:3px solid #fff;background:#f3d9de;display:grid;place-items:center;font-size:26px;font-weight:700;color:var(--red-d);object-fit:cover}
+.card h3{margin:8px 0 2px;font-size:18px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.badge{background:#e6f4ec;color:var(--green);font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px}
+.group{background:var(--red);color:#fff;font-weight:800;border-radius:8px;padding:2px 10px}
+.meta{color:var(--mut);font-size:14px}
+.stats{display:flex;gap:14px;border-top:1px solid var(--line);margin-top:12px;padding-top:10px;font-size:13px;color:var(--mut)}
+.stats b{display:block;color:var(--ink);font-size:16px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.dot.g{background:var(--green)}.dot.y{background:var(--amber)}.dot.gr{background:#9aa3ad}
+.bar{height:7px;background:#eee5da;border-radius:99px;overflow:hidden;margin:8px 0 4px}
+.bar i{display:block;height:100%;background:var(--green)}
+.card .actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.empty{background:#fff;border:1.5px dashed var(--line);border-radius:14px;padding:28px;text-align:center;color:var(--mut)}
+.req{border-left:5px solid var(--red)}
+form.panel,.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.full{grid-column:1/-1}
+.notice{background:#eef7f3;border:1px solid #cfe7dc;border-radius:14px;padding:16px;margin-bottom:12px}
+details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+summary{font-weight:700;cursor:pointer}
+footer{background:#17202b;color:#c8d2de;padding:34px 0 90px;margin-top:20px}
+footer .tag{color:#fff;font-size:18px;font-weight:700}
+.bottombar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:none;background:#fff;border-top:1px solid var(--line);padding:8px 10px;gap:8px}
+.bottombar a{flex:1;text-align:center;font-weight:700;border-radius:10px;padding:10px 4px;background:#f2ede6;font-size:14px}
+.bottombar a.red{background:var(--red);color:#fff}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:10px;z-index:99;display:none;max-width:92vw;text-align:center}
+@media(max-width:760px){.menu{display:none}.bottombar{display:flex}section{padding:30px 0}}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.tabs button{font:inherit;font-weight:700;border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;cursor:pointer}
+.tabs button.on{background:var(--red);color:#fff;border-color:var(--red)}
