@@ -506,7 +506,8 @@ body{padding-bottom:24px}
                 <input name="last" type="date">
                 <small class="ferr" data-err="last" role="alert"></small></label>
               <label class="f donor-only"><span>আগে কতবার রক্ত দিয়েছেন?</span>
-                <input name="prevCount" type="number" min="0" max="200" step="1" inputmode="numeric" placeholder="যেমন: 0, 3, 10">
+                <input name="prevCount" type="number" min="0" max="200" step="1" inputmode="numeric" placeholder="যেমন: 3, 10">
+                <label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-weight:600"><input type="checkbox" name="neverDonated" style="width:20px;height:20px">এর আগে দেই নাই</label>
                 <small class="ferr" data-err="prevCount" role="alert"></small></label>
               <label class="f donor-only"><span>বর্তমান অবস্থা (Availability)</span>
                 <select name="availability"><option value="available">Available — রক্ত দিতে আগ্রহী</option><option value="unavailable">Temporarily Unavailable — সাময়িকভাবে পারব না</option><option value="not_confirmed">Not Confirmed — নিশ্চিত নই</option></select></label>
@@ -778,6 +779,9 @@ function initRegister(){
  reg.querySelectorAll('[name="role"]').forEach(function(r){
    r.addEventListener("change",adaptRole);});
  adaptRole();
+ var neverBox=reg.querySelector('[name="neverDonated"]');
+ function syncNever(){var pc=regField("prevCount");pc.disabled=neverBox.checked;if(neverBox.checked)pc.value="0";setErr("prevCount","");}
+ neverBox.addEventListener("change",syncNever);
  function setErr(n,msg){
    var el=reg.querySelector('[data-err="'+n+'"]'),f=regField(n);
    if(el){el.textContent=msg||"";el.classList.toggle("on",!!msg);}
@@ -824,7 +828,7 @@ function initRegister(){
 
     reviewRow("রক্তের গ্রুপ",regField("group").value)+
     (receiver?"":reviewRow("সর্বশেষ রক্তদান",regField("last").value?fmtDate(regField("last").value):"আগে দেননি / জানা নেই")+
-    reviewRow("আগে রক্তদান",bn(regField("prevCount").value||"0")+" বার (নিজের দেওয়া তথ্য, যাচাই হয়নি)")+
+    reviewRow("আগে রক্তদান",reg.querySelector('[name="neverDonated"]').checked||!(+regField("prevCount").value)?"এর আগে দেই নাই":bn(regField("prevCount").value)+" বার (নিজের দেওয়া তথ্য, যাচাই হয়নি)")+
     reviewRow("বর্তমান অবস্থা",avail[regField("availability").value])+
     reviewRow("প্লাটিলেট",regField("platelet").value==="yes"?"দিতে প্রস্তুত":"না / নিশ্চিত নই"))+
     reviewRow("জেলা",regField("district").value)+
@@ -938,7 +942,7 @@ function initRegister(){
        district:BN2EN[d.district]||d.district,upazila:d.upazila,area:d.area||null,
        last_donation_date:d.last,total_donations:0,platelet_willing:d.platelet,
        available:d.availState==="available",hide_number:d.hideNumber,status:"pending",
-       note:(role==="both"?"রক্তদাতা ও রক্তগ্রহীতা (Donor + Receiver) · ":"")+"জন্ম তারিখ: "+(d.dob||"")+" · আগে রক্তদান (নিজের দেওয়া, যাচাই হয়নি): "+d.prevCount+" বার"})})
+       note:(role==="both"?"রক্তদাতা ও রক্তগ্রহীতা (Donor + Receiver) · ":"")+"জন্ম তারিখ: "+(d.dob||"")+" · আগে রক্তদান: "+(d.prevCount?d.prevCount+" বার (নিজের দেওয়া, যাচাই হয়নি)":"এর আগে দেই নাই")})})
    .then(function(r){
      if(r.ok){succeed();return;}
      return r.text().then(function(t){

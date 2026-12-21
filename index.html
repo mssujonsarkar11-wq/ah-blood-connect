@@ -972,7 +972,7 @@ function donorCard(d){
    '</div></div>'+
   '<div class="donor-stats">'+
    '<div><b>'+d.group+'</b><span>রক্তের গ্রুপ</span></div>'+
-   '<div><b>'+bn(d.total)+' বার</b><span>মোট রক্তদান</span></div>'+
+   '<div><b>'+(d.total?bn(d.total)+' বার':'এর আগে দেই নাই')+'</b><span>মোট রক্তদান</span></div>'+
    '<div><b>'+(d.last?fmtShort(d.last):"—")+'</b><span>সর্বশেষ রক্তদান</span></div></div>'+
   '<div class="elig '+e.state+'">'+e.label+
    (!e.ready&&e.next?'<div class="progress" role="progressbar" aria-valuenow="'+e.progress+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+e.progress+'%"></i></div>'+
@@ -1036,7 +1036,7 @@ function renderLeader(){
    '<div class="donor-loc">'+PIN+'<span>'+esc(d.upazila)+', '+esc(d.district)+'</span></div></div>'+
    '<div class="pill-row"><span class="pill red">'+d.group+'</span>'+
    (b?'<span class="pill '+b.cls+'">'+b.label+'</span>':"")+'</div>'+
-   '<p class="meta" style="margin:0">মোট <b>'+bn(d.total)+' বার</b> রক্তদান করেছেন</p>'+
+   '<p class="meta" style="margin:0">'+(d.total?'মোট <b>'+bn(d.total)+' বার</b> রক্তদান করেছেন':'<b>এর আগে দেই নাই</b>')+'</p>'+
    '<div class="card-actions"><button class="btn btn-soft btn-sm" data-profile="'+d.id+'">প্রোফাইল দেখুন</button></div></article>';
  }).join("");
 }
@@ -1144,7 +1144,7 @@ function profileModal(id){
   '<div class="elig '+e.state+'">'+e.label+
    (!e.ready&&e.next?'<div class="progress"><i style="width:'+e.progress+'%"></i></div>':"")+'</div>'+
   '<dl class="kv">'+
-  '<dt>মোট রক্তদান</dt><dd>'+bn(d.total)+' বার'+(nb?' · আর '+bn(nb.need)+' বার রক্তদানে '+nb.name+' ব্যাজ':"")+'</dd>'+
+  '<dt>মোট রক্তদান</dt><dd>'+(d.total?bn(d.total)+' বার':'এর আগে দেই নাই')+(nb&&d.total?' · আর '+bn(nb.need)+' বার রক্তদানে '+nb.name+' ব্যাজ':"")+'</dd>'+
   '<dt>সর্বশেষ রক্তদান</dt><dd>'+fmtDate(d.last)+'</dd>'+
   '<dt>পরবর্তী রক্তদানের তারিখ</dt><dd>'+(e.ready?"বর্তমানে প্রস্তুত":fmtDate(e.next.toISOString().slice(0,10)))+'</dd>'+
   '<dt>যাচাইয়ের অবস্থা</dt><dd>'+(d.verified?"যাচাইকৃত":"যাচাই হয়নি")+'</dd>'+
@@ -1714,7 +1714,7 @@ function renderSelfEdit(){
   '<div class="profile-hero" style="margin-bottom:12px">'+photoImg(d,"")+
   '<div><h4 style="margin:0;font-size:1.15rem;display:flex;gap:6px;align-items:center;flex-wrap:wrap">'+esc(d.name)+(d.verified?VERIFIED:"")+
   ' <span class="pill red">'+d.group+'</span></h4>'+
-  '<p class="meta" style="margin:2px 0 0">মোট রক্তদান '+bn(d.total)+' বার · সর্বশেষ রক্তদান '+fmtDate(d.last)+'<br>'+e.label+'</p></div></div>'+
+  '<p class="meta" style="margin:2px 0 0">মোট রক্তদান '+(d.total?bn(d.total)+' বার':'এর আগে দেই নাই')+' · সর্বশেষ রক্তদান '+fmtDate(d.last)+'<br>'+e.label+'</p></div></div>'+
   '<div class="photo-pick" style="margin-bottom:14px">'+photoImg(d,"")+
   '<div class="pp-text"><b style="color:var(--ink)">নিজের ছবি</b><br>'+(d.photo?"প্রোফাইলে আপনার নিজের ছবি প্রদর্শিত হচ্ছে।":"বর্তমানে একটি সাধারণ প্রতীকী ছবি প্রদর্শিত হচ্ছে।")+
   '<br><label for="selfPhoto">ছবি পরিবর্তন করুন</label>'+
