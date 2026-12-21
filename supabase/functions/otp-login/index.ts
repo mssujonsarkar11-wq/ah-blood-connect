@@ -23,18 +23,21 @@ Deno.serve(async(req)=>{
     if(countErr)return json({ok:false,error:"otp_table_missing"},503);
     if((count??0)>=3)return json({ok:false,error:"rate_limited"},429);
     const otp=String(Math.floor(100000+Math.random()*900000));
-    const r=await fetch("https://bulksmsdhaka.net/api/v2/sms/send",{method:"POST",headers:{Authorization:`Bearer ${key}`,"Content-Type":"application/json"},body:JSON.stringify({to:"880"+p.slice(1),sender_id:"1234",message:`AH Blood Connect OTP: ${otp}. 5 minute valid. Karo sathe share korben na.`})});
+    const r=await fetch("https://bulksmsdhaka.net/api/v2/sms/send",{method:"POST",headers:{Authorization:`Bearer ${key}`,"Content-Type":"application/json"},body:JSON.stringify({to:"880"+p.slice(1),sender_id:"1234",message:`AH Blood Connect OTP: ${otp}. 10 minute valid. Karo sathe share korben na.`})});
     const prov=await r.json().catch(()=>null);
     if(!r.ok||!prov?.success)return json({ok:false,error:"sms_failed",status:r.status,provider_code:prov?.error?.code||null,provider_message:prov?.error?.message||null},502);
-    const {error:insErr}=await db.from("otp_codes").insert({phone:p,code_hash:await sha(p+otp),expires_at:new Date(Date.now()+5*60e3).toISOString()});
+    const {error:insErr}=await db.from("otp_codes").insert({phone:p,code_hash:await sha(p+otp),expires_at:new Date(Date.now()+10*60e3).toISOString()});
     if(insErr)return json({ok:false,error:"otp_table_missing"},503);
     return json({ok:true});
   }
   if(action==="verify"){
-    const {data,error}=await db.from("otp_codes").select("*").eq("phone",p).is("used_at",null).gt("expires_at",new Date().toISOString()).order("created_at",{ascending:false}).limit(1).maybeSingle();
+    const c=String(code||"").replace(/[\u09E6-\u09EF]/g,(d:string)=>String("\u09E6\u09E7\u09E8\u09E9\u09EA\u09EB\u09EC\u09ED\u09EE\u09EF".indexOf(d))).replace(/\D/g,"");
+    const {data,error}=await db.from("otp_codes").select("*").eq("phone",p).is("used_at",null).gt("expires_at",new Date().toISOString()).order("created_at",{ascending:false}).limit(5);
     if(error)return json({ok:false,error:"otp_table_missing"},503);
-    if(!data||data.code_hash!==await sha(p+String(code||"")))return json({ok:false,error:"wrong_code"},401);
-    await db.from("otp_codes").update({used_at:new Date().toISOString()}).eq("id",data.id);
+    const hash=await sha(p+c);
+    const hit=(data||[]).find((r:any)=>r.code_hash===hash);
+    if(!hit)return json({ok:false,error:(data&&data.length)?"wrong_code":"expired_code"},401);
+    await db.from("otp_codes").update({used_at:new Date().toISOString()}).eq("phone",p).is("used_at",null);
     return json({ok:true,phone:p});
   }
   return json({ok:false,error:"bad_action"},400);

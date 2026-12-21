@@ -577,7 +577,7 @@ body{padding-bottom:24px}
 
           <div class="ms-panel" data-step="5">
             <p style="font-weight:700;margin:0 0 6px">মোবাইল নম্বর যাচাই করুন</p>
-            <p style="color:var(--muted);margin:0 0 14px">আপনার <b id="otpPhoneShow"></b> নম্বরে ৬ সংখ্যার OTP পাঠানো হয়েছে। SMS-এ আসা কোডটি দিন — কোড সঠিক হলেই অ্যাকাউন্ট তৈরি হবে। কোডের মেয়াদ ৫ মিনিট।</p>
+            <p style="color:var(--muted);margin:0 0 14px">আপনার <b id="otpPhoneShow"></b> নম্বরে ৬ সংখ্যার OTP পাঠানো হয়েছে। SMS-এ আসা কোডটি দিন — কোড সঠিক হলেই অ্যাকাউন্ট তৈরি হবে। কোডের মেয়াদ ১০ মিনিট।</p>
             <div class="form-grid">
               <label class="f full"><span>OTP কোড <span class="req">*</span></span>
                 <input name="otpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="------" style="letter-spacing:.35em;font-size:1.25rem;text-align:center">
@@ -869,7 +869,7 @@ function initRegister(){
    }else if(n===4){
      chk("consent",regField("consent").checked,"নিবন্ধনের জন্য সম্মতি দেওয়া আবশ্যক।");
    }else if(n===5){
-     chk("otpCode",/^\d{6}$/.test(regField("otpCode").value.trim()),"SMS-এ আসা ৬ সংখ্যার OTP কোড দিন।");
+     chk("otpCode",/^\d{6}$/.test(cleanOtp(regField("otpCode").value)),"SMS-এ আসা ৬ সংখ্যার OTP কোড দিন।");
    }
    if(first)first.focus();
    return ok;
@@ -931,6 +931,7 @@ function initRegister(){
  /* OTP: 4 dhap sesh -> number-e OTP -> code dilei account create.
     Login hobe registration password diye, OTP diye na. */
  var otpSentPhone="";
+ function cleanOtp(v){return String(v||"").replace(/[\u09E6-\u09EF]/g,function(d){return "0123456789"["\u09E6\u09E7\u09E8\u09E9\u09EA\u09EB\u09EC\u09ED\u09EE\u09EF".indexOf(d)];}).replace(/\D/g,"");}
  function otpCall(body){
    var CFG=window.AH_CONFIG||{};
    return fetch(CFG.SUPABASE_URL+"/functions/v1/rapid-worker",{method:"POST",
@@ -993,11 +994,11 @@ function initRegister(){
    if(regBusy)return;
    if(regStep===5){
      if(!validateStep(5))return;
-     var vPhone=cleanPhone(regField("phone").value);
+     var vPhone=otpSentPhone||cleanPhone(regField("phone").value);
      var vBtn=$("#regSubmit");
      regBusy=true;vBtn.disabled=true;
      vBtn.innerHTML='<span class="spinner" aria-hidden="true"></span>OTP যাচাই হচ্ছে…';
-     otpCall({action:"verify",phone:vPhone,code:regField("otpCode").value.trim()})
+     otpCall({action:"verify",phone:vPhone,code:cleanOtp(regField("otpCode").value)})
      .then(function(r){
        regBusy=false;vBtn.disabled=false;
        vBtn.textContent="OTP যাচাই করে অ্যাকাউন্ট তৈরি করুন";
