@@ -198,3 +198,8 @@ create policy receivers_admin_all on public.receivers
   for all to authenticated using (public.is_admin()) with check (public.is_admin());
 grant insert on public.receivers to anon, authenticated;
 grant select, insert, update, delete on public.receivers to authenticated;
+
+-- Optional (run once in Supabase SQL Editor to store DOB in its own column;
+-- until then registration safely saves DOB inside donors.note):
+-- alter table public.donors add column if not exists date_of_birth date;
+-- alter table public.receivers add column if not exists date_of_birth date;

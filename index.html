@@ -452,7 +452,7 @@ body.reg-focus .toast{bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var
   <div class="nav-links" id="navLinks">
     <a class="link" href="#urgent">জরুরি রক্তের অনুরোধ</a>
     <a class="link" href="#donors">রক্তদাতা খুঁজুন</a>
-    <a class="link" href="#register">রক্তদাতা হিসেবে যুক্ত হোন</a>
+    <a class="link" href="register/">রক্তদাতা হিসেবে যুক্ত হোন</a>
     <a class="link" href="#guidelines">তথ্য ও নির্দেশনা</a>
   </div>
   <a class="nav-cta" href="#emergency">জরুরি রক্তের অনুরোধ</a>
@@ -468,7 +468,7 @@ body.reg-focus .toast{bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var
       <div class="cta-row">
         <a class="btn btn-gold" href="#emergency">জরুরি রক্তের অনুরোধ</a>
         <a class="btn btn-ghost" href="#donors">রক্তদাতা খুঁজুন</a>
-        <a class="btn btn-ghost" href="#register">রক্তদাতা হিসেবে যুক্ত হোন</a>
+        <a class="btn btn-ghost" href="register/">রক্তদাতা হিসেবে যুক্ত হোন</a>
       </div>
       <p class="hero-note"><span>নারী রক্তদাতাদের মোবাইল নম্বর প্রকাশ করা হয় না; প্রয়োজনে আমাদের টিম যোগাযোগ করিয়ে দেয়।</span></p>
     </div>
@@ -544,105 +544,6 @@ body.reg-focus .toast{bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var
     <div class="grid grid-2 grid-3" id="donorGrid"><div class="card loading">রক্তদাতা লোড হচ্ছে…</div></div>
   </section>
 
-  <section id="register" aria-label="রেজিস্ট্রেশন">
-    <div style="max-width:760px;margin:0 auto">
-      <form class="card panel" id="registerForm" novalidate>
-        <div class="ms-alert" id="regAlert" role="alert"></div>
-        <div id="regWizard">
-          <div class="ms-progress" aria-hidden="true"><i id="regProgressBar"></i></div>
-          <ol class="ms-steps" id="regStepDots" aria-label="নিবন্ধনের ধাপ">
-            <li class="on"><span class="n">১</span>ব্যক্তিগত তথ্য</li>
-            <li><span class="n">২</span>রক্তের তথ্য</li>
-            <li><span class="n">৩</span>ঠিকানা</li>
-            <li><span class="n">৪</span>নিশ্চিত করুন</li>
-          </ol>
-
-          <div class="ms-panel on" data-step="1">
-            <span style="display:block;font-weight:600;font-size:.93rem;margin-bottom:6px">আপনি কী হিসেবে যুক্ত হতে চান? <span class="req">*</span></span>
-            <div class="ms-role" role="radiogroup" aria-label="নিবন্ধনের ধরন">
-              <label><input type="radio" name="role" value="donor" checked>রক্তদাতা<small lang="en">Donor</small></label>
-              <label><input type="radio" name="role" value="receiver">রক্তগ্রহীতা<small lang="en">Receiver</small></label>
-              <label><input type="radio" name="role" value="both">উভয়ই<small lang="en">Donor + Receiver</small></label>
-            </div>
-            <div class="photo-pick" style="margin-bottom:14px">
-              <img id="regPhotoPreview" alt="আপনার ছবির প্রিভিউ" loading="lazy">
-              <div class="pp-text"><b style="color:var(--ink)">নিজের ছবি (ঐচ্ছিক)</b>
-                <br><label for="regPhoto">ছবি নির্বাচন করুন</label>
-                <input id="regPhoto" type="file" accept="image/*" hidden></div>
-            </div>
-            <div class="form-grid">
-              <label class="f"><span>আপনার নাম <span class="req">*</span></span>
-                <input name="name" required autocomplete="name" placeholder="যেমন: মোঃ আরিফুল ইসলাম">
-                <small class="ferr" data-err="name" role="alert"></small></label>
-              <label class="f"><span>মোবাইল নম্বর <span class="req">*</span></span>
-                <input name="phone" required inputmode="tel" autocomplete="tel" placeholder="01XXXXXXXXX">
-                <small class="ferr" data-err="phone" role="alert"></small></label>
-              <label class="f full"><span>লিঙ্গ <span class="req">*</span></span>
-                <select name="gender" required>
-                  <option value="">লিঙ্গ নির্বাচন করুন</option>
-                  <option value="male">পুরুষ</option>
-                  <option value="female">নারী</option>
-                </select>
-                <small class="ferr" data-err="gender" role="alert"></small></label>
-            </div>
-          </div>
-
-          <div class="ms-panel" data-step="2">
-            <div class="form-grid">
-              <label class="f"><span>রক্তের গ্রুপ <span class="req">*</span></span>
-                <select name="group" required></select>
-                <small class="ferr" data-err="group" role="alert"></small></label>
-              <label class="f donor-only"><span>সর্বশেষ রক্তদানের তারিখ</span>
-                <input name="last" type="date">
-                <small class="ferr" data-err="last" role="alert"></small></label>
-              <label class="f donor-only"><span>বর্তমান অবস্থা (Availability)</span>
-                <select name="availability"><option value="available">Available — রক্ত দিতে আগ্রহী</option><option value="unavailable">Temporarily Unavailable — সাময়িকভাবে পারব না</option><option value="not_confirmed">Not Confirmed — নিশ্চিত নই</option></select></label>
-              <label class="f donor-only"><span>প্লাটিলেট দিতে প্রস্তুত?</span>
-                <select name="platelet"><option value="no">না / নিশ্চিত নই</option><option value="yes">হ্যাঁ, প্রস্তুত</option></select></label>
-            </div>
-          </div>
-
-          <div class="ms-panel" data-step="3">
-            <div class="form-grid">
-              <label class="f"><span>জেলা <span class="req">*</span></span>
-                <select name="district" required></select>
-                <small class="ferr" data-err="district" role="alert"></small></label>
-              <label class="f"><span>উপজেলা <span class="req">*</span></span>
-                <select name="upazila" required></select>
-                <small class="ferr" data-err="upazila" role="alert"></small></label>
-              <label class="f full"><span>এলাকা বা গ্রাম (ঐচ্ছিক)</span>
-                <input name="area" placeholder="যেমন: কলেজ রোড"></label>
-            </div>
-          </div>
-
-          <div class="ms-panel" data-step="4">
-            <div class="ms-review" id="regReview" aria-live="polite"></div>
-            <div class="form-grid">
-              <label class="f full"><span>মোবাইল নম্বর কারা দেখতে পাবেন?</span>
-                <select name="privacy"><option value="need">শুধু প্রয়োজনের সময় রোগীর স্বজন দেখতে পাবেন</option><option value="hidden">গোপন থাকুক — টিম যোগাযোগ করিয়ে দেবে</option></select></label>
-            </div>
-            <label class="consent" style="margin:14px 0">
-              <input type="checkbox" name="consent" required>
-              <span>আমি সম্মতি দিচ্ছি যে আমার নাম, রক্তের গ্রুপ ও এলাকা রক্তদাতা তালিকায় দেখানো হবে এবং রক্তের প্রয়োজনে আমার সঙ্গে যোগাযোগ করা হবে। মোবাইল নম্বর উপরে নির্বাচিত Privacy অনুযায়ী দেখানো হবে। আমি নিজের তথ্য পরে হালনাগাদ, সাময়িকভাবে বন্ধ বা মুছে ফেলার অনুরোধ করতে পারব। <a href="#privacy">Privacy Policy</a> পড়েছি। <span class="req">*</span>
-              <small class="ferr" data-err="consent" role="alert"></small></span></label>
-          </div>
-
-          <div class="ms-nav">
-            <button class="btn btn-soft" type="button" id="regBack" style="display:none">← আগের ধাপ</button>
-            <button class="btn btn-em" type="button" id="regNext">পরের ধাপ →</button>
-            <button class="btn btn-em" type="submit" id="regSubmit" style="display:none">নিবন্ধন সম্পন্ন করুন</button>
-          </div>
-        </div>
-
-        <div class="ms-success" id="regSuccess" role="status">
-          <div class="tick" aria-hidden="true">✓</div>
-          <h4>নিবন্ধন সফল হয়েছে</h4>
-          <p id="regSuccessText"></p>
-          <button class="btn btn-soft" type="button" id="regAgain">আরেকজন রক্তদাতা নিবন্ধন করুন</button>
-        </div>
-      </form>
-    </div>
-  </section>
 
   <section id="my-dashboard" aria-label="আমার ড্যাশবোর্ড">
     <div style="max-width:760px;margin:0 auto">
@@ -809,7 +710,7 @@ body.reg-focus .toast{bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var
 <div class="bottom-bar">
   <a class="bb-red" href="#emergency">জরুরি রক্তের অনুরোধ</a>
   <a class="bb-soft" href="#donors">রক্তদাতা খুঁজুন</a>
-  <a class="bb-gold" href="#register">রক্তদাতা হিসেবে যুক্ত হোন</a>
+  <a class="bb-gold" href="register/">রক্তদাতা হিসেবে যুক্ত হোন</a>
 </div>
 
 <div class="modal-back" id="modalBack" role="dialog" aria-modal="true"><div class="modal" id="modalBox"></div></div>
@@ -1513,11 +1414,8 @@ function init(){
  toggle("#tVerified","verified");toggle("#tReady","ready","em-on");
 
  var reg=$("#registerForm"),emg=$("#emergency");
- fillGroups(reg.querySelector('[name="group"]'));fillGroups(emg.querySelector('[name="group"]'));
- fillDistricts(reg.querySelector('[name="district"]'));fillDistricts(emg.querySelector('[name="district"]'));
- reg.querySelector('[name="group"]').insertAdjacentHTML("afterbegin",'<option value="">রক্তের গ্রুপ নির্বাচন করুন</option>');
- reg.querySelector('[name="district"]').insertAdjacentHTML("afterbegin",'<option value="">জেলা নির্বাচন করুন</option>');
- reg.querySelector('[name="group"]').value="";reg.querySelector('[name="district"]').value="";
+ fillGroups(emg.querySelector('[name="group"]'));
+ fillDistricts(emg.querySelector('[name="district"]'));
  fillDistricts(document.querySelector('#volForm [name="district"]'));
  function syncUpazila(form){
    var d=form.querySelector('[name="district"]'),u=form.querySelector('[name="upazila"]');
@@ -1525,13 +1423,14 @@ function init(){
    fillUpazilas(u,d.value);
    d.addEventListener("change",function(){fillUpazilas(u,d.value);});
  }
- syncUpazila(reg);
+ if(reg)syncUpazila(reg);
  function syncHospitals(){
    var d=emg.querySelector('[name="district"]').value;
    $("#hospitalList").innerHTML=(HOSPITALS[d]||[]).map(function(h){return '<option value="'+esc(h[0])+'">';}).join("");
  }
  emg.querySelector('[name="district"]').addEventListener("change",syncHospitals);syncHospitals();
 
+ if(reg){ /* registration moved to /register/; kept guarded */
  /* registration photo preview */
  var regGender=reg.querySelector('[name="gender"]');
  function refreshRegPreview(){
@@ -1728,6 +1627,7 @@ function init(){
    })
    .catch(function(){fail("ইন্টারনেট সংযোগে সমস্যা হয়েছে। আবার চেষ্টা করুন।");});
  });
+ } /* end if(reg) */
  emg.addEventListener("submit",function(ev){
    ev.preventDefault();var f=new FormData(this);
    if(!validPhone(f.get("phone"))){toast("সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন");return;}
@@ -1774,7 +1674,7 @@ function init(){
      box.innerHTML='<div class="elig amber">'+problems.join("<br>")+(nextTxt?"<br>"+nextTxt:"")+'</div>';
    }else{
      box.innerHTML='<div class="elig green">প্রাথমিকভাবে আপনি রক্তদানের জন্য উপযুক্ত হতে পারেন। চূড়ান্ত সিদ্ধান্ত ব্লাড ব্যাংকের চিকিৎসকের। '+(nextTxt||"")+
-      '<br><a href="#register">রেজিস্ট্রেশন করুন</a> অথবা উপরের জরুরি অনুরোধগুলোর কোনো একটিতে সাড়া দিন।</div>';
+      '<br><a href="register/">রেজিস্ট্রেশন করুন</a> অথবা উপরের জরুরি অনুরোধগুলোর কোনো একটিতে সাড়া দিন।</div>';
    }
  });
 
