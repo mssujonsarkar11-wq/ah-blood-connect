@@ -413,6 +413,31 @@ img,canvas,video,svg{max-width:100%}
   .ms-role label{min-height:48px}
   .nav-in a.link{flex-basis:46%;font-size:.74rem}
 }
+
+/* ---- mobile hamburger menu + focused registration ---- */
+.nav-toggle{display:none}
+@media(max-width:860px){
+  html{scroll-padding-top:78px}
+  .nav-in{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;padding-top:9px;padding-bottom:9px}
+  .brand{flex:1 1 auto;min-width:0}
+  .nav-toggle{display:inline-flex;align-items:center;justify-content:center;flex:none;
+    width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--surface);
+    color:var(--ink);font-size:1.3rem;line-height:1;padding:0}
+  .nav-toggle:focus-visible{outline:2px solid var(--emerald2);outline-offset:2px}
+  nav.open .nav-toggle{background:var(--red-soft);border-color:var(--red);color:var(--red-dark)}
+  .nav-links{display:none;flex:0 0 100%;order:3;flex-direction:column;align-items:stretch;gap:2px;
+    width:100%;border-top:1px solid var(--line);margin-top:5px;padding-top:6px}
+  nav.open .nav-links{display:flex}
+  .nav-in a.link{flex:none;justify-content:flex-start;text-align:left;white-space:normal;
+    padding:10px 12px;font-size:.95rem;min-height:48px;border-radius:10px}
+}
+@media(max-width:760px){
+  /* emergency CTA already in bottom bar + hero on phones; keep top bar clean */
+  .nav-cta{display:none}
+}
+/* focused registration: hide bottom action bar clutter while in the form */
+body.reg-focus .bottom-bar{display:none}
+body.reg-focus .toast{bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 </style>
 </head>
 <body>
@@ -424,13 +449,14 @@ img,canvas,video,svg{max-width:100%}
     <span class="drop"><svg width="20" height="20" viewBox="0 0 24 24" fill="#ffffff" aria-hidden="true"><path d="M12 2.7s6.5 7 6.5 11.3a6.5 6.5 0 1 1-13 0C5.5 9.7 12 2.7 12 2.7z"/></svg></span>
     <span class="bn">AH Blood Connect<small>আলহেরা অ্যাসোসিয়েশনের একটি অঙ্গ সংগঠন</small></span>
   </a>
-  <div class="nav-links">
+  <div class="nav-links" id="navLinks">
     <a class="link" href="#urgent">জরুরি রক্তের অনুরোধ</a>
     <a class="link" href="#donors">রক্তদাতা খুঁজুন</a>
     <a class="link" href="#register">রক্তদাতা হিসেবে যুক্ত হোন</a>
     <a class="link" href="#guidelines">তথ্য ও নির্দেশনা</a>
   </div>
   <a class="nav-cta" href="#emergency">জরুরি রক্তের অনুরোধ</a>
+  <button class="nav-toggle" id="navToggle" type="button" aria-label="মেনু খুলুন" aria-expanded="false" aria-controls="navLinks"><span class="nt-icon" aria-hidden="true">☰</span></button>
 </div></nav>
 
 <header class="hero" id="top">
@@ -2152,5 +2178,42 @@ var QR_MATRIX=["111111101110010110001001001111111", "100000100110111010011010101
 })();
 </script>
 
+<script>
+(function(){
+  var nav=document.querySelector("nav"),toggle=document.getElementById("navToggle"),links=document.getElementById("navLinks");
+  if(!nav||!toggle||!links)return;
+  function closeMenu(){
+    nav.classList.remove("open");
+    toggle.setAttribute("aria-expanded","false");
+    toggle.setAttribute("aria-label","মেনু খুলুন");
+    toggle.querySelector(".nt-icon").textContent="\u2630";
+  }
+  toggle.addEventListener("click",function(){
+    var open=nav.classList.toggle("open");
+    toggle.setAttribute("aria-expanded",open?"true":"false");
+    toggle.setAttribute("aria-label",open?"মেনু বন্ধ করুন":"মেনু খুলুন");
+    toggle.querySelector(".nt-icon").textContent=open?"\u2715":"\u2630";
+  });
+  links.addEventListener("click",function(e){if(e.target.closest("a"))closeMenu();});
+  document.addEventListener("click",function(e){
+    if(nav.classList.contains("open")&&!e.target.closest("nav"))closeMenu();
+  });
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")closeMenu();});
+  window.addEventListener("resize",function(){if(window.innerWidth>860)closeMenu();});
+  /* focused registration view: no menu/bottom-bar clutter while in the form */
+  var reg=document.getElementById("register");
+  function setFocus(on){document.body.classList.toggle("reg-focus",!!on);if(on)closeMenu();}
+  if(reg&&"IntersectionObserver" in window){
+    var io=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){setFocus(en.isIntersecting);});
+    },{rootMargin:"-35% 0px -35% 0px",threshold:0});
+    io.observe(reg);
+  }
+  function hashFocus(){if(location.hash==="#register")setFocus(true);}
+  window.addEventListener("hashchange",hashFocus);hashFocus();
+  var form=document.getElementById("registerForm");
+  if(form)form.addEventListener("focusin",function(){setFocus(true);});
+})();
+</script>
 </body>
 </html>
