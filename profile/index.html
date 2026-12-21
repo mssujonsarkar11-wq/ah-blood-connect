@@ -113,6 +113,7 @@ input:focus,select:focus{outline:2px solid var(--red);outline-offset:1px}
 <h1>আমার প্রোফাইল</h1>
 <div class="card" id="profileBox"><p class="loading">লোড হচ্ছে…</p></div>
 </main>
+<script src="../assets/config.js"></script>
 <script src="../assets/auth.js"></script>
 <script>
 (function(){
@@ -292,6 +293,12 @@ function render(editOpen,saved){
   });
 }
 render(false,false);
+/* backend theke verified status shoho fresh profile */
+if(window.AH_AUTH&&AH_AUTH.fetchProfile){
+  AH_AUTH.fetchProfile().then(function(p){
+    if(p&&p.phone){d=Object.assign({},d,p);render(false,false);}
+  }).catch(function(){});
+}
 })();
 </script>
 </body>

@@ -2092,34 +2092,6 @@ function applyAuthUI(){
       a.addEventListener("click",function(ev){ev.preventDefault();AH_AUTH.logout();location.reload();});}
   });
   if(!s)return;
-  /* registered profile ei device-e thakle donor list-e boshao jate dashboard pay */
-  var acc=AH_AUTH.account(s.phone);
-  if(acc&&acc.profile&&typeof state!=="undefined"&&state.donors&&
-     !state.donors.some(function(d){return d.phone===s.phone;})){
-    var prof=Object.assign({},acc.profile);
-    if(!prof.id)prof.id=900000+Math.floor(Math.random()*9999);
-    if(prof.role!=="receiver")state.donors.unshift(prof);
-    if(typeof renderAll==="function")renderAll();
-  }
-  var form=document.getElementById("lookupForm");
-  if(form){
-    var input=form.querySelector('[name="phone"]');
-    if(input)input.value=s.phone;
-    var note=document.getElementById("dashAuthNote");
-    if(note)note.style.display="none";
-    /* profile auto-open (once) */
-    if(window.__ahOpened)return;window.__ahOpened=true;
-    setTimeout(function(){
-      if(typeof state!=="undefined"&&state.donors.some(function(d){return d.phone===s.phone;})){
-        form.dispatchEvent(new Event("submit",{cancelable:true}));
-      }else{
-        var box=document.getElementById("selfEditBox");
-        if(box)box.innerHTML='<div class="elig green">স্বাগতম'+(s.name?", "+esc(s.name):"")+
-          '। আপনার অ্যাকাউন্ট তৈরি ও লগইন সম্পন্ন। তথ্য যাচাইয়ের পর Verified Badge যুক্ত হবে; '+
-          'রক্তের প্রয়োজন হলে জরুরি রক্তের অনুরোধ পাঠান।</div>';
-      }
-    },600);
-  }
   /* dashboard edit/delete account-e sync */
   var box2=document.getElementById("selfEditBox");
   if(box2&&!window.__ahSync){window.__ahSync=true;

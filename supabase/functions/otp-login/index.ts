@@ -1,17 +1,33 @@
-// AH Blood Connect — OTP registration Edge Function (deployed slug: rapid-worker)
+// AH Blood Connect — OTP + account Edge Function (deployed slug: rapid-worker)
 // Secret (Supabase Dashboard > Edge Functions > Secrets): BULKSMSDHAKA_API_KEY
-// Never put the SMS API key in public website code.
+// Never put the SMS API key or service_role key in public website code.
+//
+// action=send     -> mobile number-e OTP SMS
+// action=verify   -> OTP check (legacy)
+// action=register -> OTP verify + confirmed Supabase Auth account
+//                    (email = number theke banano) + donor/receiver row
+//                    user_id diye link + login session ferot.
+// Login pore number+password diye jekono device theke hobe.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 const cors = {"Access-Control-Allow-Origin":"https://mssujonsarkar11-wq.github.io","Access-Control-Allow-Headers":"authorization,apikey,content-type","Access-Control-Allow-Methods":"POST,OPTIONS"};
 const json=(b:unknown,s=200)=>new Response(JSON.stringify(b),{status:s,headers:{...cors,"Content-Type":"application/json"}});
 async function sha(t:string){const h=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return [...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,"0")).join("");}
+const BN2EN:Record<string,string>={"রংপুর":"Rangpur","দিনাজপুর":"Dinajpur","কুড়িগ্রাম":"Kurigram","গাইবান্ধা":"Gaibandha","নীলফামারী":"Nilphamari","লালমনিরহাট":"Lalmonirhat","ঠাকুরগাঁও":"Thakurgaon","পঞ্চগড়":"Panchagarh"};
+const GROUPS=["A+","A-","B+","B-","AB+","AB-","O+","O-"];
+function cleanCode(code:unknown){
+  return String(code||"").replace(/[০-৯]/g,(d:string)=>String("০১২৩৪৫৬৭৮৯".indexOf(d))).replace(/\D/g,"");
+}
 Deno.serve(async(req)=>{
   if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
-  const {action,phone,code}=await req.json().catch(()=>({}));
-  const db=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  const body=await req.json().catch(()=>({}));
+  const {action,phone,code,password,profile}=body;
+  const url=Deno.env.get("SUPABASE_URL")!;
+  const svc=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  const anon=Deno.env.get("SUPABASE_ANON_KEY")||"";
+  const db=createClient(url,svc);
   if(action==="health"){
     const {error}=await db.from("otp_codes").select("id",{head:true}).limit(1);
-    return json({ok:true,secret_configured:!!Deno.env.get("BULKSMSDHAKA_API_KEY"),otp_table:!error});
+    return json({ok:true,secret_configured:!!Deno.env.get("BULKSMSDHAKA_API_KEY"),otp_table:!error,register:true});
   }
   const p=String(phone||"").replace(/\D/g,"").replace(/^880/,"0");
   if(!/^01[3-9]\d{8}$/.test(p))return json({ok:false,error:"invalid_phone"},400);
@@ -30,15 +46,97 @@ Deno.serve(async(req)=>{
     if(insErr)return json({ok:false,error:"otp_table_missing"},503);
     return json({ok:true});
   }
-  if(action==="verify"){
-    const c=String(code||"").replace(/[\u09E6-\u09EF]/g,(d:string)=>String("\u09E6\u09E7\u09E8\u09E9\u09EA\u09EB\u09EC\u09ED\u09EE\u09EF".indexOf(d))).replace(/\D/g,"");
+  async function verifyOtp(){
+    const c=cleanCode(code);
     const {data,error}=await db.from("otp_codes").select("*").eq("phone",p).is("used_at",null).gt("expires_at",new Date().toISOString()).order("created_at",{ascending:false}).limit(5);
-    if(error)return json({ok:false,error:"otp_table_missing"},503);
+    if(error)return {ok:false,error:"otp_table_missing",status:503};
     const hash=await sha(p+c);
     const hit=(data||[]).find((r:any)=>r.code_hash===hash);
-    if(!hit)return json({ok:false,error:(data&&data.length)?"wrong_code":"expired_code"},401);
+    if(!hit)return {ok:false,error:(data&&data.length)?"wrong_code":"expired_code",status:401};
     await db.from("otp_codes").update({used_at:new Date().toISOString()}).eq("phone",p).is("used_at",null);
+    return {ok:true};
+  }
+  if(action==="verify"){
+    const v=await verifyOtp();
+    if(!v.ok)return json({ok:false,error:v.error},v.status||401);
     return json({ok:true,phone:p});
+  }
+  if(action==="register"){
+    const prof=(profile&&typeof profile==="object")?profile:{};
+    const pw=String(password||"");
+    if(pw.length<6)return json({ok:false,error:"weak_password"},400);
+    const name=String(prof.name||"").trim();
+    const group=String(prof.group||"");
+    const gender=prof.gender==="female"?"female":"male";
+    const district=BN2EN[String(prof.district||"")]||String(prof.district||"");
+    const upazila=String(prof.upazila||"").trim();
+    const role=["donor","receiver","both"].includes(prof.role)?prof.role:"donor";
+    if(name.length<2||!GROUPS.includes(group)||!Object.values(BN2EN).includes(district)||upazila.length<2)
+      return json({ok:false,error:"invalid_profile"},400);
+    const v=await verifyOtp();
+    if(!v.ok)return json({ok:false,error:v.error},v.status||401);
+    const email="p"+p+"@ahbloodconnect.app";
+    const cleanProfile={...prof,phone:p,name,group,gender,role,
+      district:String(prof.district||district),upazila};
+    const metaProfile={...cleanProfile};
+    if(metaProfile.photo&&String(metaProfile.photo).length>60000)delete metaProfile.photo;
+    // confirmed account banao (email confirm lagbe na)
+    let userId:string|null=null;
+    const cr=await fetch(url+"/auth/v1/admin/users",{method:"POST",
+      headers:{apikey:svc,Authorization:`Bearer ${svc}`,"Content-Type":"application/json"},
+      body:JSON.stringify({email,password:pw,email_confirm:true,
+        user_metadata:{phone:p,name,role,profile:metaProfile}})});
+    const cj=await cr.json().catch(()=>null);
+    if(cr.ok&&cj?.id)userId=cj.id;
+    else{
+      // account age thekei thakle: password millei session diye link koro
+      const lr=await fetch(url+"/auth/v1/token?grant_type=password",{method:"POST",
+        headers:{apikey:anon,"Content-Type":"application/json"},
+        body:JSON.stringify({email,password:pw})});
+      const lj=await lr.json().catch(()=>null);
+      if(!lr.ok||!lj?.access_token)
+        return json({ok:false,error:"account_exists"},409);
+      userId=lj.user?.id||null;
+      // metadata refresh
+      await fetch(url+"/auth/v1/user",{method:"PUT",
+        headers:{apikey:anon,Authorization:`Bearer ${lj.access_token}`,"Content-Type":"application/json"},
+        body:JSON.stringify({data:{phone:p,name,role,profile:metaProfile}})}).catch(()=>null);
+    }
+    // donor / receiver row link (status/total chhobo na — admin verify korbe)
+    const table=role==="receiver"?"receivers":"donors";
+    const note=(role==="both"?"রক্তদাতা ও রক্তগ্রহীতা (Donor + Receiver) · ":"")+
+      "জন্ম তারিখ: "+(prof.dob||"")+" · আগে রক্তদান: "+
+      (prof.prevCount?prof.prevCount+" বার (নিজের দেওয়া, যাচাই হয়নি)":"এর আগে দেই নাই")+
+      " · বর্তমানে: "+(prof.currentCity||"")+(prof.currentArea?" · "+prof.currentArea:"");
+    const row:any={name,blood_group:group,gender,mobile:p,district,upazila,
+      area:String(prof.area||"").trim()||null,
+      hide_number:gender==="female"||!!prof.hideNumber,
+      user_id:userId,current_city:prof.currentCity||null,
+      current_area:prof.currentArea||null,
+      date_of_birth:prof.dob||null};
+    if(table==="donors"){
+      row.last_donation_date=prof.last||null;
+      row.platelet_willing=!!prof.platelet;
+      row.available=prof.availState!=="unavailable"&&!prof.paused;
+      row.note=note.slice(0,200);
+      if(prof.photo&&String(prof.photo).length<250000)row.photo_url=prof.photo;
+    }
+    let up=await db.from(table).upsert(row,{onConflict:"mobile"});
+    if(up.error){ // user_id/current_*/date_of_birth column na thakle bad diye
+      const slim={...row};delete slim.user_id;delete slim.current_city;
+      delete slim.current_area;delete slim.date_of_birth;
+      up=await db.from(table).upsert(slim,{onConflict:"mobile"});
+    }
+    if(up.error)return json({ok:false,error:"profile_save_failed",
+      detail:up.error.message||null},502);
+    // login session ferot dao
+    const sr=await fetch(url+"/auth/v1/token?grant_type=password",{method:"POST",
+      headers:{apikey:anon,"Content-Type":"application/json"},
+      body:JSON.stringify({email,password:pw})});
+    const sj=await sr.json().catch(()=>null);
+    if(!sr.ok||!sj?.access_token)
+      return json({ok:false,error:"account_created_login_failed"},502);
+    return json({ok:true,phone:p,session:sj,profile:cleanProfile});
   }
   return json({ok:false,error:"bad_action"},400);
 });

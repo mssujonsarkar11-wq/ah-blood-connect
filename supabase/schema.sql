@@ -223,4 +223,74 @@ create table if not exists public.otp_codes(
   expires_at timestamptz not null, used_at timestamptz,
   created_at timestamptz not null default now());
 alter table public.otp_codes enable row level security;
+grant select, insert, update, delete on public.otp_codes to service_role;
 -- No public policies: only Edge Function service role can access.
+
+-- ============================================================
+-- Backend account (Dec 21): number+password login jekono device-e.
+-- Registration-e OTP verify-er por Edge Function confirmed Supabase
+-- Auth user banay (email = p<number>@ahbloodconnect.app) ar donor/
+-- receiver row user_id diye link kore. Nicher block-ta SQL Editor-e
+-- ekbar run koro — na korleo account/login/profile (metadata) cholbe,
+-- kintu nijer row pora/edit ar verified status sync hobe na.
+-- ============================================================
+alter table public.donors add column if not exists user_id uuid references auth.users(id) on delete set null;
+alter table public.receivers add column if not exists user_id uuid references auth.users(id) on delete set null;
+alter table public.donors add column if not exists date_of_birth date;
+alter table public.receivers add column if not exists date_of_birth date;
+alter table public.donors add column if not exists current_city text;
+alter table public.donors add column if not exists current_area text;
+alter table public.receivers add column if not exists current_city text;
+alter table public.receivers add column if not exists current_area text;
+create unique index if not exists donors_user_id_key on public.donors(user_id) where user_id is not null;
+create unique index if not exists receivers_user_id_key on public.receivers(user_id) where user_id is not null;
+
+-- Nijer row nije porte/edit korte parbe (onno karo ta na)
+drop policy if exists donors_own_select on public.donors;
+create policy donors_own_select on public.donors
+  for select to authenticated using (user_id = auth.uid());
+drop policy if exists donors_own_update on public.donors;
+create policy donors_own_update on public.donors
+  for update to authenticated using (user_id = auth.uid())
+  with check (user_id = auth.uid());
+drop policy if exists receivers_own_select on public.receivers;
+create policy receivers_own_select on public.receivers
+  for select to authenticated using (user_id = auth.uid());
+drop policy if exists receivers_own_update on public.receivers;
+create policy receivers_own_update on public.receivers
+  for update to authenticated using (user_id = auth.uid())
+  with check (user_id = auth.uid());
+
+-- User nijer status/total/mobile/user_id bodlate parbe na (admin parbe)
+create or replace function public.guard_donor_self_update()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then
+    new.status := old.status;
+    new.total_donations := old.total_donations;
+    new.mobile := old.mobile;
+    if old.user_id is not null then new.user_id := old.user_id; end if;
+  end if;
+  new.updated_at := now();
+  return new;
+end $$;
+drop trigger if exists donors_guard_self_update on public.donors;
+create trigger donors_guard_self_update before update on public.donors
+  for each row execute function public.guard_donor_self_update();
+
+create or replace function public.guard_receiver_self_update()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then
+    new.status := old.status;
+    new.mobile := old.mobile;
+    if old.user_id is not null then new.user_id := old.user_id; end if;
+  end if;
+  return new;
+end $$;
+drop trigger if exists receivers_guard_self_update on public.receivers;
+create trigger receivers_guard_self_update before update on public.receivers
+  for each row execute function public.guard_receiver_self_update();
+
+grant select, update on public.donors to authenticated;
+grant select, update on public.receivers to authenticated;

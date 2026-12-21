@@ -1,67 +1,205 @@
-/* AH Blood Connect — user account / login (pre-launch)
-   Flow: registration-e OTP diye mobile number verify, login password diye.
-   Tai account + session ekhn ei device-ei (localStorage) thake —
-   registration-e deya password-er SHA-256 hash rakha hoy, plain password na.
-   Onno device theke login ekhn hobe na (pre-launch local account).
-   Eta Demo/local login — bank-level security bole dabi kora hocche na. */
+/* AH Blood Connect — real backend account (Supabase Auth)
+   Registration: OTP diye mobile verify -> Edge Function confirmed
+   Supabase user banay (email = number theke banano) + donor/receiver
+   row user_id diye link kore. Login: number + password, jekono
+   device/browser theke. Demo donor data alada — account real.
+   Password Supabase-e hash hoye thake, ekhane plain rakha hoy na. */
 (function(){
 "use strict";
-var ACC_KEY="ah_accounts_v1", SES_KEY="ah_session_v1";
+var SES_KEY="ah_session_v2", PROF_KEY="ah_profile_v2";
+var OLD_ACC="ah_accounts_v1", OLD_SES="ah_session_v1";
 function read(k,fb){try{var v=localStorage.getItem(k);return v?JSON.parse(v):fb;}catch(e){return fb;}}
 function write(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
-function cleanPhone(p){return String(p||"").replace(/[\s-]/g,"");}
-function hash(text){
-  if(window.crypto&&crypto.subtle&&window.TextEncoder){
-    return crypto.subtle.digest("SHA-256",new TextEncoder().encode("ahbc:"+text)).then(function(buf){
-      return Array.prototype.map.call(new Uint8Array(buf),function(b){return ("0"+b.toString(16)).slice(-2);}).join("");
-    });
-  }
-  /* fallback (non-secure context): simple non-reversible mix, demo only */
-  var h1=0x811c9dc5,h2=0x01000193,s="ahbc:"+text,i;
-  for(i=0;i<s.length;i++){h1^=s.charCodeAt(i);h1=Math.imul(h1,0x01000193);h2=Math.imul(h2^s.charCodeAt(i),0x85ebca6b);}
-  return Promise.resolve("fb"+(h1>>>0).toString(16)+(h2>>>0).toString(16));
+function del(k){try{localStorage.removeItem(k);}catch(e){}}
+function cfg(){return window.AH_CONFIG||{};}
+function configured(){var c=cfg();return !!(c.SUPABASE_URL&&c.SUPABASE_ANON_KEY&&
+  c.SUPABASE_URL.indexOf("YOUR-")===-1&&c.SUPABASE_ANON_KEY.indexOf("YOUR-")===-1);}
+function cleanPhone(p){
+  var s=String(p||"").replace(/[০-৯]/g,function(d){return "0123456789"["০১২৩৪৫৬৭৮৯".indexOf(d)];})
+    .replace(/\D/g,"");
+  if(s.indexOf("880")===0)s="0"+s.slice(3);
+  return s;
 }
-function accounts(){return read(ACC_KEY,{});}
+function emailFor(phone){return "p"+cleanPhone(phone)+"@ahbloodconnect.app";}
 function session(){return read(SES_KEY,null);}
-function setSession(acc){
-  write(SES_KEY,{phone:acc.phone,name:acc.profile?acc.profile.name:acc.name,
-    role:acc.role||"donor",mode:"demo-local",loginAt:new Date().toISOString()});
+function profileCache(){return read(PROF_KEY,null);}
+function saveSession(sess,profile){
+  if(!sess||!sess.access_token)return null;
+  var user=sess.user||{};
+  var meta=user.user_metadata||{};
+  var prof=profile||meta.profile||profileCache()||{};
+  var phone=cleanPhone(prof.phone||meta.phone||"");
+  var s={phone:phone,name:prof.name||meta.name||"",role:prof.role||meta.role||"donor",
+    mode:"supabase",userId:user.id||null,accessToken:sess.access_token,
+    refreshToken:sess.refresh_token||null,
+    expiresAt:sess.expires_at? sess.expires_at*1000
+      : Date.now()+((sess.expires_in||3600)*1000),
+    loginAt:new Date().toISOString()};
+  write(SES_KEY,s);
+  if(prof&&prof.phone)write(PROF_KEY,prof);
+  return s;
 }
+function authFetch(path,opts){
+  var c=cfg();opts=opts||{};
+  opts.headers=Object.assign({apikey:c.SUPABASE_ANON_KEY,
+    "Content-Type":"application/json"},opts.headers||{});
+  return fetch(c.SUPABASE_URL+path,opts);
+}
+function jsonOr(r){return r.json().catch(function(){return{};});}
+/* access token meyad sesh hole refresh */
+function freshToken(){
+  var s=session();
+  if(!s||!s.accessToken)return Promise.resolve(null);
+  if(s.expiresAt&&Date.now()<s.expiresAt-60000)return Promise.resolve(s.accessToken);
+  if(!s.refreshToken||!configured())return Promise.resolve(s.accessToken);
+  return authFetch("/auth/v1/token?grant_type=refresh_token",{method:"POST",
+    body:JSON.stringify({refresh_token:s.refreshToken})})
+  .then(function(r){return jsonOr(r).then(function(j){
+    if(r.ok&&j.access_token){saveSession(j);return j.access_token;}
+    return s.accessToken;});})
+  .catch(function(){return s.accessToken;});
+}
+var BN2EN={"রংপুর":"Rangpur","দিনাজপুর":"Dinajpur","কুড়িগ্রাম":"Kurigram",
+  "গাইবান্ধা":"Gaibandha","নীলফামারী":"Nilphamari","লালমনিরহাট":"Lalmonirhat",
+  "ঠাকুরগাঁও":"Thakurgaon","পঞ্চগড়":"Panchagarh"};
 window.AH_AUTH={
   cleanPhone:cleanPhone,
   session:session,
-  account:function(phone){return accounts()[cleanPhone(phone)]||null;},
-  /* registration success: account toiri + sathe sathe login session */
-  register:function(profile,password){
-    var phone=cleanPhone(profile.phone);
-    return hash(password).then(function(h){
-      var all=accounts();
-      all[phone]={phone:phone,role:profile.role||"donor",passHash:h,
-        profile:profile,createdAt:new Date().toISOString()};
-      write(ACC_KEY,all);setSession(all[phone]);
-      return all[phone];
-    });
+  account:function(phone){
+    var s=session(),p=profileCache();
+    if(s&&p&&cleanPhone(phone)===s.phone)
+      return {phone:s.phone,role:s.role,profile:p,mode:"supabase"};
+    return null;
+  },
+  /* Registration sesh dhap: OTP code shoho Edge Function-e pathao.
+     Function OTP verify kore confirmed account + donor row banay. */
+  register:function(profile,password,otpCode){
+    if(!configured())return Promise.resolve({ok:false,reason:"not_configured"});
+    return authFetch("/functions/v1/rapid-worker",{method:"POST",
+      headers:{Authorization:"Bearer "+cfg().SUPABASE_ANON_KEY},
+      body:JSON.stringify({action:"register",phone:cleanPhone(profile.phone),
+        code:String(otpCode||""),password:password,profile:profile})})
+    .then(function(r){return jsonOr(r).then(function(j){
+      if(r.ok&&j&&j.ok&&j.session){
+        saveSession(j.session,j.profile||profile);
+        return {ok:true,account:{phone:cleanPhone(profile.phone),
+          profile:j.profile||profile}};
+      }
+      return {ok:false,reason:(j&&j.error)||"register_failed",
+        status:r.status,detail:j||null};
+    });})
+    .catch(function(){return {ok:false,reason:"network"};});
   },
   login:function(phone,password){
     phone=cleanPhone(phone);
-    var acc=accounts()[phone];
-    if(!acc)return Promise.resolve({ok:false,reason:"not_found"});
-    return hash(password).then(function(h){
-      if(h!==acc.passHash)return {ok:false,reason:"wrong_password"};
-      setSession(acc);return {ok:true,account:acc};
+    if(!configured())return Promise.resolve({ok:false,reason:"not_configured"});
+    return authFetch("/auth/v1/token?grant_type=password",{method:"POST",
+      body:JSON.stringify({email:emailFor(phone),password:password})})
+    .then(function(r){return jsonOr(r).then(function(j){
+      if(r.ok&&j.access_token){
+        var meta=(j.user&&j.user.user_metadata)||{};
+        var prof=meta.profile||null;
+        saveSession(j,prof);
+        /* profile metadata na thakle donor row theke anar chesta */
+        if(!prof)return window.AH_AUTH.fetchProfile().then(function(p){
+          return {ok:true,account:{phone:phone,profile:p}};});
+        return {ok:true,account:{phone:phone,profile:prof}};
+      }
+      var msg=String((j&&(j.error_description||j.msg||j.message))||"");
+      if(/invalid login credentials/i.test(msg))
+        return {ok:false,reason:"invalid_credentials"};
+      if(/email not confirmed/i.test(msg))
+        return {ok:false,reason:"not_confirmed"};
+      return {ok:false,reason:"login_failed",detail:msg};
+    });})
+    .catch(function(){return {ok:false,reason:"network"};});
+  },
+  /* backend theke nijer donor/receiver row ano (SQL policy lagbe;
+     na hole metadata/cache profile-i thakbe) */
+  fetchProfile:function(){
+    var s=session();
+    if(!s||!s.userId||!configured())return Promise.resolve(profileCache());
+    return freshToken().then(function(tok){
+      if(!tok)return profileCache();
+      var table=s.role==="receiver"?"receivers":"donors";
+      return authFetch("/rest/v1/"+table+"?user_id=eq."+s.userId+"&select=*",
+        {headers:{Authorization:"Bearer "+tok}})
+      .then(function(r){return r.ok?r.json():[];})
+      .then(function(rows){
+        var row=rows&&rows[0];
+        if(!row)return profileCache();
+        var EN2BN={};Object.keys(BN2EN).forEach(function(k){EN2BN[BN2EN[k]]=k;});
+        var p=Object.assign({},profileCache()||{},{
+          name:row.name,group:row.blood_group,gender:row.gender,
+          phone:row.mobile,district:EN2BN[row.district]||row.district,
+          upazila:row.upazila,area:row.area||"",
+          last:row.last_donation_date||null,
+          total:row.total_donations,verified:row.status==="verified",
+          platelet:!!row.platelet_willing,
+          availState:row.available===false?"unavailable":"available",
+          paused:row.available===false,hideNumber:!!row.hide_number,
+          photo:row.photo_url||(profileCache()||{}).photo||null,
+          currentCity:row.current_city||(profileCache()||{}).currentCity||"",
+          currentArea:row.current_area||(profileCache()||{}).currentArea||"",
+          dob:row.date_of_birth||(profileCache()||{}).dob||null});
+        write(PROF_KEY,p);
+        var s2=session();if(s2){s2.name=p.name;write(SES_KEY,s2);}
+        return p;
+      }).catch(function(){return profileCache();});
     });
   },
-  logout:function(){try{localStorage.removeItem(SES_KEY);}catch(e){}},
-  /* dashboard edit sync: profile poriborton account-eo rekhe dao */
+  logout:function(){
+    var s=session();
+    del(SES_KEY);del(PROF_KEY);del(OLD_SES);
+    if(s&&s.accessToken&&configured()){
+      authFetch("/auth/v1/logout",{method:"POST",
+        headers:{Authorization:"Bearer "+s.accessToken}}).catch(function(){});
+    }
+  },
+  /* profile edit: cache + backend metadata + donor row */
   syncProfile:function(donor){
-    var s=session();if(!s||!donor||cleanPhone(donor.phone)!==s.phone)return;
-    var all=accounts(),acc=all[s.phone];if(!acc)return;
-    acc.profile=Object.assign({},acc.profile,donor);all[s.phone]=acc;write(ACC_KEY,all);
+    var s=session();
+    if(!s||!donor||cleanPhone(donor.phone)!==s.phone)return;
+    var p=Object.assign({},profileCache()||{},donor);
+    write(PROF_KEY,p);
+    if(!configured()||!s.userId)return;
+    freshToken().then(function(tok){
+      if(!tok)return;
+      authFetch("/auth/v1/user",{method:"PUT",
+        headers:{Authorization:"Bearer "+tok},
+        body:JSON.stringify({data:{phone:s.phone,name:p.name,
+          role:s.role,profile:p}})})
+      .catch(function(){});
+      var table=s.role==="receiver"?"receivers":"donors";
+      var body={district:BN2EN[p.district]||p.district,upazila:p.upazila,
+        area:p.area||null,hide_number:!!p.hideNumber,
+        current_city:p.currentCity||null,current_area:p.currentArea||null};
+      if(table==="donors"){
+        body.available=p.availState!=="unavailable"&&!p.paused;
+        body.last_donation_date=p.last||null;
+        if(p.photo&&String(p.photo).length<250000)body.photo_url=p.photo;
+      }
+      function patch(b){
+        return authFetch("/rest/v1/"+table+"?user_id=eq."+s.userId,
+          {method:"PATCH",headers:{Authorization:"Bearer "+tok,
+            Prefer:"return=minimal"},body:JSON.stringify(b)});
+      }
+      patch(body).then(function(r){
+        if(!r.ok){ /* current_* column na thakle segulo bad diye abar */
+          delete body.current_city;delete body.current_area;patch(body);
+        }
+      }).catch(function(){});
+    });
   },
   deleteAccount:function(){
-    var s=session();if(!s)return;
-    var all=accounts();delete all[s.phone];write(ACC_KEY,all);
-    try{localStorage.removeItem(SES_KEY);}catch(e){}
+    /* backend account muche fela admin/service-role chara hoy na;
+       ekhn shudhu ei device theke logout */
+    window.AH_AUTH.logout();
+  },
+  /* purono device-local account thakle janao (migration note-er jonno) */
+  hasLegacyLocal:function(phone){
+    var all=read(OLD_ACC,{});
+    return !!all[cleanPhone(phone)];
   }
 };
 })();

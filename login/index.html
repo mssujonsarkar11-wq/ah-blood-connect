@@ -64,7 +64,6 @@ border-radius:10px;padding:11px 13px;margin-bottom:14px;font-weight:600}
     <button class="btn" type="submit" id="loginBtn">লগইন করুন</button>
   </form>
   <p class="reg">অ্যাকাউন্ট নেই? <a href="../register/"><b>রেজিস্ট্রেশন করুন</b></a></p>
-  <p class="note">রেজিস্ট্রেশনের সময় মোবাইল নম্বরে OTP দিয়ে নম্বর যাচাই করা হয়। লগইন হবে রেজিস্ট্রেশনের সময় দেওয়া পাসওয়ার্ড দিয়ে। Demo / Pre-launch পর্যায়ে অ্যাকাউন্ট এই ডিভাইসেই সংরক্ষিত থাকে, তাই যে ফোনে রেজিস্ট্রেশন করেছেন সেই ফোনেই লগইন হবে। পাসওয়ার্ড ভুলে গেলে আমাদের টিমের সঙ্গে যোগাযোগ করুন।</p>
 </div>
 </main>
 <script src="../assets/config.js"></script>
@@ -97,9 +96,9 @@ form.addEventListener("submit",function(ev){
   AH_AUTH.login(phone,pw).then(function(r){
     if(r.ok){location.href="../profile/";return;}
     btn.disabled=false;btn.textContent="লগইন করুন";
-    showErr(r.reason==="wrong_password"
-      ?"পাসওয়ার্ড সঠিক নয়। আবার চেষ্টা করুন।"
-      :"এই নম্বরে এই ডিভাইসে কোনো অ্যাকাউন্ট পাওয়া যায়নি। আগে রেজিস্ট্রেশন করুন, অথবা যে ফোনে রেজিস্ট্রেশন করেছিলেন সেই ফোনে লগইন করুন।");
+    showErr(r.reason==="network"
+      ?"ইন্টারনেট সংযোগে সমস্যা হয়েছে। আবার চেষ্টা করুন।"
+      :"নম্বর বা পাসওয়ার্ড সঠিক নয়। অ্যাকাউন্ট না থাকলে রেজিস্ট্রেশন করুন।");
   });
 });
 
