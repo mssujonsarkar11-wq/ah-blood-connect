@@ -505,6 +505,9 @@ body{padding-bottom:24px}
               <label class="f donor-only"><span>সর্বশেষ রক্তদানের তারিখ</span>
                 <input name="last" type="date">
                 <small class="ferr" data-err="last" role="alert"></small></label>
+              <label class="f donor-only"><span>আগে কতবার রক্ত দিয়েছেন?</span>
+                <input name="prevCount" type="number" min="0" max="200" step="1" inputmode="numeric" placeholder="যেমন: 0, 3, 10">
+                <small class="ferr" data-err="prevCount" role="alert"></small></label>
               <label class="f donor-only"><span>বর্তমান অবস্থা (Availability)</span>
                 <select name="availability"><option value="available">Available — রক্ত দিতে আগ্রহী</option><option value="unavailable">Temporarily Unavailable — সাময়িকভাবে পারব না</option><option value="not_confirmed">Not Confirmed — নিশ্চিত নই</option></select></label>
               <label class="f donor-only"><span>প্লাটিলেট দিতে প্রস্তুত?</span>
@@ -797,6 +800,8 @@ function initRegister(){
      chk("group",GROUPS.indexOf(regField("group").value)>-1,"রক্তের গ্রুপ নির্বাচন করুন।");
      var last=regField("last").value;
      chk("last",!last||last<=new Date().toISOString().slice(0,10),"সর্বশেষ রক্তদানের তারিখ ভবিষ্যতের হতে পারে না।");
+     var pc=regField("prevCount").value;
+     chk("prevCount",pc===""||(/^\d+$/.test(pc)&&+pc<=200),"আগে কতবার রক্ত দিয়েছেন সঠিক সংখ্যায় লিখুন (0–200)।");
    }else if(n===3){
      chk("district",!!regField("district").value,"জেলা নির্বাচন করুন।");
      chk("upazila",!!regField("upazila").value,"উপজেলা নির্বাচন করুন।");
@@ -819,6 +824,7 @@ function initRegister(){
 
     reviewRow("রক্তের গ্রুপ",regField("group").value)+
     (receiver?"":reviewRow("সর্বশেষ রক্তদান",regField("last").value?fmtDate(regField("last").value):"আগে দেননি / জানা নেই")+
+    reviewRow("আগে রক্তদান",bn(regField("prevCount").value||"0")+" বার (নিজের দেওয়া তথ্য, যাচাই হয়নি)")+
     reviewRow("বর্তমান অবস্থা",avail[regField("availability").value])+
     reviewRow("প্লাটিলেট",regField("platelet").value==="yes"?"দিতে প্রস্তুত":"না / নিশ্চিত নই"))+
     reviewRow("জেলা",regField("district").value)+
@@ -867,7 +873,7 @@ function initRegister(){
      regField("phone").focus();return;}
    var d={id:state.nextId++,role:role,name:String(f.get("name")).trim(),group:f.get("group"),gender:f.get("gender"),
      district:f.get("district"),upazila:f.get("upazila"),area:f.get("area")||"",phone:phone,
-     last:f.get("last")||null,total:f.get("last")?1:0,verified:false,
+     last:f.get("last")||null,total:Math.min(200,parseInt(f.get("prevCount"),10)||0),prevCount:Math.min(200,parseInt(f.get("prevCount"),10)||0),verified:false,
      platelet:f.get("platelet")==="yes",paused:f.get("availability")==="unavailable",availState:f.get("availability")||"available",hideNumber:f.get("gender")==="female"||f.get("privacy")==="hidden",
      note:"জন্ম তারিখ: "+(f.get("dob")||""),dob:f.get("dob")||null,demo:false,photo:regPhotoData};
    var submitBtn=$("#regSubmit"),backBtn=$("#regBack");
@@ -932,7 +938,7 @@ function initRegister(){
        district:BN2EN[d.district]||d.district,upazila:d.upazila,area:d.area||null,
        last_donation_date:d.last,total_donations:0,platelet_willing:d.platelet,
        available:d.availState==="available",hide_number:d.hideNumber,status:"pending",
-       note:(role==="both"?"রক্তদাতা ও রক্তগ্রহীতা (Donor + Receiver) · ":"")+"জন্ম তারিখ: "+(d.dob||"")})})
+       note:(role==="both"?"রক্তদাতা ও রক্তগ্রহীতা (Donor + Receiver) · ":"")+"জন্ম তারিখ: "+(d.dob||"")+" · আগে রক্তদান (নিজের দেওয়া, যাচাই হয়নি): "+d.prevCount+" বার"})})
    .then(function(r){
      if(r.ok){succeed();return;}
      return r.text().then(function(t){
