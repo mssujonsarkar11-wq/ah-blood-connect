@@ -295,6 +295,52 @@ footer b{color:#fff}
 .consent input{width:auto;min-height:auto;margin-top:4px}
 .footer-links{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px}.footer-links a{color:#fff;font-weight:600}
 .loading{padding:28px;text-align:center;color:var(--muted)}
+
+/* ---- multi-step registration ---- */
+.ms-progress{height:8px;background:var(--grey-soft);border-radius:99px;overflow:hidden;margin:14px 0 10px}
+.ms-progress i{display:block;height:100%;width:25%;background:var(--red);border-radius:99px;transition:width .25s ease}
+.ms-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 18px;padding:0;list-style:none}
+.ms-steps li{text-align:center;font-size:.72rem;font-weight:600;color:var(--muted);line-height:1.35}
+.ms-steps .n{display:grid;place-items:center;width:30px;height:30px;margin:0 auto 4px;border-radius:50%;background:var(--surface2);border:1.5px solid var(--line);color:var(--muted);font-weight:700}
+.ms-steps li.on{color:var(--red-dark)}
+.ms-steps li.on .n{background:var(--red);border-color:var(--red);color:#fff}
+.ms-steps li.done{color:var(--green)}
+.ms-steps li.done .n{background:var(--green-soft);border-color:var(--green);color:var(--green)}
+@media(min-width:680px){.ms-steps li{font-size:.82rem}}
+.ms-panel{display:none}
+.ms-panel.on{display:block}
+.ms-panel h4{margin:0 0 4px;font-size:1.05rem}
+.ms-panel .ms-sub{margin:0 0 14px;color:var(--muted);font-size:.92rem}
+.ms-nav{display:flex;gap:10px;margin-top:18px}
+.ms-nav .btn{flex:1;min-height:50px}
+.ms-nav .btn[disabled]{opacity:.65;cursor:wait}
+.req{color:var(--red);font-weight:700}
+.ferr{display:none;color:var(--red-dark);font-size:.85rem;font-weight:600;margin-top:4px}
+.ferr.on{display:block}
+label.f.invalid input,label.f.invalid select{border-color:var(--red);outline:2px solid var(--red-soft)}
+.ms-review{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:6px 14px;margin-bottom:14px}
+.ms-review dl{margin:0}
+.ms-review .row{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px solid var(--line);font-size:.94rem}
+.ms-review .row:last-child{border-bottom:0}
+.ms-review dt{color:var(--muted);font-weight:600;flex:none}
+.ms-review dd{margin:0;font-weight:600;text-align:right;word-break:break-word}
+.ms-alert{display:none;background:var(--red-soft);border:1px solid var(--red);color:var(--red-dark);border-radius:12px;padding:11px 14px;font-weight:600;font-size:.93rem;margin-bottom:14px}
+.ms-alert.on{display:block}
+.ms-success{display:none;text-align:center;padding:18px 8px 6px}
+.ms-success.on{display:block}
+.ms-success .tick{width:58px;height:58px;margin:0 auto 12px;border-radius:50%;background:var(--green-soft);color:var(--green);display:grid;place-items:center;font-size:1.7rem;font-weight:800}
+.ms-success h4{margin:0 0 6px;font-size:1.15rem}
+.ms-success p{color:var(--muted);margin:0 0 16px}
+.spinner{display:inline-block;width:16px;height:16px;border:2.5px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:ms-spin .7s linear infinite;vertical-align:-3px;margin-right:8px}
+@keyframes ms-spin{to{transform:rotate(360deg)}}
+.ms-role{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.ms-role label{border:1.5px solid var(--line);border-radius:12px;padding:11px 6px;text-align:center;cursor:pointer;font-weight:700;font-size:.92rem;background:var(--surface)}
+.ms-role label small{display:block;font-weight:500;color:var(--muted);font-size:.74rem}
+.ms-role input{position:absolute;opacity:0;pointer-events:none}
+.ms-role label:has(input:checked){border-color:var(--red);background:var(--red-soft);color:var(--red-dark)}
+.ms-role label:has(input:focus-visible){outline:2px solid var(--emerald2);outline-offset:2px}
+@media(max-width:420px){.ms-role label{font-size:.84rem;padding:10px 3px}}
+@media(prefers-reduced-motion:reduce){.ms-progress i{transition:none}.spinner{animation-duration:1.6s}}
 </style>
 </head>
 <body>
@@ -404,35 +450,111 @@ footer b{color:#fff}
     <div class="sec-head"><div><h2>রক্তদাতা হিসেবে যুক্ত হোন</h2>
     <p>আপনার রক্তের গ্রুপ ও যোগাযোগের তথ্য দিয়ে নিবন্ধন করুন। প্রয়োজনের সময় আপনার সঙ্গে যোগাযোগ করা হবে। জমা দেওয়া তথ্য যাচাইয়ের পর প্রোফাইলে যাচাইকৃত ব্যাজ যুক্ত করা হবে।</p></div></div>
     <div class="two-col">
-      <form class="card panel" id="registerForm">
+      <form class="card panel" id="registerForm" novalidate>
         <h3>রক্তদাতা হিসেবে যুক্ত হোন</h3>
         <p class="sub">নিবন্ধন করলেই Verified Badge দেওয়া হয় না — Admin Approval-এর পর যাচাইকৃত ব্যাজ যুক্ত হবে। নারী রক্তদাতাদের নম্বর প্রকাশ করা হয় না।</p>
-        <div class="photo-pick" style="margin-bottom:14px">
-          <img id="regPhotoPreview" alt="আপনার ছবির প্রিভিউ" loading="lazy">
-          <div class="pp-text"><b style="color:var(--ink)">নিজের ছবি</b><br>ছবি দিলে প্রোফাইলে প্রদর্শিত হবে। ছবি না দিলে একটি সাধারণ প্রতীকী ছবি ব্যবহার করা হবে।
-            <br><label for="regPhoto">ছবি নির্বাচন করুন</label>
-            <input id="regPhoto" type="file" accept="image/*" hidden></div>
+        <div class="ms-alert" id="regAlert" role="alert"></div>
+        <div id="regWizard">
+          <div class="ms-progress" aria-hidden="true"><i id="regProgressBar"></i></div>
+          <ol class="ms-steps" id="regStepDots" aria-label="নিবন্ধনের ধাপ">
+            <li class="on"><span class="n">১</span>ব্যক্তিগত তথ্য<br><span lang="en">Personal Information</span></li>
+            <li><span class="n">২</span>রক্তের তথ্য<br><span lang="en">Blood Information</span></li>
+            <li><span class="n">৩</span>ঠিকানা<br><span lang="en">Address</span></li>
+            <li><span class="n">৪</span>নিশ্চিত করুন<br><span lang="en">Confirmation</span></li>
+          </ol>
+
+          <div class="ms-panel on" data-step="1">
+            <h4>ধাপ ১: ব্যক্তিগত তথ্য</h4>
+            <p class="ms-sub">আপনার নাম ও যোগাযোগের নম্বর দিন। <span class="req">*</span> চিহ্নিত ঘরগুলো অবশ্যই পূরণ করতে হবে।</p>
+            <span style="display:block;font-weight:600;font-size:.93rem;margin-bottom:6px">আপনি কী হিসেবে যুক্ত হতে চান? <span class="req">*</span></span>
+            <div class="ms-role" role="radiogroup" aria-label="নিবন্ধনের ধরন">
+              <label><input type="radio" name="role" value="donor" checked>রক্তদাতা<small lang="en">Donor</small></label>
+              <label><input type="radio" name="role" value="receiver">রক্তগ্রহীতা<small lang="en">Receiver</small></label>
+              <label><input type="radio" name="role" value="both">উভয়ই<small lang="en">Donor + Receiver</small></label>
+            </div>
+            <div class="photo-pick" style="margin-bottom:14px">
+              <img id="regPhotoPreview" alt="আপনার ছবির প্রিভিউ" loading="lazy">
+              <div class="pp-text"><b style="color:var(--ink)">নিজের ছবি (ঐচ্ছিক)</b><br>ছবি দিলে প্রোফাইলে প্রদর্শিত হবে। ছবি না দিলে একটি সাধারণ প্রতীকী ছবি ব্যবহার করা হবে।
+                <br><label for="regPhoto">ছবি নির্বাচন করুন</label>
+                <input id="regPhoto" type="file" accept="image/*" hidden></div>
+            </div>
+            <div class="form-grid">
+              <label class="f"><span>আপনার নাম <span class="req">*</span></span>
+                <input name="name" required autocomplete="name" placeholder="যেমন: মোঃ আরিফুল ইসলাম">
+                <small class="ferr" data-err="name" role="alert"></small></label>
+              <label class="f"><span>মোবাইল নম্বর <span class="req">*</span></span>
+                <input name="phone" required inputmode="tel" autocomplete="tel" placeholder="01XXXXXXXXX">
+                <small class="ferr" data-err="phone" role="alert"></small></label>
+              <label class="f full"><span>লিঙ্গ <span class="req">*</span></span>
+                <select name="gender" required>
+                  <option value="">লিঙ্গ নির্বাচন করুন</option>
+                  <option value="male">পুরুষ</option>
+                  <option value="female">নারী</option>
+                </select>
+                <small class="ferr" data-err="gender" role="alert"></small></label>
+            </div>
+          </div>
+
+          <div class="ms-panel" data-step="2">
+            <h4 id="regStep2Title">ধাপ ২: রক্তের তথ্য</h4>
+            <p class="ms-sub" id="regStep2Sub">রক্তের গ্রুপ ও বর্তমান অবস্থা জানান।</p>
+            <div class="form-grid">
+              <label class="f"><span>রক্তের গ্রুপ <span class="req">*</span></span>
+                <select name="group" required></select>
+                <small class="ferr" data-err="group" role="alert"></small></label>
+              <label class="f donor-only"><span>সর্বশেষ রক্তদানের তারিখ</span>
+                <input name="last" type="date">
+                <small class="ferr" data-err="last" role="alert"></small></label>
+              <label class="f donor-only"><span>বর্তমান অবস্থা (Availability)</span>
+                <select name="availability"><option value="available">Available — রক্ত দিতে আগ্রহী</option><option value="unavailable">Temporarily Unavailable — সাময়িকভাবে পারব না</option><option value="not_confirmed">Not Confirmed — নিশ্চিত নই</option></select></label>
+              <label class="f donor-only"><span>প্লাটিলেট দিতে প্রস্তুত?</span>
+                <select name="platelet"><option value="no">না / নিশ্চিত নই</option><option value="yes">হ্যাঁ, প্রস্তুত</option></select></label>
+            </div>
+            <p class="note donor-only">আগে রক্ত না দিয়ে থাকলে তারিখের ঘরটি খালি রাখুন। রক্তদানের উপযুক্ত বিরতি সম্পর্কে ব্লাড ব্যাংকের চিকিৎসকের পরামর্শই চূড়ান্ত।</p>
+          </div>
+
+          <div class="ms-panel" data-step="3">
+            <h4>ধাপ ৩: ঠিকানা</h4>
+            <p class="ms-sub">কোন জেলা ও উপজেলায় আছেন জানান, যাতে কাছের রোগীরা আপনাকে খুঁজে পান।</p>
+            <div class="form-grid">
+              <label class="f"><span>জেলা <span class="req">*</span></span>
+                <select name="district" required></select>
+                <small class="ferr" data-err="district" role="alert"></small></label>
+              <label class="f"><span>উপজেলা <span class="req">*</span></span>
+                <select name="upazila" required></select>
+                <small class="ferr" data-err="upazila" role="alert"></small></label>
+              <label class="f full"><span>এলাকা বা গ্রাম (ঐচ্ছিক)</span>
+                <input name="area" placeholder="যেমন: কলেজ রোড"></label>
+            </div>
+          </div>
+
+          <div class="ms-panel" data-step="4">
+            <h4>ধাপ ৪: তথ্য যাচাই ও নিশ্চিত করুন</h4>
+            <p class="ms-sub">জমা দেওয়ার আগে আপনার সব তথ্য একবার দেখে নিন। ভুল থাকলে আগের ধাপে ফিরে ঠিক করুন।</p>
+            <div class="ms-review" id="regReview" aria-live="polite"></div>
+            <div class="form-grid">
+              <label class="f full"><span>মোবাইল নম্বর কারা দেখতে পাবেন?</span>
+                <select name="privacy"><option value="need">শুধু প্রয়োজনের সময় রোগীর স্বজন দেখতে পাবেন</option><option value="hidden">গোপন থাকুক — টিম যোগাযোগ করিয়ে দেবে</option></select></label>
+            </div>
+            <label class="consent" style="margin:14px 0">
+              <input type="checkbox" name="consent" required>
+              <span>আমি সম্মতি দিচ্ছি যে আমার নাম, রক্তের গ্রুপ ও এলাকা রক্তদাতা তালিকায় দেখানো হবে এবং রক্তের প্রয়োজনে আমার সঙ্গে যোগাযোগ করা হবে। মোবাইল নম্বর উপরে নির্বাচিত Privacy অনুযায়ী দেখানো হবে। আমি নিজের তথ্য পরে হালনাগাদ, সাময়িকভাবে বন্ধ বা মুছে ফেলার অনুরোধ করতে পারব। <a href="#privacy">Privacy Policy</a> পড়েছি। <span class="req">*</span>
+              <small class="ferr" data-err="consent" role="alert"></small></span></label>
+          </div>
+
+          <div class="ms-nav">
+            <button class="btn btn-soft" type="button" id="regBack" style="display:none">← আগের ধাপ</button>
+            <button class="btn btn-em" type="button" id="regNext">পরের ধাপ →</button>
+            <button class="btn btn-em" type="submit" id="regSubmit" style="display:none">নিবন্ধন সম্পন্ন করুন</button>
+          </div>
         </div>
-        <div class="form-grid">
-          <label class="f"><span>আপনার নাম *</span><input name="name" required placeholder="আপনার নাম"></label>
-          <label class="f"><span>মোবাইল নম্বর *</span><input name="phone" required inputmode="tel" placeholder="01XXXXXXXXX"></label>
-          <label class="f"><span>রক্তের গ্রুপ *</span><select name="group" required></select></label>
-          <label class="f"><span>লিঙ্গ *</span><select name="gender" required><option value="male">পুরুষ</option><option value="female">নারী</option></select></label>
-          <label class="f"><span>জেলা *</span><select name="district" required></select></label>
-          <label class="f"><span>উপজেলা *</span><select name="upazila" required></select></label>
-          <label class="f"><span>এলাকা বা গ্রাম</span><input name="area" placeholder="যেমন: কলেজ রোড"></label>
-          <label class="f"><span>সর্বশেষ রক্তদানের তারিখ</span><input name="last" type="date"></label>
-          <label class="f"><span>বর্তমান অবস্থা (Availability)</span>
-            <select name="availability"><option value="available">Available — রক্ত দিতে আগ্রহী</option><option value="unavailable">Temporarily Unavailable — সাময়িকভাবে পারব না</option><option value="not_confirmed">Not Confirmed — নিশ্চিত নই</option></select></label>
-          <label class="f"><span>প্লাটিলেট দিতে প্রস্তুত?</span>
-            <select name="platelet"><option value="no">না / নিশ্চিত নই</option><option value="yes">হ্যাঁ, প্রস্তুত</option></select></label>
-          <label class="f full"><span>মোবাইল নম্বর কারা দেখতে পাবেন?</span>
-            <select name="privacy"><option value="need">শুধু প্রয়োজনের সময় রোগীর স্বজন দেখতে পাবেন</option><option value="hidden">গোপন থাকুক — টিম যোগাযোগ করিয়ে দেবে</option></select></label>
+
+        <div class="ms-success" id="regSuccess" role="status">
+          <div class="tick" aria-hidden="true">✓</div>
+          <h4>নিবন্ধন সফল হয়েছে</h4>
+          <p id="regSuccessText"></p>
+          <button class="btn btn-soft" type="button" id="regAgain">আরেকজন রক্তদাতা নিবন্ধন করুন</button>
         </div>
-        <p class="note">আগে রক্ত না দিয়ে থাকলে তারিখের ঘরটি খালি রাখুন। রক্তদানের উপযুক্ত বিরতি সম্পর্কে ব্লাড ব্যাংকের চিকিৎসকের পরামর্শই চূড়ান্ত।</p>
-        <label class="consent" style="margin-bottom:14px"><input type="checkbox" name="consent" required>
-          <span>আমি সম্মতি দিচ্ছি যে আমার নাম, রক্তের গ্রুপ ও এলাকা রক্তদাতা তালিকায় দেখানো হবে এবং রক্তের প্রয়োজনে আমার সঙ্গে যোগাযোগ করা হবে। মোবাইল নম্বর উপরে নির্বাচিত Privacy অনুযায়ী দেখানো হবে। আমি নিজের তথ্য পরে হালনাগাদ, সাময়িকভাবে বন্ধ বা মুছে ফেলার অনুরোধ করতে পারব। <a href="#privacy">Privacy Policy</a> পড়েছি। *</span></label>
-        <button class="btn btn-em" type="submit" style="width:100%">নিবন্ধন সম্পন্ন করুন</button>
       </form>
 
       <div class="card panel" id="dashboard">
@@ -1304,6 +1426,9 @@ function init(){
  var reg=$("#registerForm"),emg=$("#emergency");
  fillGroups(reg.querySelector('[name="group"]'));fillGroups(emg.querySelector('[name="group"]'));
  fillDistricts(reg.querySelector('[name="district"]'));fillDistricts(emg.querySelector('[name="district"]'));
+ reg.querySelector('[name="group"]').insertAdjacentHTML("afterbegin",'<option value="">রক্তের গ্রুপ নির্বাচন করুন</option>');
+ reg.querySelector('[name="district"]').insertAdjacentHTML("afterbegin",'<option value="">জেলা নির্বাচন করুন</option>');
+ reg.querySelector('[name="group"]').value="";reg.querySelector('[name="district"]').value="";
  fillDistricts(document.querySelector('#volForm [name="district"]'));
  function syncUpazila(form){
    var d=form.querySelector('[name="district"]'),u=form.querySelector('[name="upazila"]');
@@ -1330,28 +1455,193 @@ function init(){
    });
  });
 
+ /* ---- multi-step registration wizard ---- */
+ var regStep=1, regBusy=false;
+ var BN2EN={"রংপুর":"Rangpur","দিনাজপুর":"Dinajpur","কুড়িগ্রাম":"Kurigram","গাইবান্ধা":"Gaibandha","নীলফামারী":"Nilphamari","লালমনিরহাট":"Lalmonirhat","ঠাকুরগাঁও":"Thakurgaon","পঞ্চগড়":"Panchagarh"};
+ function regField(n){return reg.querySelector('[name="'+n+'"]');}
+ function regRole(){var r=reg.querySelector('[name="role"]:checked');return r?r.value:"donor";}
+ var ROLE_BN={donor:"রক্তদাতা (Donor)",receiver:"রক্তগ্রহীতা (Receiver)",both:"রক্তদাতা ও রক্তগ্রহীতা (Donor + Receiver)"};
+ function adaptRole(){
+   var receiver=regRole()==="receiver";
+   reg.querySelectorAll(".donor-only").forEach(function(el){el.style.display=receiver?"none":"";});
+   $("#regStep2Title").textContent=receiver?"ধাপ ২: প্রয়োজনীয় রক্তের তথ্য":"ধাপ ২: রক্তের তথ্য";
+   $("#regStep2Sub").textContent=receiver?
+     "কোন গ্রুপের রক্ত আপনার প্রয়োজন হতে পারে জানান। জরুরি প্রয়োজনে আলাদাভাবে জরুরি অনুরোধ পাঠাতে হবে।":
+     "রক্তের গ্রুপ ও বর্তমান অবস্থা জানান।";
+ }
+ reg.querySelectorAll('[name="role"]').forEach(function(r){
+   r.addEventListener("change",adaptRole);});
+ adaptRole();
+ function setErr(n,msg){
+   var el=reg.querySelector('[data-err="'+n+'"]'),f=regField(n);
+   if(el){el.textContent=msg||"";el.classList.toggle("on",!!msg);}
+   if(f){var lab=f.closest("label.f");if(lab)lab.classList.toggle("invalid",!!msg);
+     if(msg)f.setAttribute("aria-invalid","true");else f.removeAttribute("aria-invalid");}
+   return !msg;
+ }
+ function regAlert(msg){var a=$("#regAlert");a.textContent=msg||"";a.classList.toggle("on",!!msg);}
+ function validateStep(n){
+   var ok=true,first=null;
+   function chk(name,valid,msg){if(!setErr(name,valid?"":msg)){ok=false;if(!first)first=regField(name);}}
+   if(n===1){
+     chk("name",regField("name").value.trim().length>=2,"অনুগ্রহ করে আপনার পূর্ণ নাম লিখুন।");
+     chk("phone",validPhone(regField("phone").value),"সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন (01 দিয়ে শুরু)।");
+     chk("gender",!!regField("gender").value,"লিঙ্গ নির্বাচন করুন।");
+   }else if(n===2){
+     chk("group",GROUPS.indexOf(regField("group").value)>-1,"রক্তের গ্রুপ নির্বাচন করুন।");
+     var last=regField("last").value;
+     chk("last",!last||last<=new Date().toISOString().slice(0,10),"সর্বশেষ রক্তদানের তারিখ ভবিষ্যতের হতে পারে না।");
+   }else if(n===3){
+     chk("district",!!regField("district").value,"জেলা নির্বাচন করুন।");
+     chk("upazila",!!regField("upazila").value,"উপজেলা নির্বাচন করুন।");
+   }else if(n===4){
+     chk("consent",regField("consent").checked,"নিবন্ধনের জন্য সম্মতি দেওয়া আবশ্যক।");
+   }
+   if(first)first.focus();
+   return ok;
+ }
+ function reviewRow(k,v){return '<div class="row"><dt>'+k+'</dt><dd>'+esc(v||"—")+'</dd></div>';}
+ function renderReview(){
+   var avail={available:"Available — রক্ত দিতে আগ্রহী",unavailable:"Temporarily Unavailable — সাময়িকভাবে পারব না",not_confirmed:"Not Confirmed — নিশ্চিত নই"};
+   var receiver=regRole()==="receiver";
+   $("#regReview").innerHTML="<dl>"+
+    reviewRow("নিবন্ধনের ধরন",ROLE_BN[regRole()])+
+    reviewRow("নাম",regField("name").value.trim())+
+    reviewRow("মোবাইল নম্বর",cleanPhone(regField("phone").value))+
+    reviewRow("লিঙ্গ",regField("gender").value==="female"?"নারী":"পুরুষ")+
+    reviewRow("রক্তের গ্রুপ",regField("group").value)+
+    (receiver?"":reviewRow("সর্বশেষ রক্তদান",regField("last").value?fmtDate(regField("last").value):"আগে দেননি / জানা নেই")+
+    reviewRow("বর্তমান অবস্থা",avail[regField("availability").value])+
+    reviewRow("প্লাটিলেট",regField("platelet").value==="yes"?"দিতে প্রস্তুত":"না / নিশ্চিত নই"))+
+    reviewRow("জেলা",regField("district").value)+
+    reviewRow("উপজেলা",regField("upazila").value)+
+    reviewRow("এলাকা বা গ্রাম",regField("area").value.trim())+
+    reviewRow("ছবি",regPhotoData?"যুক্ত করা হয়েছে":"দেওয়া হয়নি")+
+    "</dl>";
+ }
+ function goStep(n){
+   regStep=n;regAlert("");
+   reg.querySelectorAll(".ms-panel").forEach(function(p){
+     p.classList.toggle("on",+p.getAttribute("data-step")===n);});
+   var dots=$("#regStepDots").children;
+   for(var i=0;i<dots.length;i++){
+     dots[i].classList.toggle("on",i===n-1);
+     dots[i].classList.toggle("done",i<n-1);
+     dots[i].querySelector(".n").textContent=i<n-1?"✓":bn(i+1);
+   }
+   $("#regProgressBar").style.width=(n*25)+"%";
+   $("#regBack").style.display=n>1?"":"none";
+   $("#regNext").style.display=n<4?"":"none";
+   $("#regSubmit").style.display=n===4?"":"none";
+   if(n===4)renderReview();
+ }
+ $("#regNext").addEventListener("click",function(){
+   if(validateStep(regStep)){goStep(regStep+1);
+     reg.scrollIntoView({behavior:"smooth",block:"start"});}});
+ $("#regBack").addEventListener("click",function(){goStep(regStep-1);});
+ reg.addEventListener("input",function(ev){
+   if(ev.target.name)setErr(ev.target.name,"");regAlert("");});
+ reg.addEventListener("change",function(ev){
+   if(ev.target.name)setErr(ev.target.name,"");});
+ $("#regAgain").addEventListener("click",function(){
+   $("#regSuccess").classList.remove("on");
+   $("#regWizard").style.display="";goStep(1);});
+ goStep(1);
+
  reg.addEventListener("submit",function(ev){
-   ev.preventDefault();var f=new FormData(this);
-   if(!validPhone(f.get("phone"))){toast("সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন (01 দিয়ে শুরু)।");return;}
-   var phone=cleanPhone(f.get("phone"));
-   if(state.donors.some(function(d){return d.phone===phone;})){
-     toast("এই নম্বরে ইতিমধ্যে রেজিস্ট্রেশন রয়েছে। ‘রক্তদাতার তথ্য হালনাগাদ’ অংশ থেকে তথ্য পরিবর্তন করুন।");return;}
-   var d={id:state.nextId++,name:f.get("name"),group:f.get("group"),gender:f.get("gender"),
+   ev.preventDefault();
+   if(regBusy)return;
+   for(var n=1;n<=4;n++){if(!validateStep(n)){goStep(n);validateStep(n);return;}}
+   var f=new FormData(this),phone=cleanPhone(f.get("phone")),role=regRole();
+   if(role!=="receiver"&&state.donors.some(function(d){return d.phone===phone;})){
+     goStep(1);
+     setErr("phone","এই নম্বরে ইতিমধ্যে রেজিস্ট্রেশন রয়েছে। ‘আমার ড্যাশবোর্ড’ অংশ থেকে তথ্য হালনাগাদ করুন।");
+     regField("phone").focus();return;}
+   var d={id:state.nextId++,role:role,name:String(f.get("name")).trim(),group:f.get("group"),gender:f.get("gender"),
      district:f.get("district"),upazila:f.get("upazila"),area:f.get("area")||"",phone:phone,
      last:f.get("last")||null,total:f.get("last")?1:0,verified:false,
      platelet:f.get("platelet")==="yes",paused:f.get("availability")==="unavailable",availState:f.get("availability")||"available",hideNumber:f.get("gender")==="female"||f.get("privacy")==="hidden",
      note:"",demo:false,photo:regPhotoData};
-   state.donors.unshift(d);this.reset();regPhotoData=null;refreshRegPreview();
-   fillUpazilas(reg.querySelector('[name="upazila"]'),reg.querySelector('[name="district"]').value);
-   filters={group:"",district:"",upazila:"",text:"",compat:false,platelet:false,ready:false,verified:false,sort:"ready"};
-   document.querySelectorAll("#groupChips .chip").forEach(function(c){
-     c.classList.toggle("on",c.getAttribute("data-g")==="");});
-   ["#tCompat","#tPlatelet","#tVerified"].forEach(function(id){$(id).classList.remove("on");$(id).setAttribute("aria-pressed","false");});
-   $("#tReady").classList.remove("em-on");$("#tReady").setAttribute("aria-pressed","false");
-   $("#fDistrict").value="";fillUpazilas($("#fUpazila"),"",true);$("#fText").value="";
-   renderAll();
-   toast("ধন্যবাদ "+d.name+"। আপনার প্রোফাইল তৈরি হয়েছে; আমাদের টিম ফোনে তথ্য যাচাই করবে।");
-   document.getElementById("donors").scrollIntoView({behavior:"smooth"});
+   var submitBtn=$("#regSubmit"),backBtn=$("#regBack");
+   function setBusy(on){
+     regBusy=on;submitBtn.disabled=on;backBtn.disabled=on;
+     submitBtn.innerHTML=on?'<span class="spinner" aria-hidden="true"></span>জমা হচ্ছে…':"নিবন্ধন সম্পন্ন করুন";
+   }
+   function succeed(){
+     setBusy(false);
+     if(role==="receiver"){
+       state.inbox.unshift({id:state.nextId++,type:"রক্তগ্রহীতা নিবন্ধন (Receiver)",
+         text:d.name+" — "+d.group+" — "+d.district+", "+d.upazila+" — "+d.phone,when:"এইমাত্র"});
+     }else state.donors.unshift(d);
+     filters={group:"",district:"",upazila:"",text:"",compat:false,platelet:false,ready:false,verified:false,sort:"ready"};
+     document.querySelectorAll("#groupChips .chip").forEach(function(c){
+       c.classList.toggle("on",c.getAttribute("data-g")==="");});
+     ["#tCompat","#tPlatelet","#tVerified"].forEach(function(id){$(id).classList.remove("on");$(id).setAttribute("aria-pressed","false");});
+     $("#tReady").classList.remove("em-on");$("#tReady").setAttribute("aria-pressed","false");
+     $("#fDistrict").value="";fillUpazilas($("#fUpazila"),"",true);$("#fText").value="";
+     renderAll();
+     reg.reset();regPhotoData=null;refreshRegPreview();adaptRole();
+     reg.querySelector('[name="group"]').value="";reg.querySelector('[name="district"]').value="";
+     fillUpazilas(reg.querySelector('[name="upazila"]'),"");
+     goStep(1);
+     $("#regWizard").style.display="none";
+     $("#regSuccessText").textContent=role==="receiver"?
+       "ধন্যবাদ "+d.name+"। রক্তগ্রহীতা হিসেবে আপনার নিবন্ধন জমা হয়েছে। রক্তের প্রয়োজন হলে জরুরি রক্তের অনুরোধ পাঠান; আমাদের টিম যোগাযোগ করবে।":
+       "ধন্যবাদ "+d.name+"। আপনার নিবন্ধন জমা হয়েছে; আমাদের টিম ফোনে তথ্য যাচাই করবে। Admin Approval-এর পর Verified Badge যুক্ত হবে।";
+     $("#regSuccess").classList.add("on");
+     toast(role==="receiver"?"রক্তগ্রহীতা নিবন্ধন সফল হয়েছে।":"নিবন্ধন সফল হয়েছে। যাচাইয়ের পর Verified Badge যুক্ত হবে।");
+     reg.scrollIntoView({behavior:"smooth",block:"start"});
+   }
+   function fail(msg){
+     setBusy(false);regAlert(msg);
+     reg.scrollIntoView({behavior:"smooth",block:"start"});
+   }
+   setBusy(true);regAlert("");
+   var CFG=window.AH_CONFIG||{};
+   var configured=CFG.SUPABASE_URL&&CFG.SUPABASE_URL.indexOf("YOUR-")===-1&&
+     CFG.SUPABASE_ANON_KEY&&CFG.SUPABASE_ANON_KEY.indexOf("YOUR-")===-1;
+   /* Demo Mode-e real database-e lekha hoy na (demo/real alada);
+      Public Launch-e Demo Mode OFF holei Supabase-e pending hishebe joma hobe. */
+   if(DEMO_MODE||!configured){setTimeout(succeed,500);return;}
+   if(role==="receiver"){
+     fetch(CFG.SUPABASE_URL+"/rest/v1/receivers",{method:"POST",
+       headers:{apikey:CFG.SUPABASE_ANON_KEY,Authorization:"Bearer "+CFG.SUPABASE_ANON_KEY,
+         "Content-Type":"application/json",Prefer:"return=minimal"},
+       body:JSON.stringify({name:d.name,blood_group:d.group,gender:d.gender,mobile:d.phone,
+         district:BN2EN[d.district]||d.district,upazila:d.upazila,area:d.area||null,
+         hide_number:d.hideNumber,status:"pending"})})
+     .then(function(r){
+       if(r.ok){succeed();return;}
+       return r.text().then(function(t){
+         if(t.indexOf("duplicate")>-1||t.indexOf("23505")>-1){
+           setBusy(false);goStep(1);
+           setErr("phone","এই নম্বরে ইতিমধ্যে রক্তগ্রহীতা নিবন্ধন রয়েছে।");
+           regField("phone").focus();
+         }else fail("নিবন্ধন জমা হয়নি। তথ্য যাচাই করে আবার চেষ্টা করুন।");
+       });
+     })
+     .catch(function(){fail("ইন্টারনেট সংযোগে সমস্যা হয়েছে। আবার চেষ্টা করুন।");});
+     return;
+   }
+   fetch(CFG.SUPABASE_URL+"/rest/v1/donors",{method:"POST",
+     headers:{apikey:CFG.SUPABASE_ANON_KEY,Authorization:"Bearer "+CFG.SUPABASE_ANON_KEY,
+       "Content-Type":"application/json",Prefer:"return=minimal"},
+     body:JSON.stringify({name:d.name,blood_group:d.group,gender:d.gender,mobile:d.phone,
+       district:BN2EN[d.district]||d.district,upazila:d.upazila,area:d.area||null,
+       last_donation_date:d.last,total_donations:0,platelet_willing:d.platelet,
+       available:d.availState==="available",hide_number:d.hideNumber,status:"pending",
+       note:role==="both"?"রক্তদাতা ও রক্তগ্রহীতা (Donor + Receiver)":null})})
+   .then(function(r){
+     if(r.ok){succeed();return;}
+     return r.text().then(function(t){
+       if(t.indexOf("duplicate")>-1||t.indexOf("23505")>-1||t.indexOf("donors_mobile")>-1){
+         setBusy(false);goStep(1);
+         setErr("phone","এই নম্বরে ইতিমধ্যে রেজিস্ট্রেশন রয়েছে। ‘আমার ড্যাশবোর্ড’ অংশ থেকে তথ্য হালনাগাদ করুন।");
+         regField("phone").focus();
+       }else fail("নিবন্ধন জমা হয়নি। তথ্য যাচাই করে আবার চেষ্টা করুন।");
+     });
+   })
+   .catch(function(){fail("ইন্টারনেট সংযোগে সমস্যা হয়েছে। আবার চেষ্টা করুন।");});
  });
  emg.addEventListener("submit",function(ev){
    ev.preventDefault();var f=new FormData(this);

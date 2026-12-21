@@ -170,3 +170,31 @@ grant select on public.admins to authenticated;
 -- 3) Project Settings > API: copy Project URL + anon public key into
 --    assets/config.js in the GitHub repo. Never share service_role.
 -- ============================================================
+
+-- ---------- Receivers (রক্তগ্রহীতা নিবন্ধন, Dec 21) ----------
+-- Run this block once in Supabase SQL Editor. Receivers are NOT donors:
+-- never shown in donor search, never given a Verified Donor badge.
+create table if not exists public.receivers (
+  id uuid primary key default gen_random_uuid(),
+  name text not null check (char_length(name) between 2 and 80),
+  blood_group text not null check (blood_group in ('A+','A-','B+','B-','AB+','AB-','O+','O-')),
+  gender text not null check (gender in ('male','female')),
+  mobile text not null check (mobile ~ '^01[3-9][0-9]{8}$'),
+  district text not null check (district in
+    ('Rangpur','Dinajpur','Kurigram','Gaibandha','Nilphamari','Lalmonirhat','Thakurgaon','Panchagarh')),
+  upazila text not null check (char_length(upazila) between 2 and 60),
+  area text check (area is null or char_length(area) <= 80),
+  hide_number boolean not null default false,
+  status text not null default 'pending' check (status in ('pending','verified','paused','rejected')),
+  created_at timestamptz not null default now(),
+  unique (mobile)
+);
+alter table public.receivers enable row level security;
+drop policy if exists receivers_public_insert on public.receivers;
+create policy receivers_public_insert on public.receivers
+  for insert to anon, authenticated with check (status = 'pending');
+drop policy if exists receivers_admin_all on public.receivers;
+create policy receivers_admin_all on public.receivers
+  for all to authenticated using (public.is_admin()) with check (public.is_admin());
+grant insert on public.receivers to anon, authenticated;
+grant select, insert, update, delete on public.receivers to authenticated;
