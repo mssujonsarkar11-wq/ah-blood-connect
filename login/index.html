@@ -60,8 +60,20 @@ border-radius:10px;padding:11px 13px;margin-bottom:14px;font-weight:600}
     <label class="f"><span>মোবাইল নম্বর</span>
       <input name="phone" required inputmode="tel" autocomplete="tel" placeholder="01XXXXXXXXX"></label>
     <label class="f"><span>পাসওয়ার্ড</span>
-      <input name="password" type="password" required autocomplete="current-password" placeholder="রেজিস্ট্রেশনের সময় দেওয়া পাসওয়ার্ড"></label>
+      <input name="password" type="password" required autocomplete="current-password" placeholder="পাসওয়ার্ড"></label>
     <button class="btn" type="submit" id="loginBtn">লগইন করুন</button>
+  </form>
+  <p class="reg"><a href="#" id="forgotLink"><b>পাসওয়ার্ড ভুলে গেছেন?</b></a></p>
+  <form id="resetForm" novalidate style="display:none;margin-top:14px">
+    <div class="alert" id="resetAlert" role="alert"></div>
+    <label class="f"><span>মোবাইল নম্বর</span>
+      <input name="rphone" inputmode="tel" autocomplete="tel" placeholder="01XXXXXXXXX"></label>
+    <button class="btn btn-soft" type="button" id="sendOtpBtn" style="margin:0 0 14px">OTP পাঠান</button>
+    <label class="f"><span>OTP কোড</span>
+      <input name="rcode" inputmode="numeric" autocomplete="one-time-code" placeholder="৬ সংখ্যার কোড"></label>
+    <label class="f"><span>নতুন পাসওয়ার্ড</span>
+      <input name="rpassword" type="password" autocomplete="new-password" placeholder="কমপক্ষে ৬ অক্ষর"></label>
+    <button class="btn" type="submit" id="resetBtn">পাসওয়ার্ড বদলান</button>
   </form>
   <p class="reg">অ্যাকাউন্ট নেই? <a href="../register/"><b>রেজিস্ট্রেশন করুন</b></a></p>
 </div>
@@ -102,6 +114,33 @@ form.addEventListener("submit",function(ev){
   });
 });
 
+var rf=document.getElementById("resetForm"),ra=document.getElementById("resetAlert");
+document.getElementById("forgotLink").addEventListener("click",function(ev){
+  ev.preventDefault();rf.style.display=rf.style.display==="none"?"block":"none";
+  rf.rphone.value=form.phone.value||"";});
+function rErr(m){ra.textContent=m;ra.classList.toggle("on",!!m);}
+document.getElementById("sendOtpBtn").addEventListener("click",function(){
+  var ph=AH_AUTH.cleanPhone(rf.rphone.value);
+  if(!/^01[3-9]\d{8}$/.test(ph)){rErr("সঠিক মোবাইল নম্বর দিন।");return;}
+  this.disabled=true;this.textContent="OTP পাঠানো হচ্ছে…";var b=this;
+  AH_AUTH.sendOtp(ph).then(function(r){
+    b.disabled=false;b.textContent="আবার OTP পাঠান";
+    rErr(r&&r.ok?"OTP পাঠানো হয়েছে — SMS দেখুন।":
+      r&&r.error==="rate_limited"?"অনেকবার OTP পাঠানো হয়েছে। ১ ঘণ্টা পর আবার চেষ্টা করুন।":"OTP পাঠানো যায়নি। আবার চেষ্টা করুন।");
+  });});
+rf.addEventListener("submit",function(ev){
+  ev.preventDefault();rErr("");
+  var ph=AH_AUTH.cleanPhone(rf.rphone.value),code=rf.rcode.value,pw=rf.rpassword.value;
+  if(pw.length<6){rErr("নতুন পাসওয়ার্ড কমপক্ষে ৬ অক্ষর দিন।");return;}
+  var b=document.getElementById("resetBtn");b.disabled=true;b.textContent="বদলানো হচ্ছে…";
+  AH_AUTH.resetPassword(ph,code,pw).then(function(r){
+    b.disabled=false;b.textContent="পাসওয়ার্ড বদলান";
+    if(r.ok){form.phone.value=ph;form.password.value="";rf.style.display="none";
+      showErr("");alertBox.className="ok on";alertBox.textContent="পাসওয়ার্ড বদলেছে। নতুন পাসওয়ার্ড দিয়ে লগইন করুন।";return;}
+    rErr(r.reason==="no_account"?"এই নম্বরে অ্যাকাউন্ট নেই। আগে রেজিস্ট্রেশন করুন।":
+      r.reason==="wrong_code"||r.reason==="expired_code"?"OTP কোড সঠিক নয় বা মেয়াদ শেষ। আবার OTP পাঠান।":
+      "পাসওয়ার্ড বদলানো যায়নি। আবার চেষ্টা করুন।");
+  });});
 })();
 </script>
 </body>

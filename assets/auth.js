@@ -93,8 +93,12 @@ window.AH_AUTH={
   login:function(phone,password){
     phone=cleanPhone(phone);
     if(!configured())return Promise.resolve({ok:false,reason:"not_configured"});
-    return authFetch("/auth/v1/token?grant_type=password",{method:"POST",
-      body:JSON.stringify({email:emailFor(phone),password:password})})
+    var attempt=function(pw){return authFetch("/auth/v1/token?grant_type=password",{method:"POST",
+      body:JSON.stringify({email:emailFor(phone),password:pw})});};
+    return attempt(password).then(function(r){
+      /* autofill/copy-te age-pichhe space dhukle trim kore abar */
+      if(!r.ok&&String(password).trim()!==String(password))return attempt(String(password).trim());
+      return r;})
     .then(function(r){return jsonOr(r).then(function(j){
       if(r.ok&&j.access_token){
         var meta=(j.user&&j.user.user_metadata)||{};
@@ -113,6 +117,21 @@ window.AH_AUTH={
       return {ok:false,reason:"login_failed",detail:msg};
     });})
     .catch(function(){return {ok:false,reason:"network"};});
+  },
+  sendOtp:function(phone){
+    return authFetch("/functions/v1/rapid-worker",{method:"POST",
+      headers:{Authorization:"Bearer "+cfg().SUPABASE_ANON_KEY},
+      body:JSON.stringify({action:"send",phone:cleanPhone(phone)})})
+    .then(function(r){return jsonOr(r);}).catch(function(){return{ok:false,error:"network"};});
+  },
+  resetPassword:function(phone,code,newPassword){
+    return authFetch("/functions/v1/rapid-worker",{method:"POST",
+      headers:{Authorization:"Bearer "+cfg().SUPABASE_ANON_KEY},
+      body:JSON.stringify({action:"reset",phone:cleanPhone(phone),code:String(code||""),password:newPassword})})
+    .then(function(r){return jsonOr(r).then(function(j){
+      if(r.ok&&j&&j.ok)return{ok:true};
+      return{ok:false,reason:(j&&j.error)||"reset_failed"};});})
+    .catch(function(){return{ok:false,reason:"network"};});
   },
   /* backend theke nijer donor/receiver row ano (SQL policy lagbe;
      na hole metadata/cache profile-i thakbe) */

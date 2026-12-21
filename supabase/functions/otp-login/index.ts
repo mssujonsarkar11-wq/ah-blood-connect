@@ -27,7 +27,7 @@ Deno.serve(async(req)=>{
   const db=createClient(url,svc);
   if(action==="health"){
     const {error}=await db.from("otp_codes").select("id",{head:true}).limit(1);
-    return json({ok:true,secret_configured:!!Deno.env.get("BULKSMSDHAKA_API_KEY"),otp_table:!error,register:true});
+    return json({ok:true,secret_configured:!!Deno.env.get("BULKSMSDHAKA_API_KEY"),otp_table:!error,register:true,reset:true});
   }
   const p=String(phone||"").replace(/\D/g,"").replace(/^880/,"0");
   if(!/^01[3-9]\d{8}$/.test(p))return json({ok:false,error:"invalid_phone"},400);
@@ -59,6 +59,22 @@ Deno.serve(async(req)=>{
   if(action==="verify"){
     const v=await verifyOtp();
     if(!v.ok)return json({ok:false,error:v.error},v.status||401);
+    return json({ok:true,phone:p});
+  }
+  if(action==="reset"){
+    const pw=String(password||"");
+    if(pw.length<6)return json({ok:false,error:"weak_password"},400);
+    const v=await verifyOtp();
+    if(!v.ok)return json({ok:false,error:v.error},v.status||401);
+    const email="p"+p+"@ahbloodconnect.app";
+    const lr=await fetch(url+"/auth/v1/admin/users?per_page=1000",{headers:{apikey:svc,Authorization:`Bearer ${svc}`}});
+    const lj=await lr.json().catch(()=>null);
+    const user=(lj?.users||[]).find((u:any)=>u.email===email);
+    if(!user)return json({ok:false,error:"no_account"},404);
+    const ur=await fetch(url+"/auth/v1/admin/users/"+user.id,{method:"PUT",
+      headers:{apikey:svc,Authorization:`Bearer ${svc}`,"Content-Type":"application/json"},
+      body:JSON.stringify({password:pw})});
+    if(!ur.ok)return json({ok:false,error:"reset_failed"},502);
     return json({ok:true,phone:p});
   }
   if(action==="register"){
