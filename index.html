@@ -1388,9 +1388,16 @@ document.addEventListener("DOMContentLoaded",init);
  var BN={Rangpur:"রংপুর",Dinajpur:"দিনাজপুর",Kurigram:"কুড়িগ্রাম",Gaibandha:"গাইবান্ধা",Nilphamari:"নীলফামারী",Lalmonirhat:"লালমনিরহাট",Thakurgaon:"ঠাকুরগাঁও",Panchagarh:"পঞ্চগড়"};
  function api(p){return fetch(CFG.SUPABASE_URL+"/rest/v1/"+p,{headers:{apikey:CFG.SUPABASE_ANON_KEY,Authorization:"Bearer "+CFG.SUPABASE_ANON_KEY}}).then(function(r){if(!r.ok)throw 0;return r.json();});}
  Promise.all([api("donor_public?select=*"),api("requests?select=*&status=eq.active&order=created_at.desc")]).then(function(res){
-  state.donors=res[0].map(function(d,i){return{id:i+1,name:d.name,group:d.blood_group,gender:d.gender,district:BN[d.district]||d.district,upazila:d.upazila,area:d.area||"",phone:d.mobile||"",last:d.last_donation_date,total:d.total_donations||0,verified:true,platelet:!!d.platelet_willing,paused:!d.available,hideNumber:!!d.contact_via_admin,note:d.note||"",demo:false,photo:d.photo_url||null};});
-  state.requests=res[1].map(function(r,i){return{id:1000+i,group:r.blood_group,bags:String(r.bags),district:BN[r.district]||r.district,hospital:r.hospital,reason:r.reason||"",when:new Date(r.needed_at).toLocaleString("bn-BD"),contactName:r.contact_name,phone:r.contact_mobile,note:"",createdH:Math.max(0,Math.round((Date.now()-new Date(r.created_at))/36e5)),status:"active",demo:false};});
-  var b=document.querySelector(".demo-banner");if(b)b.remove();
+  var realDonors=res[0]&&res[0].length>0, realRequests=res[1]&&res[1].length>0;
+  if(realDonors)state.donors=res[0].map(function(d,i){return{id:i+1,name:d.name,group:d.blood_group,gender:d.gender,district:BN[d.district]||d.district,upazila:d.upazila,area:d.area||"",phone:d.mobile||"",last:d.last_donation_date,total:d.total_donations||0,verified:true,platelet:!!d.platelet_willing,paused:!d.available,hideNumber:!!d.contact_via_admin,note:d.note||"",demo:false,photo:d.photo_url||null};});
+  if(realRequests)state.requests=res[1].map(function(r,i){return{id:1000+i,group:r.blood_group,bags:String(r.bags),district:BN[r.district]||r.district,hospital:r.hospital,reason:r.reason||"",when:new Date(r.needed_at).toLocaleString("bn-BD"),contactName:r.contact_name,phone:r.contact_mobile,note:"",createdH:Math.max(0,Math.round((Date.now()-new Date(r.created_at))/36e5)),status:"active",demo:false};});
+  var b=document.querySelector(".demo-banner");
+  if(b){
+   if(realDonors&&realRequests)b.remove();
+   else if(realDonors)b.textContent="পরীক্ষামূলক সংস্করণ · জরুরি অনুরোধগুলো নমুনা মাত্র";
+   else if(realRequests)b.textContent="পরীক্ষামূলক সংস্করণ · প্রদর্শিত রক্তদাতার নাম ও নম্বর নমুনা মাত্র";
+   else b.textContent="পরীক্ষামূলক সংস্করণ · প্রদর্শিত নাম ও নম্বর নমুনা মাত্র";
+  }
   renderAll();
  }).catch(function(){});
 })();
