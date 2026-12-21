@@ -47,7 +47,10 @@ async function refresh(){
     data = {donors:[],requests:[],guests:[],notices:[]};
   }
   const pending = data.donors.filter(d=>d.status==="pending").length;
-  $("#stats").textContent = `মোট দাতা ${data.donors.length} জন · যাচাই বাকি ${pending} জন · সক্রিয় অনুরোধ ${data.requests.filter(r=>r.status==="active").length}টি`;
+  const verified = data.donors.filter(d=>d.status==="verified").length;
+  const activeReq = data.requests.filter(r=>r.status==="active").length;
+  const doneReq = data.requests.filter(r=>r.status==="managed").length;
+  $("#stats").textContent = `মোট দাতা ${data.donors.length} জন · যাচাই বাকি (Pending) ${pending} জন · যাচাইকৃত (Verified) ${verified} জন · সক্রিয় অনুরোধ ${activeReq}টি · সম্পন্ন অনুরোধ ${doneReq}টি · সাড়া দিয়েছেন ${data.guests.length} জন`;
   render();
 }
 $$(".tabs button").forEach(b=>b.onclick=()=>{ tab=b.dataset.tab;
@@ -67,6 +70,13 @@ window._csv = ()=>{
     ...data.donors.map(d=>[d.name,d.blood_group,d.gender,d.mobile,d.district,d.upazila,d.last_donation_date||"",d.total_donations,d.status])];
   const blob=new Blob(["\ufeff"+rows.map(r=>r.map(x=>`"${String(x).replace(/"/g,'""')}"`).join(",")).join("\n")],{type:"text/csv"});
   const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="donors.csv"; a.click();
+};
+window._demoMode = async on=>{
+  const existing = data.notices.find(n=>n.title==="__AH_DEMO_MODE__");
+  if(existing) await api(`notices?id=eq.${existing.id}`,{method:"PATCH",body:JSON.stringify({body:on?"on":"off",active:true})});
+  else await api("notices",{method:"POST",body:JSON.stringify({title:"__AH_DEMO_MODE__",body:on?"on":"off",active:true})});
+  toast(on?"Demo Mode চালু করা হয়েছে":"Demo Mode বন্ধ করা হয়েছে — এখন শুধু প্রকৃত তথ্য দেখাবে");
+  await refresh();
 };
 window._notice = async e=>{
   e.preventDefault(); const f=new FormData(e.target);
@@ -111,6 +121,15 @@ function render(){
       <td>${new Date(g.created_at).toLocaleString("bn-BD")}</td></tr>`).join("")
       || '<tr><td colspan="4">কেউ এখনো জানাননি</td></tr>'}
     </table></div>`;
+  } else if(tab==="demo"){
+    const dm = data.notices.find(n=>n.title==="__AH_DEMO_MODE__");
+    const on = !dm || String(dm.body).toLowerCase()!=="off";
+    el.innerHTML = `<div class="panel">
+      <h3>Demo Mode: ${on?"চালু (ON)":"বন্ধ (OFF)"}</h3>
+      <p class="sub">Demo Mode চালু থাকলে প্রকৃত তথ্য না থাকা পর্যন্ত নমুনা (Demo) দাতা, অনুরোধ ও পরিসংখ্যান স্পষ্ট Demo লেবেলসহ দেখানো হয়। Demo তথ্য প্রকৃত Database তথ্যের সঙ্গে মেশানো হয় না। Public Launch-এর সময় Demo Mode বন্ধ করুন — তখন শুধু প্রকৃত তথ্য দেখাবে।</p>
+      <button class="btn ${on?"ghost":""}" onclick="_demoMode(${!on})">${on?"Demo Mode বন্ধ করুন (OFF)":"Demo Mode চালু করুন (ON)"}</button>
+      <p class="meta" style="margin-top:14px">Report ব্যবস্থাপনা (ভুল তথ্য/ভুয়া/প্রতারণা — Pending/Under Review/Resolved/Rejected) এবং Notification ভবিষ্যৎ আপডেটে Database টেবিলসহ চালু করা হবে; এখনো সক্রিয় নয়।</p>
+    </div>`;
   } else {
     el.innerHTML = `<form class="panel" onsubmit="_notice(event)">
       <p><label>নোটিশের শিরোনাম</label><input name="title" required></p>

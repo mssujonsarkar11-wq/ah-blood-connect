@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Sitemap: https://mssujonsarkar11-wq.github.io/ah-blood-connect/sitemap.xml
