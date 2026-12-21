@@ -1,8 +1,8 @@
 /* AH Blood Connect — user account / login (pre-launch)
-   Honest scope: Public Launch-er age OTP / Supabase Auth chalu hoyni.
+   Flow: registration-e OTP diye mobile number verify, login password diye.
    Tai account + session ekhn ei device-ei (localStorage) thake —
    registration-e deya password-er SHA-256 hash rakha hoy, plain password na.
-   Onno device theke login hobe na; launch-e mobile OTP login asbe.
+   Onno device theke login ekhn hobe na (pre-launch local account).
    Eta Demo/local login — bank-level security bole dabi kora hocche na. */
 (function(){
 "use strict";

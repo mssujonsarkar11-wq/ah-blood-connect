@@ -292,7 +292,7 @@ footer b{color:#fff}
 /* ---- multi-step registration ---- */
 .ms-progress{height:8px;background:var(--grey-soft);border-radius:99px;overflow:hidden;margin:14px 0 10px}
 .ms-progress i{display:block;height:100%;width:25%;background:var(--red);border-radius:99px;transition:width .25s ease}
-.ms-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 18px;padding:0;list-style:none}
+.ms-steps{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:0 0 18px;padding:0;list-style:none}
 .ms-steps li{text-align:center;font-size:.72rem;font-weight:600;color:var(--muted);line-height:1.35}
 .ms-steps .n{display:grid;place-items:center;width:30px;height:30px;margin:0 auto 4px;border-radius:50%;background:var(--surface2);border:1.5px solid var(--line);color:var(--muted);font-weight:700}
 .ms-steps li.on{color:var(--red-dark)}
@@ -464,6 +464,7 @@ body{padding-bottom:24px}
             <li><span class="n">২</span>রক্তের তথ্য</li>
             <li><span class="n">৩</span>ঠিকানা</li>
             <li><span class="n">৪</span>নিশ্চিত করুন</li>
+            <li><span class="n">৫</span>মোবাইল যাচাই</li>
           </ol>
 
           <div class="ms-panel on" data-step="1">
@@ -573,10 +574,23 @@ body{padding-bottom:24px}
               <small class="ferr" data-err="consent" role="alert"></small></span></label>
           </div>
 
+
+          <div class="ms-panel" data-step="5">
+            <p style="font-weight:700;margin:0 0 6px">মোবাইল নম্বর যাচাই করুন</p>
+            <p style="color:var(--muted);margin:0 0 14px">আপনার <b id="otpPhoneShow"></b> নম্বরে ৬ সংখ্যার OTP পাঠানো হয়েছে। SMS-এ আসা কোডটি দিন — কোড সঠিক হলেই অ্যাকাউন্ট তৈরি হবে। কোডের মেয়াদ ৫ মিনিট।</p>
+            <div class="form-grid">
+              <label class="f full"><span>OTP কোড <span class="req">*</span></span>
+                <input name="otpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="------" style="letter-spacing:.35em;font-size:1.25rem;text-align:center">
+                <small class="ferr" data-err="otpCode" role="alert"></small></label>
+            </div>
+            <button class="btn btn-soft" type="button" id="otpResend" style="margin-top:12px">আবার OTP পাঠান</button>
+            <p style="color:var(--muted);font-size:.88rem;margin:10px 0 0">SMS না এলে কিছুক্ষণ অপেক্ষা করে আবার পাঠান। নম্বর ভুল হলে আগের ধাপে গিয়ে ঠিক করুন।</p>
+          </div>
+
           <div class="ms-nav">
             <button class="btn btn-soft" type="button" id="regBack" style="display:none">← আগের ধাপ</button>
             <button class="btn btn-em" type="button" id="regNext">পরের ধাপ →</button>
-            <button class="btn btn-em" type="submit" id="regSubmit" style="display:none">নিবন্ধন সম্পন্ন করুন</button>
+            <button class="btn btn-em" type="submit" id="regSubmit" style="display:none">OTP পাঠান →</button>
           </div>
         </div>
 
@@ -854,6 +868,8 @@ function initRegister(){
        chk("currentCity",regField("currentCity").value.trim().length>=2,"বর্তমানে যে শহর / জেলায় আছেন তা লিখুন।");
    }else if(n===4){
      chk("consent",regField("consent").checked,"নিবন্ধনের জন্য সম্মতি দেওয়া আবশ্যক।");
+   }else if(n===5){
+     chk("otpCode",/^\d{6}$/.test(regField("otpCode").value.trim()),"SMS-এ আসা ৬ সংখ্যার OTP কোড দিন।");
    }
    if(first)first.focus();
    return ok;
@@ -892,10 +908,11 @@ function initRegister(){
      dots[i].classList.toggle("done",i<n-1);
      dots[i].querySelector(".n").textContent=i<n-1?"✓":bn(i+1);
    }
-   $("#regProgressBar").style.width=(n*25)+"%";
+   $("#regProgressBar").style.width=(n*20)+"%";
    $("#regBack").style.display=n>1?"":"none";
    $("#regNext").style.display=n<4?"":"none";
-   $("#regSubmit").style.display=n===4?"":"none";
+   $("#regSubmit").style.display=n>=4?"":"none";
+   $("#regSubmit").textContent=n===5?"OTP যাচাই করে অ্যাকাউন্ট তৈরি করুন":"OTP পাঠান →";
    if(n===4)renderReview();
  }
  $("#regNext").addEventListener("click",function(){
@@ -911,15 +928,97 @@ function initRegister(){
    $("#regWizard").style.display="";goStep(1);});
  goStep(1);
 
+ /* OTP: 4 dhap sesh -> number-e OTP -> code dilei account create.
+    Login hobe registration password diye, OTP diye na. */
+ var otpSentPhone="";
+ function otpCall(body){
+   var CFG=window.AH_CONFIG||{};
+   return fetch(CFG.SUPABASE_URL+"/functions/v1/rapid-worker",{method:"POST",
+     headers:{"Content-Type":"application/json",apikey:CFG.SUPABASE_ANON_KEY,
+       Authorization:"Bearer "+CFG.SUPABASE_ANON_KEY},
+     body:JSON.stringify(body)}).then(function(r){return r.json();});
+ }
+ var otpCooldownUntil=0,otpTimer=null;
+ function syncResend(){
+   var b=$("#otpResend"),left=Math.ceil((otpCooldownUntil-Date.now())/1000);
+   if(left>0){b.disabled=true;b.textContent="আবার OTP পাঠান ("+bn(left)+" সেকেন্ড পর)";}
+   else{b.disabled=false;b.textContent="আবার OTP পাঠান";if(otpTimer){clearInterval(otpTimer);otpTimer=null;}}
+ }
+ function sendOtp(phone,done){
+   var submitBtn=$("#regSubmit");
+   regBusy=true;submitBtn.disabled=true;
+   submitBtn.innerHTML='<span class="spinner" aria-hidden="true"></span>OTP পাঠানো হচ্ছে…';
+   otpCall({action:"send",phone:phone}).then(function(r){
+     regBusy=false;submitBtn.disabled=false;
+     if(r&&r.ok){
+       otpSentPhone=phone;
+       $("#otpPhoneShow").textContent=phone;
+       regField("otpCode").value="";setErr("otpCode","");
+       otpCooldownUntil=Date.now()+60000;syncResend();
+       if(otpTimer)clearInterval(otpTimer);
+       otpTimer=setInterval(syncResend,1000);
+       goStep(5);regAlert("");
+       toast("OTP পাঠানো হয়েছে — SMS দেখুন।");
+       reg.scrollIntoView({behavior:"smooth",block:"start"});
+       setTimeout(function(){regField("otpCode").focus();},350);
+       if(done)done(true);
+     }else{
+       goStep(4);
+       regAlert(r&&r.error==="rate_limited"
+         ?"এই নম্বরে অনেকবার OTP পাঠানো হয়েছে। ১ ঘণ্টা পর আবার চেষ্টা করুন।"
+         :"OTP পাঠানো যায়নি। নম্বরটি ঠিক আছে কিনা দেখে আবার চেষ্টা করুন।");
+       reg.scrollIntoView({behavior:"smooth",block:"start"});
+       if(done)done(false);
+     }
+   }).catch(function(){
+     regBusy=false;submitBtn.disabled=false;goStep(4);
+     regAlert("ইন্টারনেট সংযোগে সমস্যা হয়েছে। OTP পাঠানো যায়নি, আবার চেষ্টা করুন।");
+     if(done)done(false);
+   });
+ }
+ $("#otpResend").addEventListener("click",function(){
+   if(regBusy||Date.now()<otpCooldownUntil)return;
+   var phone=cleanPhone(regField("phone").value);
+   if(validPhone(phone))sendOtp(phone);
+ });
+
  reg.addEventListener("submit",function(ev){
    ev.preventDefault();
    if(regBusy)return;
+   if(regStep===5){
+     if(!validateStep(5))return;
+     var vPhone=cleanPhone(regField("phone").value);
+     var vBtn=$("#regSubmit");
+     regBusy=true;vBtn.disabled=true;
+     vBtn.innerHTML='<span class="spinner" aria-hidden="true"></span>OTP যাচাই হচ্ছে…';
+     otpCall({action:"verify",phone:vPhone,code:regField("otpCode").value.trim()})
+     .then(function(r){
+       regBusy=false;vBtn.disabled=false;
+       vBtn.textContent="OTP যাচাই করে অ্যাকাউন্ট তৈরি করুন";
+       if(r&&r.ok){proceedRegistration();}
+       else setErr("otpCode","OTP কোড সঠিক নয় বা মেয়াদ শেষ হয়ে গেছে। আবার OTP পাঠিয়ে নতুন কোড দিন।");
+     }).catch(function(){
+       regBusy=false;vBtn.disabled=false;
+       vBtn.textContent="OTP যাচাই করে অ্যাকাউন্ট তৈরি করুন";
+       regAlert("ইন্টারনেট সংযোগে সমস্যা হয়েছে। আবার চেষ্টা করুন।");
+     });
+     return;
+   }
    for(var n=1;n<=4;n++){if(!validateStep(n)){goStep(n);validateStep(n);return;}}
-   var f=new FormData(this),phone=cleanPhone(f.get("phone")),role=regRole();
-   if(role!=="receiver"&&state.donors.some(function(d){return d.phone===phone;})){
+   var phone0=cleanPhone(regField("phone").value),role0=regRole();
+   if(role0!=="receiver"&&state.donors.some(function(d){return d.phone===phone0;})){
      goStep(1);
      setErr("phone","এই নম্বরে ইতিমধ্যে রেজিস্ট্রেশন রয়েছে। আবার রেজিস্ট্রেশন না করে লগইন করুন।");
      regField("phone").focus();return;}
+   if(window.AH_AUTH&&AH_AUTH.account&&AH_AUTH.account(phone0)){
+     goStep(1);
+     setErr("phone","এই নম্বরে ইতিমধ্যে অ্যাকাউন্ট রয়েছে। পাসওয়ার্ড দিয়ে লগইন করুন।");
+     regField("phone").focus();return;}
+   sendOtp(phone0);
+ });
+
+ function proceedRegistration(){
+   var f=new FormData(reg),phone=cleanPhone(f.get("phone")),role=regRole();
    var d={id:state.nextId++,role:role,name:String(f.get("name")).trim(),group:f.get("group"),gender:f.get("gender"),
      district:f.get("district"),upazila:f.get("upazila"),area:f.get("area")||"",phone:phone,
      sameCurrent:!!f.get("sameCurrent"),
@@ -931,7 +1030,7 @@ function initRegister(){
    var submitBtn=$("#regSubmit"),backBtn=$("#regBack");
    function setBusy(on){
      regBusy=on;submitBtn.disabled=on;backBtn.disabled=on;
-     submitBtn.innerHTML=on?'<span class="spinner" aria-hidden="true"></span>জমা হচ্ছে…':"নিবন্ধন সম্পন্ন করুন";
+     submitBtn.innerHTML=on?'<span class="spinner" aria-hidden="true"></span>অ্যাকাউন্ট তৈরি হচ্ছে…':"OTP যাচাই করে অ্যাকাউন্ট তৈরি করুন";
    }
    function succeed(){
      setBusy(false);
@@ -950,8 +1049,8 @@ function initRegister(){
      goStep(1);
      $("#regWizard").style.display="none";
      $("#regSuccessText").textContent=role==="receiver"?
-       "ধন্যবাদ "+d.name+"। রক্তগ্রহীতা হিসেবে আপনার নিবন্ধন জমা হয়েছে এবং আপনি লগইন আছেন। আপনার ড্যাশবোর্ডে নিয়ে যাওয়া হচ্ছে…":
-       "ধন্যবাদ "+d.name+"। আপনার নিবন্ধন জমা হয়েছে এবং আপনি লগইন আছেন। আমাদের টিম ফোনে তথ্য যাচাই করবে; Admin Approval-এর পর Verified Badge যুক্ত হবে। আপনার ড্যাশবোর্ডে নিয়ে যাওয়া হচ্ছে…";
+       "ধন্যবাদ "+d.name+"। মোবাইল নম্বর যাচাই হয়েছে, রক্তগ্রহীতা হিসেবে আপনার অ্যাকাউন্ট তৈরি হয়েছে এবং আপনি লগইন আছেন। পরে লগইন করতে রেজিস্ট্রেশনের পাসওয়ার্ড ব্যবহার করুন। আপনার ড্যাশবোর্ডে নিয়ে যাওয়া হচ্ছে…":
+       "ধন্যবাদ "+d.name+"। মোবাইল নম্বর যাচাই হয়েছে, আপনার অ্যাকাউন্ট তৈরি হয়েছে এবং আপনি লগইন আছেন। পরে লগইন করতে রেজিস্ট্রেশনের পাসওয়ার্ড ব্যবহার করুন। আমাদের টিম তথ্য যাচাই করবে; Admin Approval-এর পর Verified Badge যুক্ত হবে। আপনার ড্যাশবোর্ডে নিয়ে যাওয়া হচ্ছে…";
      $("#regSuccess").classList.add("on");
      toast(role==="receiver"?"রক্তগ্রহীতা নিবন্ধন সফল হয়েছে।":"নিবন্ধন সফল হয়েছে। যাচাইয়ের পর Verified Badge যুক্ত হবে।");
      reg.scrollIntoView({behavior:"smooth",block:"start"});
@@ -1006,7 +1105,7 @@ function initRegister(){
      });
    })
    .catch(function(){fail("ইন্টারনেট সংযোগে সমস্যা হয়েছে। আবার চেষ্টা করুন।");});
- });
+ }
 
 }
 document.addEventListener("DOMContentLoaded",initRegister);

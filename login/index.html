@@ -55,16 +55,6 @@ border-radius:10px;padding:11px 13px;margin-bottom:14px;font-weight:600}
 <h1>লগইন করুন</h1>
 <div class="card">
   <div class="ok" id="alreadyBox" role="status"></div>
-  <form id="otpForm" novalidate>
-    <div class="alert" id="otpAlert" role="alert"></div>
-    <label class="f"><span>মোবাইলে OTP দিয়ে লগইন</span>
-      <input name="ophone" inputmode="tel" autocomplete="tel" placeholder="01XXXXXXXXX"></label>
-    <button class="btn" type="submit" id="otpSendBtn">OTP পাঠান</button>
-    <label class="f" id="otpCodeWrap" style="display:none;margin-top:14px"><span>৬ সংখ্যার কোড</span>
-      <input name="ocode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="------"></label>
-    <button class="btn" type="button" id="otpVerifyBtn" style="display:none">কোড যাচাই করে লগইন করুন</button>
-  </form>
-  <p class="note" style="text-align:center">— অথবা পাসওয়ার্ড দিয়ে —</p>
   <form id="loginForm" novalidate>
     <div class="alert" id="loginAlert" role="alert"></div>
     <label class="f"><span>মোবাইল নম্বর</span>
@@ -74,7 +64,7 @@ border-radius:10px;padding:11px 13px;margin-bottom:14px;font-weight:600}
     <button class="btn" type="submit" id="loginBtn">লগইন করুন</button>
   </form>
   <p class="reg">অ্যাকাউন্ট নেই? <a href="../register/"><b>রেজিস্ট্রেশন করুন</b></a></p>
-  <p class="note">Demo / Pre-launch Login: Public Launch-এর আগে অ্যাকাউন্ট ও লগইন এই ডিভাইসেই সংরক্ষিত থাকে, তাই যে ফোনে রেজিস্ট্রেশন করেছেন সেই ফোনেই লগইন হবে। Launch-এর পর মোবাইলে OTP দিয়ে যেকোনো ডিভাইস থেকে নিরাপদ লগইন চালু হবে। পাসওয়ার্ড ভুলে গেলে আমাদের টিমের সঙ্গে যোগাযোগ করুন।</p>
+  <p class="note">রেজিস্ট্রেশনের সময় মোবাইল নম্বরে OTP দিয়ে নম্বর যাচাই করা হয়। লগইন হবে রেজিস্ট্রেশনের সময় দেওয়া পাসওয়ার্ড দিয়ে। Demo / Pre-launch পর্যায়ে অ্যাকাউন্ট এই ডিভাইসেই সংরক্ষিত থাকে, তাই যে ফোনে রেজিস্ট্রেশন করেছেন সেই ফোনেই লগইন হবে। পাসওয়ার্ড ভুলে গেলে আমাদের টিমের সঙ্গে যোগাযোগ করুন।</p>
 </div>
 </main>
 <script src="../assets/config.js"></script>
@@ -113,26 +103,6 @@ form.addEventListener("submit",function(ev){
   });
 });
 
-var of=document.getElementById("otpForm"),oa=document.getElementById("otpAlert");
-function otpErr(m){oa.textContent=m;oa.classList.toggle("on",!!m);}
-function otpCall(body){return fetch(window.AH_CONFIG.SUPABASE_URL+"/functions/v1/rapid-worker",{method:"POST",headers:{"Content-Type":"application/json",apikey:window.AH_CONFIG.SUPABASE_ANON_KEY,Authorization:"Bearer "+window.AH_CONFIG.SUPABASE_ANON_KEY},body:JSON.stringify(body)}).then(function(r){return r.json();});}
-of.addEventListener("submit",function(ev){ev.preventDefault();otpErr("");
- var ph=AH_AUTH.cleanPhone(new FormData(of).get("ophone"));
- if(!/^01[3-9]\d{8}$/.test(ph)){otpErr("সঠিক মোবাইল নম্বর দিন।");return;}
- var b=document.getElementById("otpSendBtn");b.disabled=true;b.textContent="পাঠানো হচ্ছে…";
- otpCall({action:"send",phone:ph}).then(function(r){
-  b.disabled=false;b.textContent="OTP পাঠান";
-  if(r.ok){document.getElementById("otpCodeWrap").style.display="block";document.getElementById("otpVerifyBtn").style.display="block";otpErr("");oa.textContent="OTP পাঠানো হয়েছে, SMS দেখুন।";oa.classList.add("on");}
-  else otpErr("OTP এখনো চালু হয়নি — নিচে পাসওয়ার্ড দিয়ে লগইন করুন।");
- }).catch(function(){b.disabled=false;b.textContent="OTP পাঠান";otpErr("OTP এখনো চালু হয়নি — নিচে পাসওয়ার্ড দিয়ে লগইন করুন।");});
-});
-document.getElementById("otpVerifyBtn").addEventListener("click",function(){
- var f=new FormData(of),ph=AH_AUTH.cleanPhone(f.get("ophone"));
- otpCall({action:"verify",phone:ph,code:String(f.get("ocode")||"")}).then(function(r){
-  if(r.ok){try{localStorage.setItem("ah_session_v1",JSON.stringify({phone:ph,via:"otp",at:Date.now()}));}catch(e){}location.href="../#my-dashboard";}
-  else otpErr("কোড সঠিক নয় বা মেয়াদ শেষ। আবার OTP পাঠান।");
- }).catch(function(){otpErr("যাচাই করা যায়নি, আবার চেষ্টা করুন।");});
-});
 })();
 </script>
 </body>
