@@ -95,6 +95,22 @@ h1 .hl{color:#f3d267}
 .stat span{font-size:.87rem;color:#dcefe4}
 .hero-note{margin:14px 0 0;font-size:.9rem;color:#cfe6da;display:flex;gap:8px}
 .hero-note svg{flex:none;margin-top:3px}
+
+/* ---------- hero slider ---------- */
+.hero-slider{position:relative}
+.hero-slides{position:relative;min-height:290px}
+@media(min-width:900px){.hero-slides{min-height:320px}}
+.hero-slide{position:absolute;inset:0;opacity:0;transform:translateY(14px);transition:opacity .7s ease,transform .7s ease;pointer-events:none}
+.hero-slide.active{position:relative;opacity:1;transform:none;pointer-events:auto}
+.hero-slide h1,.hero-slide .slide-title{font-family:"Noto Serif Bengali","Hind Siliguri",serif;font-size:clamp(2.05rem,6vw,3.5rem);line-height:1.22;margin:18px 0 12px;font-weight:700}
+.hero-slide .slide-title .hl{color:#f3d267}
+.slider-nav{display:flex;align-items:center;gap:14px;margin-top:22px}
+.slider-dots{display:flex;gap:8px}
+.slider-dot{width:11px;height:11px;border-radius:999px;border:0;padding:0;background:rgba(255,255,255,.35);cursor:pointer;transition:all .3s}
+.slider-dot.active{width:30px;background:#f3d267}
+.slider-arrow{width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.38);background:rgba(255,255,255,.12);color:#fff;font-size:1.15rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.slider-arrow:hover{background:rgba(255,255,255,.22)}
+@media(max-width:560px){.hero-slides{min-height:330px}.slider-arrow{width:38px;height:38px}}
 /* group availability strip */
 .avail{position:relative;z-index:1;border-top:1px solid rgba(255,255,255,.18);background:rgba(2,39,29,.35)}
 .avail-in{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:14px 16px;max-width:1140px;margin:0 auto}
@@ -305,8 +321,31 @@ footer b{color:#fff}
   <div class="wrap hero-in">
     <div>
       <span class="eyebrow"><span class="dot"></span> রংপুর বিভাগের আটটি জেলায় রক্তদাতা নেটওয়ার্ক</span>
-      <h1>রক্ত দিন কিংবা রক্ত নিন,<br><span class="hl">সংযোগ হোক</span> মানবতার বন্ধনে।</h1>
-      <p class="lead">জরুরি মুহূর্তে রক্তের গ্রুপ ও এলাকা অনুযায়ী নিকটবর্তী রক্তদাতা খুঁজুন। রক্ত দিতে আগ্রহী হলে রেজিস্ট্রেশন করে রাখুন — আপনার এক ব্যাগ রক্ত কারো জীবন বাঁচাতে পারে।</p>
+      <div class="hero-slider" id="heroSlider" aria-roledescription="carousel" aria-label="অনুপ্রেরণামূলক বার্তা">
+        <div class="hero-slides">
+          <div class="hero-slide active">
+            <h1>রক্ত দিন কিংবা রক্ত নিন,<br><span class="hl">সংযোগ হোক</span> মানবতার বন্ধনে।</h1>
+            <p class="lead">জরুরি মুহূর্তে রক্তের গ্রুপ ও এলাকা অনুযায়ী নিকটবর্তী রক্তদাতা খুঁজুন। রক্ত দিতে আগ্রহী হলে রেজিস্ট্রেশন করে রাখুন — আপনার এক ব্যাগ রক্ত কারো জীবন বাঁচাতে পারে।</p>
+          </div>
+          <div class="hero-slide" aria-hidden="true">
+            <p class="slide-title">আপনার এক ব্যাগ রক্ত,<br><span class="hl">কারো নতুন জীবন।</span></p>
+            <p class="lead">মাত্র কয়েক মিনিটের এই দান একটি পরিবারের মুখে হাসি ফেরাতে পারে। সুস্থ থাকলে নিয়মিত রক্তদানে এগিয়ে আসুন।</p>
+          </div>
+          <div class="hero-slide" aria-hidden="true">
+            <p class="slide-title">আজ আপনি এগিয়ে আসুন,<br><span class="hl">কাল পাশে পাবেন</span> সবাইকে।</p>
+            <p class="lead">বিপদের দিনে মানুষই মানুষের পাশে দাঁড়ায়। আজকের আপনার সাড়া আগামী দিনে অন্যের জন্য আশার আলো হয়ে থাকবে।</p>
+          </div>
+          <div class="hero-slide" aria-hidden="true">
+            <p class="slide-title">আট জেলাজুড়ে ছড়িয়ে যাক<br><span class="hl">মানবতার এই বন্ধন।</span></p>
+            <p class="lead">রংপুর বিভাগের প্রতিটি জেলা ও উপজেলা থেকে রক্তদাতা যুক্ত হলে জরুরি মুহূর্তে কাউকে আর অসহায় ছুটতে হবে না।</p>
+          </div>
+        </div>
+        <div class="slider-nav">
+          <button class="slider-arrow" id="slidePrev" type="button" aria-label="আগের বার্তা">&#8249;</button>
+          <div class="slider-dots" id="slideDots" role="tablist" aria-label="বার্তা নির্বাচন"></div>
+          <button class="slider-arrow" id="slideNext" type="button" aria-label="পরের বার্তা">&#8250;</button>
+        </div>
+      </div>
       <div class="cta-row">
         <a class="btn btn-red" href="#emergency">রক্ত লাগবে</a>
         <a class="btn btn-gold" href="#register">রেজিস্ট্রেশন করুন</a>
@@ -1400,6 +1439,42 @@ document.addEventListener("DOMContentLoaded",init);
   }
   renderAll();
  }).catch(function(){});
+})();
+</script>
+
+<script>
+(function(){
+  var slides=document.querySelectorAll('#heroSlider .hero-slide');
+  var dotsBox=document.getElementById('slideDots');
+  if(!slides.length||!dotsBox)return;
+  var i=0,timer=null;
+  slides.forEach(function(_,n){
+    var d=document.createElement('button');
+    d.type='button';d.className='slider-dot'+(n===0?' active':'');
+    d.setAttribute('aria-label','বার্তা '+(n+1));
+    d.addEventListener('click',function(){go(n);restart();});
+    dotsBox.appendChild(d);
+  });
+  var dots=dotsBox.children;
+  function go(n){
+    slides[i].classList.remove('active');slides[i].setAttribute('aria-hidden','true');dots[i].classList.remove('active');
+    i=(n+slides.length)%slides.length;
+    slides[i].classList.add('active');slides[i].removeAttribute('aria-hidden');dots[i].classList.add('active');
+  }
+  function restart(){clearInterval(timer);timer=setInterval(function(){go(i+1);},5000);}
+  document.getElementById('slidePrev').addEventListener('click',function(){go(i-1);restart();});
+  document.getElementById('slideNext').addEventListener('click',function(){go(i+1);restart();});
+  var slider=document.getElementById('heroSlider'),startX=null;
+  slider.addEventListener('touchstart',function(e){startX=e.touches[0].clientX;},{passive:true});
+  slider.addEventListener('touchend',function(e){
+    if(startX===null)return;
+    var dx=e.changedTouches[0].clientX-startX;
+    if(Math.abs(dx)>45){go(i+(dx<0?1:-1));restart();}
+    startX=null;
+  },{passive:true});
+  slider.addEventListener('mouseenter',function(){clearInterval(timer);});
+  slider.addEventListener('mouseleave',restart);
+  restart();
 })();
 </script>
 </body>
