@@ -155,9 +155,9 @@ function availKey(){
   return "available";
 }
 var AVAIL={
-  available:["Available · রক্ত দিতে আগ্রহী","green"],
-  unavailable:["Unavailable · সাময়িকভাবে পারব না","amber"],
-  not_confirmed:["Not Confirmed · নিশ্চিত নই","grey"]
+  available:["রক্ত দিতে আগ্রহী","green"],
+  unavailable:["এখন দিতে পারবেন না","amber"],
+  not_confirmed:["নিশ্চিত নই","grey"]
 };
 function defaultAvatar(){
   var fg=d.gender==="female"?"#9f1239":"#065f46",bg=d.gender==="female"?"#fde8e8":"#dcefe4";
@@ -174,7 +174,7 @@ function roleText(){
   return "রক্তদাতা";
 }
 function privacyText(){
-  if(d.gender==="female")return "নম্বর গোপন — Admin-এর মাধ্যমে যোগাযোগ হবে";
+  if(d.gender==="female")return "নম্বর গোপন — টিম যোগাযোগ করিয়ে দেবে";
   if(d.hideNumber)return "নম্বর গোপন রাখা হয়েছে";
   return "জরুরি প্রয়োজনে নম্বর দেখানো হবে";
 }
@@ -213,25 +213,25 @@ function render(editOpen,saved){
   '<div class="who"><h2>'+esc(d.name)+(d.verified?VERIFIED:"")+"</h2>"+
   '<p class="meta">'+roleText()+(now?" · বর্তমানে: "+esc(now):"")+"</p></div>"+
   '<div class="pills"><span class="pill '+a[1]+'">'+a[0]+"</span>"+
-  (d.verified?'<span class="pill green">Verified Donor · যাচাইকৃত</span>'
-             :'<span class="pill amber">যাচাই বাকি · Admin Approval-এর পর Verified Badge</span>')+
+  (d.verified?'<span class="pill green">যাচাইকৃত</span>'
+             :'<span class="pill amber">যাচাই বাকি</span>')+
   (d.platelet?'<span class="pill red">প্লাটিলেট দিতে আগ্রহী</span>':"")+"</div>"+
   (isReceiver?"":'<div class="stats">'+
     '<div class="stat"><b>'+(total>0?bn(total)+" বার":"এর আগে দেই নাই")+'</b><small>মোট রক্তদান</small></div>'+
     '<div class="stat"><b>'+(d.last?fmtDate(d.last):"—")+'</b><small>সর্বশেষ রক্তদান</small></div>'+
     '<div class="stat"><b>'+nextVal+'</b><small>'+nextSub+"</small></div></div>"+
     (d.last&&!el.ready?'<div class="progress" role="progressbar" aria-valuenow="'+el.pct+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+el.pct+'%"></i></div>'+
-      '<p class="progress-note">আবার রক্ত দেওয়ার যোগ্যতা: '+bn(el.pct)+'% সম্পন্ন</p>':""))+
+      '<p class="progress-note">আবার রক্ত দিতে পারার সময়ের '+bn(el.pct)+'% পার হয়েছে</p>':""))+
   '<div class="info">'+
     (now?'<div class="row"><span class="k">বর্তমানে আছি</span><span class="v">'+esc(now)+"</span></div>":"")+
     (home?'<div class="row"><span class="k">স্থায়ী ঠিকানা</span><span class="v">'+esc(home)+"</span></div>":"")+
     (phone?'<div class="row"><span class="k">মোবাইল</span><span class="v">'+esc(phone)+"</span></div>":"")+
     '<div class="row"><span class="k">নম্বরের গোপনীয়তা</span><span class="v">'+privacyText()+"</span></div>"+
   "</div>"+
-  (isReceiver?"":'<div class="avail-box"><p>Availability</p><div class="seg" role="group" aria-label="Availability">'+
-    '<button type="button" data-av="available" class="'+(availKey()==="available"?"on":"")+'">Available</button>'+
-    '<button type="button" data-av="unavailable" class="'+(availKey()==="unavailable"?"on":"")+'">Unavailable</button>'+
-    '<button type="button" data-av="not_confirmed" class="'+(availKey()==="not_confirmed"?"on":"")+'">Not Confirmed</button>'+
+  (isReceiver?"":'<div class="avail-box"><p>বর্তমান অবস্থা</p><div class="seg" role="group" aria-label="বর্তমান অবস্থা">'+
+    '<button type="button" data-av="available" class="'+(availKey()==="available"?"on":"")+'">রক্ত দিতে আগ্রহী</button>'+
+    '<button type="button" data-av="unavailable" class="'+(availKey()==="unavailable"?"on":"")+'">এখন পারব না</button>'+
+    '<button type="button" data-av="not_confirmed" class="'+(availKey()==="not_confirmed"?"on":"")+'">নিশ্চিত নই</button>'+
   "</div></div>")+
   '<div class="actions"><button class="btn" type="button" id="editBtn">প্রোফাইল এডিট</button>'+
   '<button class="btn btn-soft" type="button" id="logoutBtn">লগআউট</button></div>'+
@@ -245,7 +245,7 @@ function render(editOpen,saved){
   '<label class="f"><span>বর্তমান এলাকা</span><input name="currentArea" value="'+esc(d.currentArea||"")+'" placeholder="যেমন: মিরপুর"></label>'+
   '<label class="f"><span>সর্বশেষ রক্তদান</span><input name="last" type="date" value="'+esc(d.last||"")+'"></label>'+
   (d.gender==="female"
-    ?'<label class="f"><span>নম্বরের গোপনীয়তা</span><input value="নম্বর গোপন — Admin-এর মাধ্যমে" disabled></label>'
+    ?'<label class="f"><span>নম্বরের গোপনীয়তা</span><input value="নম্বর গোপন — টিমের মাধ্যমে" disabled></label>'
     :'<label class="f"><span>নম্বরের গোপনীয়তা</span><select name="privacy">'+
       '<option value="public"'+(d.hideNumber?"":" selected")+'>জরুরি প্রয়োজনে নম্বর দেখানো হবে</option>'+
       '<option value="hidden"'+(d.hideNumber?" selected":"")+'>নম্বর গোপন রাখুন</option></select></label>')+

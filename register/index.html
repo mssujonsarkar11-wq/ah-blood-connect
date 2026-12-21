@@ -87,16 +87,16 @@ h1 .hl{color:#ffffff}
 .hero-note svg{flex:none;margin-top:3px}
 
 /* group availability strip */
-.avail{position:relative;z-index:1;border-top:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.18)}
+.avail{position:relative;z-index:1}
 .avail-in{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:14px 16px;max-width:1140px;margin:0 auto}
 @media(min-width:900px){.avail-in{grid-template-columns:repeat(8,1fr)}}
-.avail button{display:flex;flex-direction:column;align-items:flex-start;gap:5px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.20);
-  color:#fff;border-radius:12px;padding:10px 11px;min-height:64px;text-align:left}
-.avail button:hover{background:rgba(255,255,255,.18)}
-.avail .g{font-weight:700;font-size:1rem;background:#fff;color:var(--red-dark);border-radius:7px;padding:1px 8px;line-height:1.35}
-.avail .n{font-size:.78rem;line-height:1.3;color:#fee2e2}
-.avail .n b{color:#fff;font-size:.9rem}
-.avail .low{color:#fda4af;font-weight:700}
+.avail button{display:flex;flex-direction:column;align-items:flex-start;gap:5px;background:var(--surface);border:1.5px solid var(--line);
+  color:var(--ink);border-radius:12px;padding:10px 11px;min-height:64px;text-align:left}
+.avail button:hover{border-color:var(--red);background:var(--red-soft)}
+.avail .g{font-weight:700;font-size:1rem;background:var(--red);color:#fff;border-radius:7px;padding:1px 8px;line-height:1.35}
+.avail .n{font-size:.78rem;line-height:1.3;color:var(--muted)}
+.avail .n b{color:var(--ink);font-size:.9rem}
+.avail .low{color:var(--red-dark);font-weight:700}
 /* ---------- sections ---------- */
 section{padding:46px 0 8px}
 :focus-visible{outline:2px solid var(--emerald2);outline-offset:2px}
@@ -118,7 +118,10 @@ section{padding:46px 0 8px}
 .pill.em{background:var(--surface2);color:var(--emerald2)}
 .meta{color:var(--muted);font-size:.92rem}
 .meta b{color:var(--ink)}
-.card-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:10px;align-items:center}
+.card-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:10px;align-items:stretch}
+.donor-card .card-actions .btn,.donor-card .card-actions .text-link{flex:1 1 0;min-height:46px;min-width:0}
+.donor-card .card-actions .text-link{border:1px solid var(--line);background:var(--surface);border-radius:11px;padding:9px 8px;font-size:.9rem}
+.donor-card .card-actions .icon-btn{align-self:stretch;height:auto;min-height:46px}
 .icon-btn{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:11px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);text-decoration:none}
 .icon-btn:hover{border-color:var(--emerald2);color:var(--emerald2)}
 .text-link{background:none;border:0;color:var(--muted);font-size:.87rem;font-weight:600;padding:8px 4px;min-height:40px}
@@ -146,7 +149,8 @@ section{padding:46px 0 8px}
 @media(min-width:680px){.form-grid{grid-template-columns:repeat(2,1fr)}.form-grid .full{grid-column:1/-1}}
 @media(min-width:1000px){.form-grid-3{grid-template-columns:repeat(3,1fr)}.form-grid-4{grid-template-columns:repeat(4,1fr)}}
 label.f{display:block;font-weight:600;font-size:.93rem}
-label.f span{display:block;margin-bottom:5px}
+label.f>span{display:block;margin-bottom:5px}
+label.f .req{display:inline}
 input,select,textarea{width:100%;background:var(--surface);border:1.5px solid var(--line);border-radius:12px;
   padding:11px 13px;min-height:49px}
 textarea{min-height:84px;resize:vertical}
@@ -195,6 +199,10 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--emerald2);outlin
 .panel .sub{color:var(--muted);margin:0 0 16px;font-size:.95rem}
 ul.ticks{margin:0;padding:0;list-style:none;display:grid;gap:10px}
 ul.ticks li{display:flex;gap:10px}
+ul.warn{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+ul.warn li{display:flex;gap:10px}
+ul.warn li::before{content:"⚠";flex:none;width:21px;height:21px;margin-top:1px;border-radius:50%;
+  background:var(--red-soft);color:var(--red);display:grid;place-items:center;font-size:.8rem;font-weight:800}
 ul.ticks li::before{content:"";flex:none;width:21px;height:21px;margin-top:2px;border-radius:50%;
   background:var(--green-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2315803d' stroke-width='3'%3E%3Cpath d='M5 13l4 4L19 7'/%3E%3C/svg%3E") center/12px no-repeat}
 .photo-pick{display:flex;gap:14px;align-items:center;background:var(--surface2);border:1.5px dashed var(--line);
@@ -215,10 +223,11 @@ details.faq summary::-webkit-details-marker{display:none}
 details.faq summary::after{content:"+";font-size:1.35rem;color:var(--emerald2);line-height:1}
 details.faq[open] summary::after{content:"–"}
 details.faq .body{padding:0 18px 17px;color:var(--muted)}
-.coord{display:grid;gap:12px}
-@media(min-width:680px){.coord{grid-template-columns:repeat(2,1fr)}}
+.coord{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 @media(min-width:1000px){.coord{grid-template-columns:repeat(4,1fr)}}
-.coord .cell{padding:15px}
+.coord .cell{padding:12px 13px}
+.coord .cell b{font-size:1rem}
+.coord .cell .meta{font-size:.85rem;line-height:1.45}
 .leader-card{padding:18px;display:flex;flex-direction:column;gap:9px;position:relative}
 .rank-medal{position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
   font-weight:700;color:#3a2c02;background:linear-gradient(150deg,#f3d267,#c9a227);box-shadow:var(--shadow-sm)}
@@ -236,7 +245,7 @@ footer b{color:#fff}
   border-radius:12px;min-height:50px;font-size:.92rem;line-height:1.25;padding:6px 4px;text-align:center}
 .bb-red{background:var(--red);color:#fff}
 .bb-soft{background:var(--surface2);color:var(--ink);border:1px solid var(--line)}
-.bb-gold{background:#ffffff;color:var(--red-dark)}
+.bb-gold{background:var(--red-soft);color:var(--red-dark);border:1px solid color-mix(in srgb,var(--red) 35%,transparent)}
 @media(min-width:760px){.bottom-bar{display:none}}
 /* modal / toast */
 .modal-back{position:fixed;inset:0;background:rgba(3,20,15,.64);z-index:80;display:none;align-items:flex-end;justify-content:center}
@@ -287,6 +296,8 @@ footer b{color:#fff}
 .consent{display:flex;gap:10px;align-items:flex-start;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:13px;font-size:.93rem}
 .consent input{width:auto;min-height:auto;margin-top:4px}
 .footer-links{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px}.footer-links a{color:#fff;font-weight:600}
+.footer-contact{margin:14px 0 0;line-height:1.9;color:#fee2e2}
+.footer-contact a{color:#fff;font-weight:600}
 .loading{padding:28px;text-align:center;color:var(--muted)}
 
 /* ---- multi-step registration ---- */
@@ -469,9 +480,9 @@ body{padding-bottom:24px}
           <div class="ms-panel on" data-step="1">
             <span style="display:block;font-weight:600;font-size:.93rem;margin-bottom:6px">আপনি কী হিসেবে যুক্ত হতে চান? <span class="req">*</span></span>
             <div class="ms-role" role="radiogroup" aria-label="নিবন্ধনের ধরন">
-              <label><input type="radio" name="role" value="donor" checked>রক্তদাতা<small lang="en">Donor</small></label>
-              <label><input type="radio" name="role" value="receiver">রক্তগ্রহীতা<small lang="en">Receiver</small></label>
-              <label><input type="radio" name="role" value="both">উভয়ই<small lang="en">Donor + Receiver</small></label>
+              <label><input type="radio" name="role" value="donor" checked>রক্তদাতা</label>
+              <label><input type="radio" name="role" value="receiver">রক্তগ্রহীতা</label>
+              <label><input type="radio" name="role" value="both">উভয়ই</label>
             </div>
             <div class="photo-pick" style="margin-bottom:14px">
               <img id="regPhotoPreview" alt="আপনার ছবির প্রিভিউ" loading="lazy">
@@ -511,16 +522,17 @@ body{padding-bottom:24px}
                 <select name="group" required></select>
                 <small class="ferr" data-err="group" role="alert"></small></label>
               <label class="f donor-only"><span>সর্বশেষ রক্তদানের তারিখ</span>
-                <input name="last" type="date">
+                <input name="last" type="text" inputmode="numeric" autocomplete="off" placeholder="দিন/মাস/বছর (যেমন: 05/11/2026)" maxlength="10">
                 <small class="ferr" data-err="last" role="alert"></small></label>
               <label class="f donor-only"><span>আগে কতবার রক্ত দিয়েছেন?</span>
                 <input name="prevCount" type="number" min="0" max="200" step="1" inputmode="numeric" placeholder="যেমন: 3, 10">
                 <label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-weight:600"><input type="checkbox" name="neverDonated" style="width:20px;height:20px">এর আগে দেই নাই</label>
                 <small class="ferr" data-err="prevCount" role="alert"></small></label>
-              <label class="f donor-only"><span>বর্তমান অবস্থা (Availability)</span>
-                <select name="availability"><option value="available">Available — রক্ত দিতে আগ্রহী</option><option value="unavailable">Temporarily Unavailable — সাময়িকভাবে পারব না</option><option value="not_confirmed">Not Confirmed — নিশ্চিত নই</option></select></label>
+              <label class="f donor-only"><span>বর্তমান অবস্থা</span>
+                <select name="availability"><option value="available">রক্ত দিতে আগ্রহী</option><option value="unavailable">এখন দিতে পারবেন না</option><option value="not_confirmed">নিশ্চিত নই</option></select></label>
               <label class="f donor-only"><span>প্লাটিলেট দিতে প্রস্তুত?</span>
-                <select name="platelet"><option value="no">না / নিশ্চিত নই</option><option value="yes">হ্যাঁ, প্রস্তুত</option></select></label>
+                <select name="platelet"><option value="no">না / নিশ্চিত নই</option><option value="yes">হ্যাঁ, প্রস্তুত</option></select>
+                <small class="note" style="display:block;margin-top:5px">প্লাটিলেট রক্তের একটি অংশ, ডেঙ্গু বা ক্যান্সারের রোগীদের লাগে।</small></label>
             </div>
           </div>
 
@@ -568,7 +580,7 @@ body{padding-bottom:24px}
             </div>
             <label class="consent" style="margin:14px 0">
               <input type="checkbox" name="consent" required>
-              <span>আমি সম্মতি দিচ্ছি যে আমার নাম, রক্তের গ্রুপ ও এলাকা রক্তদাতা তালিকায় দেখানো হবে এবং রক্তের প্রয়োজনে আমার সঙ্গে যোগাযোগ করা হবে। মোবাইল নম্বর উপরে নির্বাচিত Privacy অনুযায়ী দেখানো হবে। আমি নিজের তথ্য পরে হালনাগাদ, সাময়িকভাবে বন্ধ বা মুছে ফেলার অনুরোধ করতে পারব। <a href="../#privacy">Privacy Policy</a> পড়েছি। <span class="req">*</span>
+              <span>আমি সম্মতি দিচ্ছি যে আমার নাম, রক্তের গ্রুপ ও এলাকা রক্তদাতা তালিকায় দেখানো হবে এবং রক্তের প্রয়োজনে আমার সঙ্গে যোগাযোগ করা হবে। মোবাইল নম্বর উপরে যেভাবে বেছে দিলাম সেভাবেই দেখানো হবে। পরে নিজের তথ্য বদলাতে, বন্ধ রাখতে বা মুছে ফেলতে বলতে পারব। <a href="../#privacy">Privacy Policy</a> পড়েছি। <span class="req">*</span>
               <small class="ferr" data-err="consent" role="alert"></small></span></label>
           </div>
 
@@ -687,7 +699,7 @@ function fmtShort(iso){if(!iso)return "—";var d=new Date(iso+"T00:00:00");
 function gapDays(gender){return gender==="female"?120:90;}
 function availabilityOf(d){
  var e=eligibilityCore(d);
- if(d.paused||d.availState==="unavailable"||!e.ready)return{key:"unavailable",label:"Currently Unavailable · বর্তমানে অনুপলব্ধ",cls:"amber"};
+ if(d.paused||d.availState==="unavailable"||!e.ready)return{key:"unavailable",label:"এখন দিতে পারবেন না",cls:"amber"};
  if(d.availState==="not_confirmed"||!d.verified)return{key:"not_confirmed",label:"Not Confirmed · নিশ্চিত নয়",cls:""};
  return{key:"available",label:"Available · উপলব্ধ",cls:"green"};
 }
@@ -706,10 +718,10 @@ function eligibilityCore(d){
 }
 function badge(total,verified){
  if(!verified)return null;
- if(total>=20)return{label:"🏅 ২০ বার রক্তদান Badge",cls:"gold"};
- if(total>=10)return{label:"🏅 ১০ বার রক্তদান Badge",cls:"em"};
- if(total>=5)return{label:"🏅 ৫ বার রক্তদান Badge",cls:"amber"};
- if(total>=1)return{label:"🏅 প্রথম রক্তদান Badge",cls:"green"};
+ if(total>=20)return{label:"🏅 ২০ বার রক্তদান",cls:"gold"};
+ if(total>=10)return{label:"🏅 ১০ বার রক্তদান",cls:"em"};
+ if(total>=5)return{label:"🏅 ৫ বার রক্তদান",cls:"amber"};
+ if(total>=1)return{label:"🏅 প্রথম রক্তদান",cls:"green"};
  return null;
 }
 function nextBadge(total){
@@ -813,8 +825,15 @@ function initRegister(){
  var regStep=1, regBusy=false;
  var BN2EN={"রংপুর":"Rangpur","দিনাজপুর":"Dinajpur","কুড়িগ্রাম":"Kurigram","গাইবান্ধা":"Gaibandha","নীলফামারী":"Nilphamari","লালমনিরহাট":"Lalmonirhat","ঠাকুরগাঁও":"Thakurgaon","পঞ্চগড়":"Panchagarh"};
  function regField(n){return reg.querySelector('[name="'+n+'"]');}
+ function lastISO(){
+   var v=regField("last").value.trim();if(!v)return "";
+   var m=v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(!m)return null;
+   var d=+m[1],mo=+m[2],y=+m[3],dt=new Date(y,mo-1,d);
+   if(dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==d)return null;
+   return y+"-"+String(mo).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+ }
  function regRole(){var r=reg.querySelector('[name="role"]:checked');return r?r.value:"donor";}
- var ROLE_BN={donor:"রক্তদাতা (Donor)",receiver:"রক্তগ্রহীতা (Receiver)",both:"রক্তদাতা ও রক্তগ্রহীতা (Donor + Receiver)"};
+ var ROLE_BN={donor:"রক্তদাতা",receiver:"রক্তগ্রহীতা",both:"রক্তদাতা ও রক্তগ্রহীতা"};
  function adaptRole(){
    var receiver=regRole()==="receiver";
    reg.querySelectorAll(".donor-only").forEach(function(el){el.style.display=receiver?"none":"";});
@@ -849,13 +868,15 @@ function initRegister(){
      chk("gender",!!regField("gender").value,"লিঙ্গ নির্বাচন করুন।");
      var dobV=regField("dob").value, dobAge=dobV?Math.floor((Date.now()-new Date(dobV+"T00:00:00"))/(365.25*86400000)):-1;
      chk("dob",!!dobV&&dobAge>=0&&dobAge<=120,"সঠিক জন্ম তারিখ দিন।");
-     if(dobV&&regRole()!=="receiver")chk("dob",dobAge>=18&&dobAge<=60,"রক্তদাতা হিসেবে বয়স ১৮ থেকে ৬০ বছরের মধ্যে হতে হবে।");
+     if(dobV&&dobAge<18)chk("dob",false,"বয়স ১৮ বছরের কম হলে রেজিস্ট্রেশন করা যাবে না।");
+     else if(dobV&&regRole()!=="receiver")chk("dob",dobAge<=60,"রক্তদাতা হিসেবে বয়স ৬০ বছরের বেশি হলে রেজিস্ট্রেশন করা যাবে না।");
      chk("password",regField("password").value.length>=6,"লগইনের জন্য কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন।");
      chk("password2",regField("password2").value===regField("password").value&&regField("password2").value.length>=6,"দুইবার দেওয়া পাসওয়ার্ড এক নয়।");
    }else if(n===2){
      chk("group",GROUPS.indexOf(regField("group").value)>-1,"রক্তের গ্রুপ নির্বাচন করুন।");
-     var last=regField("last").value;
-     chk("last",!last||last<=new Date().toISOString().slice(0,10),"সর্বশেষ রক্তদানের তারিখ ভবিষ্যতের হতে পারে না।");
+     var last=lastISO();
+     chk("last",last===""||(last&&last<=new Date().toISOString().slice(0,10)),
+       last===null?"তারিখটা দিন/মাস/বছর হিসেবে লিখুন (যেমন: 05/11/2026)।":"সর্বশেষ রক্তদানের তারিখ ভবিষ্যতের হতে পারে না।");
      var pc=regField("prevCount").value;
      chk("prevCount",pc===""||(/^\d+$/.test(pc)&&+pc<=200),"আগে কতবার রক্ত দিয়েছেন সঠিক সংখ্যায় লিখুন (0–200)।");
    }else if(n===3){
@@ -873,7 +894,7 @@ function initRegister(){
  }
  function reviewRow(k,v){return '<div class="row"><dt>'+k+'</dt><dd>'+esc(v||"—")+'</dd></div>';}
  function renderReview(){
-   var avail={available:"Available — রক্ত দিতে আগ্রহী",unavailable:"Temporarily Unavailable — সাময়িকভাবে পারব না",not_confirmed:"Not Confirmed — নিশ্চিত নই"};
+   var avail={available:"রক্ত দিতে আগ্রহী",unavailable:"এখন দিতে পারবেন না",not_confirmed:"নিশ্চিত নই"};
    var receiver=regRole()==="receiver";
    $("#regReview").innerHTML="<dl>"+
     reviewRow("নিবন্ধনের ধরন",ROLE_BN[regRole()])+
@@ -883,7 +904,7 @@ function initRegister(){
     reviewRow("জন্ম তারিখ",regField("dob").value?fmtDate(regField("dob").value)+" (বয়স "+bn(Math.floor((Date.now()-new Date(regField("dob").value+"T00:00:00"))/(365.25*86400000)))+" বছর)":"")+
 
     reviewRow("রক্তের গ্রুপ",regField("group").value)+
-    (receiver?"":reviewRow("সর্বশেষ রক্তদান",regField("last").value?fmtDate(regField("last").value):"আগে দেননি / জানা নেই")+
+    (receiver?"":reviewRow("সর্বশেষ রক্তদান",lastISO()?fmtDate(lastISO()):"আগে দেননি / জানা নেই")+
     reviewRow("আগে রক্তদান",reg.querySelector('[name="neverDonated"]').checked||!(+regField("prevCount").value)?"এর আগে দেই নাই":bn(regField("prevCount").value)+" বার (নিজের দেওয়া তথ্য, যাচাই হয়নি)")+
     reviewRow("বর্তমান অবস্থা",avail[regField("availability").value])+
     reviewRow("প্লাটিলেট",regField("platelet").value==="yes"?"দিতে প্রস্তুত":"না / নিশ্চিত নই"))+
@@ -912,6 +933,12 @@ function initRegister(){
    $("#regSubmit").textContent=n===5?"OTP যাচাই করে অ্যাকাউন্ট তৈরি করুন":"OTP পাঠান →";
    if(n===4)renderReview();
  }
+ regField("last").addEventListener("input",function(){
+   var v=this.value.replace(/[^0-9]/g,"").slice(0,8);
+   if(v.length>4)v=v.slice(0,2)+"/"+v.slice(2,4)+"/"+v.slice(4);
+   else if(v.length>2)v=v.slice(0,2)+"/"+v.slice(2);
+   this.value=v;
+ });
  $("#regNext").addEventListener("click",function(){
    if(validateStep(regStep)){goStep(regStep+1);
      reg.scrollIntoView({behavior:"smooth",block:"start"});}});
@@ -1006,7 +1033,7 @@ function initRegister(){
      sameCurrent:!!f.get("sameCurrent"),
      currentCity:f.get("sameCurrent")?f.get("district"):String(f.get("currentCity")||"").trim(),
      currentArea:f.get("sameCurrent")?(f.get("area")||""):String(f.get("currentArea")||"").trim(),
-     last:f.get("last")||null,total:Math.min(200,parseInt(f.get("prevCount"),10)||0),prevCount:Math.min(200,parseInt(f.get("prevCount"),10)||0),verified:false,
+     last:lastISO()||null,total:Math.min(200,parseInt(f.get("prevCount"),10)||0),prevCount:Math.min(200,parseInt(f.get("prevCount"),10)||0),verified:false,
      platelet:f.get("platelet")==="yes",paused:f.get("availability")==="unavailable",availState:f.get("availability")||"available",hideNumber:f.get("gender")==="female"||f.get("privacy")==="hidden",
      note:"জন্ম তারিখ: "+(f.get("dob")||""),dob:f.get("dob")||null,demo:false,photo:regPhotoData};
    var submitBtn=$("#regSubmit"),backBtn=$("#regBack");
@@ -1027,9 +1054,9 @@ function initRegister(){
      $("#regWizard").style.display="none";
      $("#regSuccessText").textContent=role==="receiver"?
        "ধন্যবাদ "+d.name+"। মোবাইল নম্বর যাচাই হয়েছে, রক্তগ্রহীতা হিসেবে আপনার অ্যাকাউন্ট তৈরি হয়েছে এবং আপনি লগইন আছেন। এখন থেকে যেকোনো ফোন/ব্রাউজার থেকে নম্বর ও পাসওয়ার্ড দিয়ে লগইন করতে পারবেন। আপনার প্রোফাইলে নিয়ে যাওয়া হচ্ছে…":
-       "ধন্যবাদ "+d.name+"। মোবাইল নম্বর যাচাই হয়েছে, আপনার অ্যাকাউন্ট তৈরি হয়েছে এবং আপনি লগইন আছেন। এখন থেকে যেকোনো ফোন/ব্রাউজার থেকে নম্বর ও পাসওয়ার্ড দিয়ে লগইন করতে পারবেন। আমাদের টিম তথ্য যাচাই করবে; Admin Approval-এর পর Verified Badge যুক্ত হবে। আপনার প্রোফাইলে নিয়ে যাওয়া হচ্ছে…";
+       "ধন্যবাদ "+d.name+"। মোবাইল নম্বর যাচাই হয়েছে, আপনার অ্যাকাউন্ট তৈরি হয়েছে এবং আপনি লগইন আছেন। এখন থেকে যেকোনো ফোন/ব্রাউজার থেকে নম্বর ও পাসওয়ার্ড দিয়ে লগইন করতে পারবেন। আমাদের টিম তথ্য যাচাই করবে; যাচাইয়ের পর যাচাইকৃত ব্যাজ যুক্ত হবে। আপনার প্রোফাইলে নিয়ে যাওয়া হচ্ছে…";
      $("#regSuccess").classList.add("on");
-     toast(role==="receiver"?"রক্তগ্রহীতা নিবন্ধন সফল হয়েছে।":"নিবন্ধন সফল হয়েছে। যাচাইয়ের পর Verified Badge যুক্ত হবে।");
+     toast(role==="receiver"?"রক্তগ্রহীতা নিবন্ধন সফল হয়েছে।":"নিবন্ধন সফল হয়েছে। যাচাইয়ের পর যাচাইকৃত ব্যাজ যুক্ত হবে।");
      reg.scrollIntoView({behavior:"smooth",block:"start"});
    }
    function fail(msg){
