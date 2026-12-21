@@ -115,7 +115,7 @@ form.addEventListener("submit",function(ev){
 
 var of=document.getElementById("otpForm"),oa=document.getElementById("otpAlert");
 function otpErr(m){oa.textContent=m;oa.classList.toggle("on",!!m);}
-function otpCall(body){return fetch(window.AH_CONFIG.SUPABASE_URL+"/functions/v1/otp-login",{method:"POST",headers:{"Content-Type":"application/json",apikey:window.AH_CONFIG.SUPABASE_ANON_KEY,Authorization:"Bearer "+window.AH_CONFIG.SUPABASE_ANON_KEY},body:JSON.stringify(body)}).then(function(r){return r.json();});}
+function otpCall(body){return fetch(window.AH_CONFIG.SUPABASE_URL+"/functions/v1/rapid-worker",{method:"POST",headers:{"Content-Type":"application/json",apikey:window.AH_CONFIG.SUPABASE_ANON_KEY,Authorization:"Bearer "+window.AH_CONFIG.SUPABASE_ANON_KEY},body:JSON.stringify(body)}).then(function(r){return r.json();});}
 of.addEventListener("submit",function(ev){ev.preventDefault();otpErr("");
  var ph=AH_AUTH.cleanPhone(new FormData(of).get("ophone"));
  if(!/^01[3-9]\d{8}$/.test(ph)){otpErr("সঠিক মোবাইল নম্বর দিন।");return;}
