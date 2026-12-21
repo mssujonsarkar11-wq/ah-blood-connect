@@ -936,7 +936,7 @@ function initRegister(){
    return fetch(CFG.SUPABASE_URL+"/functions/v1/rapid-worker",{method:"POST",
      headers:{"Content-Type":"application/json",apikey:CFG.SUPABASE_ANON_KEY,
        Authorization:"Bearer "+CFG.SUPABASE_ANON_KEY},
-     body:JSON.stringify(body)}).then(function(r){return r.json();});
+     body:JSON.stringify(body)}).then(function(r){return r.json().catch(function(){return{ok:false,error:"bad_response",status:r.status};});});
  }
  var otpCooldownUntil=0,otpTimer=null;
  function syncResend(){
@@ -966,6 +966,12 @@ function initRegister(){
        goStep(4);
        regAlert(r&&r.error==="rate_limited"
          ?"এই নম্বরে অনেকবার OTP পাঠানো হয়েছে। ১ ঘণ্টা পর আবার চেষ্টা করুন।"
+         :r&&r.error==="sms_not_configured"
+         ?"SMS সেটআপ সম্পূর্ণ হয়নি (Supabase secret নেই)। Admin-কে জানান।"
+         :r&&r.error==="otp_table_missing"
+         ?"OTP সেটআপ সম্পূর্ণ হয়নি (otp_codes table নেই)। Admin-কে জানান।"
+         :r&&r.error==="sms_failed"
+         ?"SMS পাঠানো যায়নি"+(r.provider_code?" ("+r.provider_code+")":"")+"। Admin-কে জানান।"
          :"OTP পাঠানো যায়নি। নম্বরটি ঠিক আছে কিনা দেখে আবার চেষ্টা করুন।");
        reg.scrollIntoView({behavior:"smooth",block:"start"});
        if(done)done(false);

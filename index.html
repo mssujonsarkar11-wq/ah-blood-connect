@@ -549,14 +549,12 @@ body.reg-focus .toast{bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var
   <section id="my-dashboard" aria-label="আমার ড্যাশবোর্ড">
     <div style="max-width:760px;margin:0 auto">
       <div class="card panel" id="dashboard">
-        <h3>আমার ড্যাশবোর্ড (My Dashboard)</h3>
-        <p class="sub">মোবাইল নম্বর দিয়ে নিজের প্রোফাইল দেখুন ও হালনাগাদ করুন — Availability, সর্বশেষ রক্তদানের তারিখ, রক্তদানের ইতিহাস, আমার অনুরোধ ও অ্যাকাউন্ট সেটিংস।</p>
-        <form id="lookupForm">
-          <label class="f"><span>আপনার মোবাইল নম্বর</span><input name="phone" inputmode="tel" placeholder="01XXXXXXXXX" required></label>
-          <button class="btn btn-em" type="submit" style="width:100%;margin-top:12px">আমার প্রোফাইল দেখুন</button>
+        <h3>আমার প্রোফাইল</h3>
+        <form id="lookupForm" style="display:none">
+          <input name="phone" inputmode="tel" placeholder="01XXXXXXXXX">
         </form>
-        <div id="selfEditBox" style="margin-top:16px"></div>
-        <p class="note" id="dashAuthNote">রেজিস্ট্রেশন করা থাকলে <a href="login/"><b>লগইন করুন</b></a> — লগইন থাকলে প্রোফাইল সরাসরি এখানে খুলবে, আবার রেজিস্ট্রেশন করতে হবে না। রেজিস্ট্রেশনে OTP দিয়ে মোবাইল নম্বর যাচাই হয়, লগইন হয় রেজিস্ট্রেশনের পাসওয়ার্ড দিয়ে। Demo / Pre-launch পর্যায়ে অ্যাকাউন্ট এই ডিভাইসেই থাকে।</p>
+        <div id="selfEditBox"></div>
+        <p class="note" id="dashAuthNote"><a href="login/"><b>লগইন করুন</b></a> · <a href="register/"><b>রেজিস্ট্রেশন করুন</b></a></p>
       </div>
     </div>
   </section>
@@ -1724,63 +1722,40 @@ function myRequestsHtml(d){
 }
 function renderSelfEdit(){
  var d=findDonor(selfDonorId);if(!d)return;
- var e=eligibility(d);
+ var area=[d.currentArea||d.area,d.currentCity||d.district].filter(Boolean).join(", ");
+ var availLabel={available:"Available · রক্ত দিতে আগ্রহী",unavailable:"Unavailable · সাময়িকভাবে পারব না",not_confirmed:"Not Confirmed · নিশ্চিত নই"}[availabilityOf(d).key];
  $("#selfEditBox").innerHTML=
   '<div class="profile-hero" style="margin-bottom:12px">'+photoImg(d,"")+
-  '<div><h4 style="margin:0;font-size:1.15rem;display:flex;gap:6px;align-items:center;flex-wrap:wrap">'+esc(d.name)+(d.verified?VERIFIED:"")+
+  '<div><h4 style="margin:0;font-size:1.2rem;display:flex;gap:6px;align-items:center;flex-wrap:wrap">'+esc(d.name)+(d.verified?VERIFIED:"")+
   ' <span class="pill red">'+d.group+'</span></h4>'+
-  '<p class="meta" style="margin:2px 0 0">মোট রক্তদান '+(d.total?bn(d.total)+' বার':'এর আগে দেই নাই')+' · সর্বশেষ রক্তদান '+fmtDate(d.last)+'<br>'+e.label+'</p></div></div>'+
-  '<div class="photo-pick" style="margin-bottom:14px">'+photoImg(d,"")+
-  '<div class="pp-text"><b style="color:var(--ink)">নিজের ছবি</b><br>'+(d.photo?"প্রোফাইলে আপনার নিজের ছবি প্রদর্শিত হচ্ছে।":"বর্তমানে একটি সাধারণ প্রতীকী ছবি প্রদর্শিত হচ্ছে।")+
-  '<br><label for="selfPhoto">ছবি পরিবর্তন করুন</label>'+
-  (d.photo?' <label id="selfPhotoRemove" style="margin-left:6px">ছবি সরিয়ে ফেলুন</label>':"")+
-  '<input id="selfPhoto" type="file" accept="image/*" hidden></div></div>'+
-  '<form id="selfForm"><div class="form-grid">'+
-  '<label class="f"><span>Availability (রক্ত দেওয়ার অবস্থা)</span><select name="availability">'+
-    '<option value="available"'+(availabilityOf(d).key==="available"?" selected":"")+'>Available — রক্ত দিতে আগ্রহী</option>'+
-    '<option value="unavailable"'+(availabilityOf(d).key==="unavailable"?" selected":"")+'>Temporarily Unavailable — সাময়িকভাবে পারব না</option>'+
-    '<option value="not_confirmed"'+(availabilityOf(d).key==="not_confirmed"?" selected":"")+'>Not Confirmed — নিশ্চিত নই</option></select></label>'+
-  '<label class="f"><span>সর্বশেষ রক্তদানের তারিখ</span><input name="last" type="date" value="'+(d.last||"")+'"></label>'+
-  '<label class="f"><span>মোবাইল নম্বরের গোপনীয়তা</span><select name="hide" '+(d.gender==="female"?"disabled":"")+'>'+
-    (d.gender==="female"
-      ?'<option>নারী রক্তদাতাদের নম্বর সবসময় গোপন থাকে</option>'
-      :'<option value="no"'+(!d.hideNumber?" selected":"")+'>প্রয়োজনে নম্বর প্রদর্শিত হবে</option>'+
-       '<option value="yes"'+(d.hideNumber?" selected":"")+'>গোপন থাকুক — টিম যোগাযোগ করিয়ে দেবে</option>')+
-    '</select></label>'+
-  '<label class="f"><span>স্থায়ী জেলা</span><select name="district">'+
-    Object.keys(DISTRICTS).map(function(x){return '<option'+(x===d.district?" selected":"")+'>'+x+'</option>';}).join("")+'</select></label>'+
-  '<label class="f"><span>স্থায়ী উপজেলা</span><select name="upazila">'+
-    DISTRICTS[d.district].map(function(x){return '<option'+(x===d.upazila?" selected":"")+'>'+x+'</option>';}).join("")+'</select></label>'+
-  '<label class="f"><span>স্থায়ী এলাকা</span><input name="area" value="'+esc(d.area||"")+'"></label>'+
-  '<label class="f"><span>বর্তমানে যে শহর / জেলায় আছেন</span><input name="currentCity" value="'+esc(d.currentCity||currentLoc(d))+'" placeholder="যেমন: ঢাকা"></label>'+
-  '<label class="f"><span>বর্তমান এলাকা</span><input name="currentArea" value="'+esc(d.currentArea||"")+'" placeholder="যেমন: মিরপুর"></label>'+
-  '<label class="f full"><span>প্রোফাইলে প্রদর্শিত বার্তা</span><input name="note" value="'+esc(d.note||"")+'" placeholder="যেমন: সন্ধ্যার পর যোগাযোগ করুন"></label>'+
-  '</div>'+
-  '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">'+
-  '<button class="btn btn-em btn-sm" type="submit">সংরক্ষণ করুন</button>'+
-  '<button class="btn btn-soft btn-sm" type="button" data-idcard="'+d.id+'">আমার রক্তদাতা কার্ড ডাউনলোড করুন</button>'+
-  '<button class="btn btn-red btn-sm" type="button" data-poster-own="'+d.id+'">রক্তদানের পোস্টার তৈরি করুন</button>'+
-  '</div></form>'+
-  '<h4 style="margin:20px 0 8px">রক্তদানের ইতিহাস (Donation History)</h4>'+
-  '<div id="historyBox">'+historyHtml(d)+'</div>'+
-  '<form id="historyForm" style="margin-top:10px"><div class="form-grid">'+
-  '<label class="f"><span>রক্তদানের তারিখ</span><input name="hdate" type="date" required></label>'+
-  '<label class="f"><span>হাসপাতাল</span><input name="hhospital" placeholder="হাসপাতালের নাম"></label></div>'+
-  '<button class="btn btn-soft btn-sm" type="submit" style="margin-top:10px">ইতিহাস যোগ করুন (Admin যাচাইয়ের পর Verified হবে)</button></form>'+
-  '<h4 style="margin:20px 0 8px">আমার অনুরোধ (My Requests)</h4><div id="myReqBox">'+myRequestsHtml(d)+'</div>'+
-  '<h4 style="margin:20px 0 8px">অ্যাকাউন্ট সেটিংস (Account Settings)</h4>'+
+  '<p class="meta" style="margin:4px 0 0">'+esc(area)+'<br>'+availLabel+'</p></div></div>'+
   '<div style="display:flex;flex-wrap:wrap;gap:8px">'+
-  '<button class="btn btn-soft btn-sm" type="button" id="deactivateBtn">প্রোফাইল সাময়িকভাবে বন্ধ করুন (Deactivate)</button>'+
-  '<button class="btn btn-red btn-sm" type="button" id="deleteBtn">প্রোফাইল মুছে ফেলুন (Delete)</button></div>'+
-  '<p class="note">Notification (SMS/WhatsApp সতর্কবার্তা) এখনো চালু হয়নি — ভবিষ্যতে চালু হলে এখান থেকে নিয়ন্ত্রণ করা যাবে।</p>';
- $("#selfPhoto").addEventListener("change",function(){
+  '<button class="btn btn-em btn-sm" type="button" id="editProfileBtn">Edit</button>'+
+  '<button class="btn btn-soft btn-sm" type="button" id="profileLogout">লগআউট</button></div>'+
+  '<form id="selfForm" style="display:none;margin-top:16px"><div class="form-grid">'+
+  '<label class="f"><span>ছবি</span><input id="selfPhoto" type="file" accept="image/*"></label>'+
+  '<label class="f"><span>Availability</span><select name="availability">'+
+    '<option value="available"'+(availabilityOf(d).key==="available"?" selected":"")+'>Available — রক্ত দিতে আগ্রহী</option>'+
+    '<option value="unavailable"'+(availabilityOf(d).key==="unavailable"?" selected":"")+'>Unavailable — সাময়িকভাবে পারব না</option>'+
+    '<option value="not_confirmed"'+(availabilityOf(d).key==="not_confirmed"?" selected":"")+'>Not Confirmed — নিশ্চিত নই</option></select></label>'+
+  '<label class="f"><span>জেলা</span><select name="district">'+
+    Object.keys(DISTRICTS).map(function(x){return '<option'+(x===d.district?" selected":"")+'>'+x+'</option>';}).join("")+'</select></label>'+
+  '<label class="f"><span>উপজেলা</span><select name="upazila">'+
+    DISTRICTS[d.district].map(function(x){return '<option'+(x===d.upazila?" selected":"")+'>'+x+'</option>';}).join("")+'</select></label>'+
+  '<label class="f"><span>এলাকা</span><input name="area" value="'+esc(d.area||"")+'"></label>'+
+  '<label class="f"><span>বর্তমানে আছি (শহর/জেলা)</span><input name="currentCity" value="'+esc(d.currentCity||currentLoc(d))+'" placeholder="যেমন: ঢাকা"></label>'+
+  '<label class="f"><span>বর্তমান এলাকা</span><input name="currentArea" value="'+esc(d.currentArea||"")+'" placeholder="যেমন: মিরপুর"></label>'+
+  '<label class="f"><span>সর্বশেষ রক্তদান</span><input name="last" type="date" value="'+(d.last||"")+'"></label>'+
+  '</div><button class="btn btn-em btn-sm" type="submit" style="margin-top:12px">সংরক্ষণ করুন</button></form>';
+ var note=document.getElementById("dashAuthNote");if(note)note.style.display="none";
+ document.getElementById("editProfileBtn").addEventListener("click",function(){
+   var f=document.getElementById("selfForm");
+   f.style.display=f.style.display==="none"?"":"none";});
+ document.getElementById("profileLogout").addEventListener("click",function(){
+   if(window.AH_AUTH)AH_AUTH.logout();location.reload();});
+ document.getElementById("selfPhoto").addEventListener("change",function(){
    readPhotoFile(this.files[0],function(data){
-     if(data){d.photo=data;renderAll();renderSelfEdit();toast("ছবি পরিবর্তন করা হয়েছে; প্রোফাইলে এখন আপনার নিজের ছবি প্রদর্শিত হবে।");}
-   });
- });
- var removeBtn=$("#selfPhotoRemove");
- if(removeBtn)removeBtn.addEventListener("click",function(){
-   d.photo=null;renderAll();renderSelfEdit();toast("ছবি সরিয়ে ফেলা হয়েছে; এখন সাধারণ প্রতীকী ছবি প্রদর্শিত হবে।");});
+     if(data){d.photo=data;renderAll();renderSelfEdit();toast("ছবি পরিবর্তন করা হয়েছে");}});});
  var form=$("#selfForm");
  form.querySelector('[name="district"]').addEventListener("change",function(){
    fillUpazilas(form.querySelector('[name="upazila"]'),this.value);});
@@ -1788,34 +1763,12 @@ function renderSelfEdit(){
    ev.preventDefault();var f=new FormData(this);
    d.availState=f.get("availability");d.paused=d.availState==="unavailable";
    if(f.get("last"))d.last=f.get("last");
-   if(d.gender!=="female")d.hideNumber=f.get("hide")==="yes";
    d.district=f.get("district");d.upazila=f.get("upazila");
-   d.area=f.get("area")||"";d.note=f.get("note")||"";
+   d.area=f.get("area")||"";
    d.currentCity=String(f.get("currentCity")||"").trim()||d.district;
    d.currentArea=String(f.get("currentArea")||"").trim();
    d.sameCurrent=d.currentCity===d.district;
    renderAll();renderSelfEdit();toast("পরিবর্তন সংরক্ষণ করা হয়েছে");
- });
- var hf=$("#historyForm");
- if(hf)hf.addEventListener("submit",function(ev){
-   ev.preventDefault();var f=new FormData(this);
-   d.history=d.history||[];
-   d.history.unshift({date:f.get("hdate"),group:d.group,hospital:f.get("hhospital")||"—",status:"Pending"});
-   d.last=f.get("hdate");
-   renderAll();renderSelfEdit();
-   toast("ইতিহাস যোগ হয়েছে। Admin যাচাইয়ের পর Verified হবে এবং Badge গণনায় আসবে।");
- });
- var db=$("#deactivateBtn");
- if(db)db.addEventListener("click",function(){
-   d.paused=true;d.availState="unavailable";renderAll();renderSelfEdit();
-   toast("প্রোফাইল সাময়িকভাবে বন্ধ করা হয়েছে।");
- });
- var del=$("#deleteBtn");
- if(del)del.addEventListener("click",function(){
-   if(!confirm("প্রোফাইলটি মুছে ফেলবেন?"))return;
-   state.donors=state.donors.filter(function(x){return x.id!==d.id;});
-   selfDonorId=null;$("#selfEditBox").innerHTML='<p class="meta">প্রোফাইল মুছে ফেলা হয়েছে।</p>';
-   renderAll();toast("প্রোফাইল মুছে ফেলা হয়েছে।");
  });
 }
 document.addEventListener("DOMContentLoaded",init);
@@ -2164,11 +2117,7 @@ function applyAuthUI(){
     var input=form.querySelector('[name="phone"]');
     if(input)input.value=s.phone;
     var note=document.getElementById("dashAuthNote");
-    if(note)note.innerHTML="আপনি লগইন আছেন"+(s.name?" ("+esc(s.name)+")":"")+
-      " — আপনার প্রোফাইল নিচে দেখানো হচ্ছে। "+
-      '<a href="#" id="dashLogout"><b>লগআউট করুন</b></a>';
-    var lo=document.getElementById("dashLogout");
-    if(lo)lo.addEventListener("click",function(ev){ev.preventDefault();AH_AUTH.logout();location.reload();});
+    if(note)note.style.display="none";
     /* profile auto-open (once) */
     if(window.__ahOpened)return;window.__ahOpened=true;
     setTimeout(function(){
