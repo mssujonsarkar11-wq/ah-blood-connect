@@ -518,26 +518,20 @@ img,canvas,video,svg{max-width:100%}
     <div class="grid grid-2 grid-3" id="donorGrid"><div class="card loading">রক্তদাতা লোড হচ্ছে…</div></div>
   </section>
 
-  <section id="register">
-    <div class="sec-head"><div><h2>রক্তদাতা হিসেবে যুক্ত হোন</h2>
-    <p>আপনার রক্তের গ্রুপ ও যোগাযোগের তথ্য দিয়ে নিবন্ধন করুন। প্রয়োজনের সময় আপনার সঙ্গে যোগাযোগ করা হবে। জমা দেওয়া তথ্য যাচাইয়ের পর প্রোফাইলে যাচাইকৃত ব্যাজ যুক্ত করা হবে।</p></div></div>
-    <div class="two-col">
+  <section id="register" aria-label="রেজিস্ট্রেশন">
+    <div style="max-width:760px;margin:0 auto">
       <form class="card panel" id="registerForm" novalidate>
-        <h3>রক্তদাতা হিসেবে যুক্ত হোন</h3>
-        <p class="sub">নিবন্ধন করলেই Verified Badge দেওয়া হয় না — Admin Approval-এর পর যাচাইকৃত ব্যাজ যুক্ত হবে। নারী রক্তদাতাদের নম্বর প্রকাশ করা হয় না।</p>
         <div class="ms-alert" id="regAlert" role="alert"></div>
         <div id="regWizard">
           <div class="ms-progress" aria-hidden="true"><i id="regProgressBar"></i></div>
           <ol class="ms-steps" id="regStepDots" aria-label="নিবন্ধনের ধাপ">
-            <li class="on"><span class="n">১</span>ব্যক্তিগত তথ্য<br><span lang="en">Personal Information</span></li>
-            <li><span class="n">২</span>রক্তের তথ্য<br><span lang="en">Blood Information</span></li>
-            <li><span class="n">৩</span>ঠিকানা<br><span lang="en">Address</span></li>
-            <li><span class="n">৪</span>নিশ্চিত করুন<br><span lang="en">Confirmation</span></li>
+            <li class="on"><span class="n">১</span>ব্যক্তিগত তথ্য</li>
+            <li><span class="n">২</span>রক্তের তথ্য</li>
+            <li><span class="n">৩</span>ঠিকানা</li>
+            <li><span class="n">৪</span>নিশ্চিত করুন</li>
           </ol>
 
           <div class="ms-panel on" data-step="1">
-            <h4>ধাপ ১: ব্যক্তিগত তথ্য</h4>
-            <p class="ms-sub">আপনার নাম ও যোগাযোগের নম্বর দিন। <span class="req">*</span> চিহ্নিত ঘরগুলো অবশ্যই পূরণ করতে হবে।</p>
             <span style="display:block;font-weight:600;font-size:.93rem;margin-bottom:6px">আপনি কী হিসেবে যুক্ত হতে চান? <span class="req">*</span></span>
             <div class="ms-role" role="radiogroup" aria-label="নিবন্ধনের ধরন">
               <label><input type="radio" name="role" value="donor" checked>রক্তদাতা<small lang="en">Donor</small></label>
@@ -546,7 +540,7 @@ img,canvas,video,svg{max-width:100%}
             </div>
             <div class="photo-pick" style="margin-bottom:14px">
               <img id="regPhotoPreview" alt="আপনার ছবির প্রিভিউ" loading="lazy">
-              <div class="pp-text"><b style="color:var(--ink)">নিজের ছবি (ঐচ্ছিক)</b><br>ছবি দিলে প্রোফাইলে প্রদর্শিত হবে। ছবি না দিলে একটি সাধারণ প্রতীকী ছবি ব্যবহার করা হবে।
+              <div class="pp-text"><b style="color:var(--ink)">নিজের ছবি (ঐচ্ছিক)</b>
                 <br><label for="regPhoto">ছবি নির্বাচন করুন</label>
                 <input id="regPhoto" type="file" accept="image/*" hidden></div>
             </div>
@@ -568,8 +562,6 @@ img,canvas,video,svg{max-width:100%}
           </div>
 
           <div class="ms-panel" data-step="2">
-            <h4 id="regStep2Title">ধাপ ২: রক্তের তথ্য</h4>
-            <p class="ms-sub" id="regStep2Sub">রক্তের গ্রুপ ও বর্তমান অবস্থা জানান।</p>
             <div class="form-grid">
               <label class="f"><span>রক্তের গ্রুপ <span class="req">*</span></span>
                 <select name="group" required></select>
@@ -582,12 +574,9 @@ img,canvas,video,svg{max-width:100%}
               <label class="f donor-only"><span>প্লাটিলেট দিতে প্রস্তুত?</span>
                 <select name="platelet"><option value="no">না / নিশ্চিত নই</option><option value="yes">হ্যাঁ, প্রস্তুত</option></select></label>
             </div>
-            <p class="note donor-only">আগে রক্ত না দিয়ে থাকলে তারিখের ঘরটি খালি রাখুন। রক্তদানের উপযুক্ত বিরতি সম্পর্কে ব্লাড ব্যাংকের চিকিৎসকের পরামর্শই চূড়ান্ত।</p>
           </div>
 
           <div class="ms-panel" data-step="3">
-            <h4>ধাপ ৩: ঠিকানা</h4>
-            <p class="ms-sub">কোন জেলা ও উপজেলায় আছেন জানান, যাতে কাছের রোগীরা আপনাকে খুঁজে পান।</p>
             <div class="form-grid">
               <label class="f"><span>জেলা <span class="req">*</span></span>
                 <select name="district" required></select>
@@ -601,8 +590,6 @@ img,canvas,video,svg{max-width:100%}
           </div>
 
           <div class="ms-panel" data-step="4">
-            <h4>ধাপ ৪: তথ্য যাচাই ও নিশ্চিত করুন</h4>
-            <p class="ms-sub">জমা দেওয়ার আগে আপনার সব তথ্য একবার দেখে নিন। ভুল থাকলে আগের ধাপে ফিরে ঠিক করুন।</p>
             <div class="ms-review" id="regReview" aria-live="polite"></div>
             <div class="form-grid">
               <label class="f full"><span>মোবাইল নম্বর কারা দেখতে পাবেন?</span>
@@ -628,7 +615,11 @@ img,canvas,video,svg{max-width:100%}
           <button class="btn btn-soft" type="button" id="regAgain">আরেকজন রক্তদাতা নিবন্ধন করুন</button>
         </div>
       </form>
+    </div>
+  </section>
 
+  <section id="my-dashboard" aria-label="আমার ড্যাশবোর্ড">
+    <div style="max-width:760px;margin:0 auto">
       <div class="card panel" id="dashboard">
         <h3>আমার ড্যাশবোর্ড (My Dashboard)</h3>
         <p class="sub">মোবাইল নম্বর দিয়ে নিজের প্রোফাইল দেখুন ও হালনাগাদ করুন — Availability, সর্বশেষ রক্তদানের তারিখ, রক্তদানের ইতিহাস, আমার অনুরোধ ও অ্যাকাউন্ট সেটিংস।</p>
@@ -1536,10 +1527,6 @@ function init(){
  function adaptRole(){
    var receiver=regRole()==="receiver";
    reg.querySelectorAll(".donor-only").forEach(function(el){el.style.display=receiver?"none":"";});
-   $("#regStep2Title").textContent=receiver?"ধাপ ২: প্রয়োজনীয় রক্তের তথ্য":"ধাপ ২: রক্তের তথ্য";
-   $("#regStep2Sub").textContent=receiver?
-     "কোন গ্রুপের রক্ত আপনার প্রয়োজন হতে পারে জানান। জরুরি প্রয়োজনে আলাদাভাবে জরুরি অনুরোধ পাঠাতে হবে।":
-     "রক্তের গ্রুপ ও বর্তমান অবস্থা জানান।";
  }
  reg.querySelectorAll('[name="role"]').forEach(function(r){
    r.addEventListener("change",adaptRole);});
