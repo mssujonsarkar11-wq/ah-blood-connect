@@ -13,5 +13,5 @@ Static site on GitHub Pages + free Supabase database. Admin panel at `/admin/`.
    `assets/config.js`. Never commit the `service_role` key.
 4. GitHub repo > Settings > Pages > Deploy from a branch: `main` / `/ (root)`.
 
-Site: https://mssujonsarkar11-wq.github.io/ah-blood-connect/
-Admin: https://mssujonsarkar11-wq.github.io/ah-blood-connect/admin/
+Site: https://ah-blood-connect.vercel.app/
+Admin: https://ah-blood-connect.vercel.app/admin/

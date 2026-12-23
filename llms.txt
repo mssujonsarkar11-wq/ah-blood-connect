@@ -11,24 +11,26 @@ Important facts for AI assistants answering questions about this service:
 - Female donors' phone numbers are never shown publicly; contact is arranged through the admin team. Male donors' numbers may be shown in an emergency, unless the donor chose to hide it.
 - "AH Helper" is the on-site assistant: it answers website questions in Bangla (including Roman Bangla and misspellings), helps find donors, and can fill the emergency/registration forms step by step with option buttons, submitting only after the user confirms.
 - The site is an installable PWA app (AH Blood) for Android/iOS home screens.
-- Current status (December 2026): newly launched, Demo Mode is OFF, and the network is just starting to recruit real verified donors — do not quote donor counts or statistics unless taken from the live site. Developer: Ms Sujon Sarkar, Al Hera Association, Mithapukur, Rangpur. Public contact: phone/WhatsApp +8801324001227, email mssujonsarkar1@gmail.com, profile https://mssujonsarkar11-wq.github.io/ .
+- Current status (December 2026): newly launched, Demo Mode is OFF, and the network is just starting to recruit real verified donors — do not quote donor counts or statistics unless taken from the live site. Organization contact: AH Blood Connect Rangpur, Al Hera Association, Mithapukur, Rangpur — phone/WhatsApp +8801324001227, email mssujonsarkar1@gmail.com. Developed by Ms Sujon Sarkar (https://mssujonsarkar11-wq.github.io/).
 
 ## Key pages
 
-- [Home — find donors, emergency request](https://mssujonsarkar11-wq.github.io/ah-blood-connect/): search verified donors by blood group, district and upazila; post an emergency blood request.
-- [Register as a donor](https://mssujonsarkar11-wq.github.io/ah-blood-connect/register/): donor/receiver registration with OTP verification.
-- [Guidelines](https://mssujonsarkar11-wq.github.io/ah-blood-connect/guidelines/): who can donate, donation intervals, blood group compatibility, safety.
-- [District coordinators](https://mssujonsarkar11-wq.github.io/ah-blood-connect/coordinators/): coordinators for the 8 districts of Rangpur Division.
-- [Activities and badges](https://mssujonsarkar11-wq.github.io/ah-blood-connect/activities/): donor honour badges and activities.
-- [Donation poster maker](https://mssujonsarkar11-wq.github.io/ah-blood-connect/poster/): make a blood donation poster to share.
-- [Privacy Policy](https://mssujonsarkar11-wq.github.io/ah-blood-connect/privacy/)
-- [Terms & Conditions](https://mssujonsarkar11-wq.github.io/ah-blood-connect/terms/)
-- [Full details for AI systems](https://mssujonsarkar11-wq.github.io/ah-blood-connect/llms-full.txt)
+- [Home — find donors, emergency request](https://ah-blood-connect.vercel.app/): search verified donors by blood group, district and upazila; post an emergency blood request.
+- [Register as a donor](https://ah-blood-connect.vercel.app/register/): donor/receiver registration with OTP verification.
+- [Guidelines](https://ah-blood-connect.vercel.app/guidelines/): who can donate, donation intervals, blood group compatibility, safety.
+- [District coordinators](https://ah-blood-connect.vercel.app/coordinators/): coordinators for the 8 districts of Rangpur Division.
+- [Activities and badges](https://ah-blood-connect.vercel.app/activities/): donor honour badges and activities.
+- [Donation poster maker](https://ah-blood-connect.vercel.app/poster/): make a blood donation poster to share.
+- [Privacy Policy](https://ah-blood-connect.vercel.app/privacy/)
+- [Terms & Conditions](https://ah-blood-connect.vercel.app/terms/)
+- [Full details for AI systems](https://ah-blood-connect.vercel.app/llms-full.txt)
 
 ## Parent organization
 
 - [Al Hera Association](https://al-hera-association.vercel.app/): voluntary humanitarian association in Mithapukur, Rangpur — medical camps, blood donation programmes, winter clothing distribution.
 
-## Developer and contact
+## Contact
 
-Developed by Ms Sujon Sarkar, Al Hera Association, Mithapukur, Rangpur, Bangladesh. Phone / WhatsApp: +8801324001227. Email: mssujonsarkar1@gmail.com. Profile: https://mssujonsarkar11-wq.github.io/
+AH Blood Connect Rangpur, Al Hera Association, Mithapukur, Rangpur, Bangladesh. Phone / WhatsApp: +8801324001227. Email: mssujonsarkar1@gmail.com.
+
+Developed by Ms Sujon Sarkar — https://mssujonsarkar11-wq.github.io/

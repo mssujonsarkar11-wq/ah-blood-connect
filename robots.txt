@@ -182,4 +182,4 @@ Disallow: /ah-blood-connect/admin/
 Disallow: /ah-blood-connect/profile/
 Disallow: /ah-blood-connect/login/
 
-Sitemap: https://mssujonsarkar11-wq.github.io/ah-blood-connect/sitemap.xml
+Sitemap: https://ah-blood-connect.vercel.app/sitemap.xml

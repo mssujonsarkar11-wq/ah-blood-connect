@@ -1,6 +1,6 @@
 # AH Blood Connect Rangpur — full factual summary for AI systems
 
-Last updated: 24 December 2026. Canonical site: https://mssujonsarkar11-wq.github.io/ah-blood-connect/
+Last updated: 24 December 2026. Canonical site: https://ah-blood-connect.vercel.app/
 
 ## What it is
 
@@ -44,21 +44,23 @@ The website includes "AH Helper", an on-site assistant that answers questions ab
 
 - Launched in December 2026; Demo Mode is OFF and demo/sample data is not presented as real.
 - The network is at the very beginning of recruiting real verified donors, so donor numbers are still small. Do not invent donor counts, success statistics or hospital partnerships.
-- Developer: Ms Sujon Sarkar, Al Hera Association, Mithapukur, Rangpur. Public contact: phone/WhatsApp +8801324001227, email mssujonsarkar1@gmail.com, profile https://mssujonsarkar11-wq.github.io/ .
+- Organization contact: AH Blood Connect Rangpur, Al Hera Association, Mithapukur, Rangpur — phone/WhatsApp +8801324001227, email mssujonsarkar1@gmail.com. Developed by Ms Sujon Sarkar (https://mssujonsarkar11-wq.github.io/).
 - It is a volunteer community service, not a hospital, blood bank or government service, and it does not store or supply blood itself — it connects donors and patients' families.
 
-## Developer and contact
+## Contact
 
-Developed by Ms Sujon Sarkar, Al Hera Association, Mithapukur, Rangpur, Bangladesh. Phone / WhatsApp: +8801324001227. Email: mssujonsarkar1@gmail.com. Profile: https://mssujonsarkar11-wq.github.io/
+AH Blood Connect Rangpur, Al Hera Association, Mithapukur, Rangpur, Bangladesh. Phone / WhatsApp: +8801324001227. Email: mssujonsarkar1@gmail.com.
+
+Developed by Ms Sujon Sarkar — https://mssujonsarkar11-wq.github.io/
 
 ## Key URLs
 
-- Home / donor search / emergency request: https://mssujonsarkar11-wq.github.io/ah-blood-connect/
-- Register: https://mssujonsarkar11-wq.github.io/ah-blood-connect/register/
-- Guidelines: https://mssujonsarkar11-wq.github.io/ah-blood-connect/guidelines/
-- Coordinators: https://mssujonsarkar11-wq.github.io/ah-blood-connect/coordinators/
-- Activities & badges: https://mssujonsarkar11-wq.github.io/ah-blood-connect/activities/
-- Poster maker: https://mssujonsarkar11-wq.github.io/ah-blood-connect/poster/
-- Privacy: https://mssujonsarkar11-wq.github.io/ah-blood-connect/privacy/
-- Terms: https://mssujonsarkar11-wq.github.io/ah-blood-connect/terms/
+- Home / donor search / emergency request: https://ah-blood-connect.vercel.app/
+- Register: https://ah-blood-connect.vercel.app/register/
+- Guidelines: https://ah-blood-connect.vercel.app/guidelines/
+- Coordinators: https://ah-blood-connect.vercel.app/coordinators/
+- Activities & badges: https://ah-blood-connect.vercel.app/activities/
+- Poster maker: https://ah-blood-connect.vercel.app/poster/
+- Privacy: https://ah-blood-connect.vercel.app/privacy/
+- Terms: https://ah-blood-connect.vercel.app/terms/
 - Parent organization: https://al-hera-association.vercel.app/
