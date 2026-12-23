@@ -1,10 +1,11 @@
-/* AH Blood সহায়ক — rule-based smart assistant.
+/* AH Helper — AH Blood assistant, rule-based smart assistant.
    No AI API / no key: answers from site data + fixed accurate info only.
    Unknown -> says so and points to admin. No medical diagnosis. */
 (function(){
 "use strict";
 var DISTRICTS_BN=["রংপুর","দিনাজপুর","কুড়িগ্রাম","গাইবান্ধা","নীলফামারী","লালমনিরহাট","ঠাকুরগাঁও","পঞ্চগড়"];
-var DISTRICTS_EN={rangpur:"রংপুর",dinajpur:"দিনাজপুর",kurigram:"কুড়িগ্রাম",gaibandha:"গাইবান্ধা",nilphamari:"নীলফামারী",lalmonirhat:"লালমনিরহাট",thakurgaon:"ঠাকুরগাঁও",panchagarh:"পঞ্চগড়"};
+var DISTRICTS_EN={rangpur:"রংপুর",rongpur:"রংপুর",dinajpur:"দিনাজপুর",kurigram:"কুড়িগ্রাম",gaibandha:"গাইবান্ধা",gaybandha:"গাইবান্ধা",gaibanda:"গাইবান্ধা",nilphamari:"নীলফামারী",nilfamari:"নীলফামারী",lalmonirhat:"লালমনিরহাট",lalmonirhaat:"লালমনিরহাট",thakurgaon:"ঠাকুরগাঁও",takurgaon:"ঠাকুরগাঁও",panchagarh:"পঞ্চগড়",panchagor:"পঞ্চগড়",ponchogor:"পঞ্চগড়"};
+var UPAZILAS_EN={mithapukur:"মিঠাপুকুর",gangachara:"গঙ্গাচড়া",taraganj:"তারাগঞ্জ",badarganj:"বদরগঞ্জ",pirganj:"পীরগঞ্জ",kaunia:"কাউনিয়া",pirgacha:"পীরগাছা",biral:"বিরল",parbatipur:"পার্বতীপুর",fulbari:"ফুলবাড়ী",nageshwari:"নাগেশ্বরী",ulipur:"উলিপুর",palashbari:"পলাশবাড়ী",gobindaganj:"গোবিন্দগঞ্জ",saidpur:"সৈয়দপুর",jaldhaka:"জলঢাকা",domar:"ডোমার",patgram:"পাটগ্রাম",kaliganj:"কালীগঞ্জ",boda:"বোদা",debiganj:"দেবীগঞ্জ",tetulia:"তেঁতুলিয়া",ranisankail:"রানীশংকৈল"};
 var UPAZILAS=["মিঠাপুকুর","গঙ্গাচড়া","তারাগঞ্জ","বদরগঞ্জ","পীরগঞ্জ","কাউনিয়া","পীরগাছা","বিরল","পার্বতীপুর","ফুলবাড়ী","নাগেশ্বরী","উলিপুর","পলাশবাড়ী","গোবিন্দগঞ্জ","সৈয়দপুর","জলঢাকা","ডোমার","পাটগ্রাম","কালীগঞ্জ","বোদা","দেবীগঞ্জ","তেঁতুলিয়া","রানীশংকৈল"];
 var COMPAT={"O-":["O-"],"O+":["O-","O+"],"A-":["O-","A-"],"A+":["O-","O+","A-","A+"],"B-":["O-","B-"],"B+":["O-","O+","B-","B+"],"AB-":["O-","A-","B-","AB-"],"AB+":["O-","O+","A-","A+","B-","B+","AB-","AB+"]};
 var BADGES="🩸 First Drop (১–৪ বার)\n🥉 Bronze Donor (৫–৯)\n🥈 Silver Donor (১০–১৪)\n🥇 Gold Donor (১৫–১৯)\n💎 Platinum Donor (২০–২৪)\n🏆 Diamond Donor (২৫–২৯)\n👑 Elite Lifesaver (৩০–৩৪)\n🌟 Blood Guardian (৩৫–৩৯)\n🔥 Legendary Donor (৪০–৪৪)\n❤️ Humanity Hero (৪৫–৪৯)\n👑 Ultimate Lifesaver (৫০+)\n\nব্যাজ জমতে থাকে — নতুন ব্যাজ পেলে আগেরটা মুছে যায় না। ব্যাজ পেতে অ্যাডমিনের যাচাই (verified) লাগবে।";
@@ -12,7 +13,7 @@ var BADGES="🩸 First Drop (১–৪ বার)\n🥉 Bronze Donor (৫–৯)
 function bnNum(s){return String(s).replace(/[০-৯]/g,function(d){return "০১২৩৪৫৬৭৮৯".indexOf(d);});}
 function parseGroup(t){
  var s=bnNum(t).toLowerCase();
- var m=s.match(/(?:^|[^a-z])(ab|a|b|o)\s*(\+|-|positive|negative|pos|neg)(?![a-z])/);
+ var m=s.match(/(?:^|[^a-z])(ab|a|b|o)\s*(\+|-|positive|posetive|posetiv|pozitive|negative|negetive|negativ|pos|neg)(?![a-z])/);
  if(m)return m[1].toUpperCase()+(m[2]==="+"||m[2].indexOf("pos")===0?"+":"-");
  var bnMap=[["এবি","AB"],["ও","O"],["এ","A"],["বি","B"]];
  for(var i=0;i<bnMap.length;i++){
@@ -28,37 +29,64 @@ function parseDistrict(t){
  for(var k in DISTRICTS_EN)if(s.indexOf(k)>-1)return DISTRICTS_EN[k];
  return "";
 }
-function parseUpazila(t){for(var i=0;i<UPAZILAS.length;i++)if(t.indexOf(UPAZILAS[i])>-1)return UPAZILAS[i];return "";}
+function parseUpazila(t){for(var i=0;i<UPAZILAS.length;i++)if(t.indexOf(UPAZILAS[i])>-1)return UPAZILAS[i];var s=t.toLowerCase();for(var k in UPAZILAS_EN)if(s.indexOf(k)>-1)return UPAZILAS_EN[k];return "";}
 function has(t,words){return words.some(function(w){return t.indexOf(w)>-1;});}
 
-/* Pure intent parser (also unit-tested in node) */
-function parse(text){
- var t=String(text||"").trim(), low=t.toLowerCase();
- var group=parseGroup(t), district=parseDistrict(t), upazila=parseUpazila(t);
- var intent="unknown";
- if(has(low,["ব্যাজ","badge","সম্মাননা","achievement"]))intent="badge";
- else if(has(low,["যোগ্যতা","বয়স","ওজন","কতদিন পর","কত দিন পর","আবার দিতে","পারব কি","পারবো কি","eligible","eligibility"]))intent="eligibility";
- else if(has(low,["কোন গ্রুপ দিতে","কাকে দিতে","কার কাছ থেকে","মিলে যায়","compat","universal","সর্বজনীন"]))intent="compat";
- else if(has(low,["প্লাটিলেট","platelet"]))intent="platelet";
- else if(has(low,["পোস্টার","poster"]))intent="poster";
- else if(has(low,["সমন্বয়ক","coordinator","স্বেচ্ছাসেবী হতে"]))intent="coordinator";
- else if(has(low,["লগইন","login","প্রোফাইল","profile","পাসওয়ার্ড","password"]))intent="account";
- else if(has(low,["রেজিস্ট্রেশন","register","যুক্ত হ","দাতা হতে","সাইন আপ","signup","নিবন্ধন"]))intent="register";
- else if(has(low,["অনুরোধ","জরুরি","emergency","request","রোগীর জন্য","হাসপাতালে লাগবে"]))intent="request";
- else if(group||district||upazila||has(low,["রক্ত লাগবে","রক্ত দরকার","দাতা খুঁজ","রক্তদাতা","donor","খুঁজে দাও","খুঁজুন","blood lagbe","rokto"]))intent="donors";
- else if(has(low,["কীভাবে কাজ","কিভাবে কাজ","কী এই","কি এই","ওয়েবসাইট","সাইট","ah blood","আলহেরা","al hera","সম্পর্কে","about"]))intent="about";
- else if(has(low,["টাকা","দাম","খরচ","ফি","চার্জ","price","cost","বিকাশ","bkash"]))intent="cost";
- else if(has(low,["নিরাপদ","ক্ষতি হয়","side effect","safe","ঝুঁকি"]))intent="safety";
- else if(has(low,["কত ব্যাগ","কতটুকু রক্ত","পরিমাণ","ml","মিলি"]))intent="amount";
- else if(has(low,["খাবার","খেয়ে","খেতে","পানি","আগে কী","আগে কি","প্রস্তুতি"]))intent="prepare";
- else if(has(low,["মহিলা","মেয়ে","নারী","female","গর্ভবতী","পিরিয়ড","মাসিক"]))intent="female";
- else if(has(low,["otp","ওটিপি","কোড আসে","ভেরিফাই","যাচাই","verified"]))intent="verify";
- else if(has(low,["যোগাযোগ","contact","অ্যাডমিন","admin","ফোন নম্বর","নম্বর দাও"]))intent="contact";
- else if(has(low,["ধন্যবাদ","thanks","thank"]))intent="thanks";
- else if(has(low,["হাই","হ্যালো","hello","hi","আসসালামু","সালাম"]))intent="hello";
- return {intent:intent,group:group,district:district,upazila:upazila,text:t};
+function parseAge(low){
+ var s=bnNum(low);
+ var m=s.match(/(?:বয়স|বয়স|byos|boyos|boyes|bayosh|boyosh|age)\D{0,12}?(\d{1,3})/);
+ if(m)return parseInt(m[1],10);
+ m=s.match(/(\d{1,3})\s*(?:বছর|bosor|bochor|bochhor|years?|yrs?)\b/);
+ if(m)return parseInt(m[1],10);
+ return null;
 }
-if(typeof module!=="undefined"&&module.exports){module.exports={parse:parse,parseGroup:parseGroup,parseDistrict:parseDistrict};return;}
+function parseWeight(low){
+ var s=bnNum(low);
+ var m=s.match(/(?:ওজন|ojon|weight)\D{0,12}?(\d{2,3})/);
+ if(m)return parseInt(m[1],10);
+ m=s.match(/(\d{2,3})\s*(?:কেজি|kg|kilo)\b/);
+ if(m)return parseInt(m[1],10);
+ return null;
+}
+/* Pure intent parser (also unit-tested in node).
+   Priority: eligibility (age/weight/"dite parbo") BEFORE blood-need,
+   so "amr byos 17 rokto dite parbo?" is never read as "rokto lagbe". */
+function parse(text){
+ var t=String(text||"").trim(), low=bnNum(t).toLowerCase();
+ var group=parseGroup(t), district=parseDistrict(t), upazila=parseUpazila(t);
+ var age=parseAge(low), weight=parseWeight(low);
+ var intent="unknown";
+ var bloodWord=has(low,["রক্ত","rokto","roktho","raktto","blood","dan kor","দান কর"]);
+ var canGive=has(low,["দিতে পার","dite par","deta par","dite parbo","parbo","parbu","parbe","parben","parbi","pari ki","parbo ki","parbona","parbo na","donate korte par","dan korte par","দান করতে পার"]);
+ var wantGive=has(low,["দিতে চাই","dite chai","deta chai","donate korte chai","dan korte chai","দান করতে চাই","donor hobo","donor hote chai","দাতা হব","দাতা হতে"]);
+ var eligWord=has(low,["যোগ্যতা","joggota","joggo","eligible","eligibility","বয়স","বয়স","byos","boyos","boyes","bayosh","boyosh","ওজন","ojon","weight","কতদিন পর","কত দিন পর","koto din por","koydin por","koto mas por","কত মাস পর","আবার দিতে","abar dite","abar rokto","gap","interval","শেষ রক্ত","shesh rokto","last rokto","last donation","কবে আবার","kobe abar"]);
+ if(has(low,["ব্যাজ","badge","bej","সম্মাননা","sommanona","sammanona","achievement"]))intent="badge";
+ else if(age!==null||weight!==null||eligWord||(bloodWord&&canGive)||canGive&&has(low,["rokto","blood","রক্ত"]))intent="eligibility";
+ else if(has(low,["কোন গ্রুপ","kon group","কাকে দিতে","kake dite","কার কাছ থেকে","kar theke","kar kach theke","মিলে যায়","mile jay","compat","universal","সর্বজনীন","sobai ke dite","sobaike dite","sobar theke","সবাইকে দিতে"]))intent="compat";
+ else if(has(low,["প্লাটিলেট","platelet","pletlet","platilet","platelate"]))intent="platelet";
+ else if(has(low,["পোস্টার","poster"]))intent="poster";
+ else if(has(low,["সমন্বয়ক","somonnoyok","coordinator","স্বেচ্ছাসেবী","swechasebi","volunteer","স্বেচ্ছাসেবক"]))intent="coordinator";
+ else if(has(low,["লগইন","login","log in","প্রোফাইল","profile","পাসওয়ার্ড","password","passward","ভুলে গেছি","vule gesi","bhule gechi","vule gechi"]))intent="account";
+ else if(wantGive||has(low,["রেজিস্ট্রেশন","register","registration","rejistration","যুক্ত হ","jukto ho","jogdan","সাইন আপ","signup","sign up","নিবন্ধন","nibondhon","account khul","অ্যাকাউন্ট খুল"]))intent="register";
+ else if(has(low,["অনুরোধ","onurodh","জরুরি","joruri","emergency","request","রোগীর জন্য","rogir jonno","হাসপাতালে লাগবে","hospital e lagbe","hospitale lagbe"]))intent="request";
+ else if(has(low,["টাকা","taka","দাম","dam","খরচ","khoroch","khoroc","ফি ","fee","চার্জ","charge","price","cost","বিকাশ","bkash","free naki","ফ্রি নাকি"]))intent="cost";
+ else if(has(low,["নিরাপদ","nirapod","ক্ষতি","khoti","side effect","ঝুঁকি","jhuki","durbol","দুর্বল","matha ghor","মাথা ঘোর"]))intent="safety";
+ else if(has(low,["কত ব্যাগ","koy bag","koto bag","কতটুকু","koto tuku","kototuku","পরিমাণ","poriman","koto ml"]))intent="amount";
+ else if(has(low,["otp","ওটিপি","code ase","code ashe","কোড আসে"]))intent="verify";
+ else if(group||district||upazila||has(low,["রক্ত লাগবে","rokto lagbe","blood lagbe","রক্ত দরকার","rokto dorkar","blood dorkar","দাতা খুঁজ","data khuj","donor khuj","রক্তদাতা","roktodata","donor","খুঁজে দাও","khuje dao","khuje din","খুঁজুন","khujun","lagbe","লাগবে","chai","চাই"]))intent="donors";
+ else if(has(low,["টাকা","taka","দাম","dam","খরচ","khoroch","khoroc","ফি","fee","চার্জ","charge","price","cost","বিকাশ","bkash","free naki","ফ্রি নাকি","taka lagbe naki"]))intent="cost";
+ else if(has(low,["নিরাপদ","nirapod","ক্ষতি","khoti","side effect","safe","ঝুঁকি","jhuki","durbol","দুর্বল","matha ghor","মাথা ঘোর","osustho","অসুস্থ","jor ache","জ্বর"]))intent="safety";
+ else if(has(low,["কত ব্যাগ","koy bag","koto bag","কতটুকু","koto tuku","kototuku","পরিমাণ","poriman","ml","মিলি"]))intent="amount";
+ else if(has(low,["খাবার","khabar","খেয়ে","kheye","খেতে","khete","ki khabo","কী খাব","পানি","pani","প্রস্তুতি","prostuti","khali pete","খালি পেটে","আগে কী","age ki"]))intent="prepare";
+ else if(has(low,["মহিলা","mohila","মেয়ে","meye","নারী","nari","female","গর্ভবতী","gorvoboti","pregnan","পিরিয়ড","period","মাসিক","masik"]))intent="female";
+ else if(has(low,["otp","ওটিপি","কোড আসে","code ase","code ashe","ভেরিফাই","verify","যাচাই","jachai","verified"]))intent="verify";
+ else if(has(low,["কীভাবে কাজ","কিভাবে কাজ","kivabe kaj","কী এই","কি এই","ki ei","ওয়েবসাইট","website","সাইট","site","ah blood","আলহেরা","al hera","সম্পর্কে","somporke","about","hemomate","মানবিক বন্ধু"]))intent="about";
+ else if(has(low,["যোগাযোগ","jogajog","contact","অ্যাডমিন","admin","ফোন নম্বর","phone number","নম্বর দাও","number dao","number din"]))intent="contact";
+ else if(has(low,["ধন্যবাদ","dhonnobad","dhonnobad","thanks","thank"]))intent="thanks";
+ else if(has(low,["হাই","হ্যালো","hello","hi","আসসালামু","assalamu","সালাম","salam"]))intent="hello";
+ return {intent:intent,group:group,district:district,upazila:upazila,age:age,weight:weight,text:t};
+}
+if(typeof module!=="undefined"&&module.exports){module.exports={parse:parse,parseGroup:parseGroup,parseDistrict:parseDistrict,parseAge:parseAge,parseWeight:parseWeight};return;}
 
 /* ---------- browser widget ---------- */
 var prefix=document.body.getAttribute("data-prefix");
@@ -66,12 +94,12 @@ if(prefix==null){prefix=/\/(profile|login|register|admin|activities|guidelines|c
 var onHome=!!document.getElementById("donors");
 
 var fab=document.createElement("button");
-fab.className="ah-asst-fab";fab.type="button";fab.setAttribute("aria-label","সহায়ক খুলুন");
-fab.innerHTML='<span class="dot"></span>💬 সহায়ক';
+fab.className="ah-asst-fab";fab.type="button";fab.setAttribute("aria-label","AH Helper খুলুন");
+fab.innerHTML='<span class="dot"></span>💬 AH Helper';
 var panel=document.createElement("section");
-panel.className="ah-asst-panel";panel.setAttribute("aria-label","AH Blood সহায়ক");
+panel.className="ah-asst-panel";panel.setAttribute("aria-label","AH Helper — AH Blood সহায়ক");
 panel.innerHTML=
- '<div class="ah-asst-head"><span class="ava">🩸</span><span><b>সহায়ক</b><small>সাইটের তথ্য দিয়ে সাহায্য করি</small></span>'+
+ '<div class="ah-asst-head"><span class="ava">🩸</span><span><b>AH Helper</b><small>রক্তের প্রয়োজনে আপনার মানবিক বন্ধু</small></span>'+
  '<button type="button" data-close aria-label="বন্ধ করুন">✕</button></div>'+
  '<div class="ah-asst-msgs" data-msgs></div>'+
  '<div class="ah-asst-quick">'+
@@ -142,7 +170,7 @@ function answer(p){
  var g=p.group,d=p.district;
  switch(p.intent){
   case "hello":
-   addMsg("আসসালামু আলাইকুম! আমি AH Blood Connect-এর সহায়ক।\nরক্ত লাগলে গ্রুপ আর জেলা লিখুন — যেমন: “O+ রক্ত লাগবে রংপুরে”। রক্তদাতা হিসেবে যুক্ত হতে চাইলে লিখুন “রেজিস্ট্রেশন”।");
+   addMsg("আসসালামু আলাইকুম! আমি AH Helper — AH Blood Connect-এর মানবিক বন্ধু।\nরক্ত লাগলে গ্রুপ আর জেলা লিখুন — যেমন: “O+ রক্ত লাগবে রংপুরে”। রক্তদাতা হিসেবে যুক্ত হতে চাইলে লিখুন “রেজিস্ট্রেশন”।");
    break;
   case "thanks":addMsg("আপনাকেও ধন্যবাদ। রক্তের প্রয়োজনে পাশে আছি আমরা। 🩸");break;
   case "donors":{
@@ -175,10 +203,16 @@ function answer(p){
   case "badge":
    addMsg("রক্তদানের সংখ্যা অনুযায়ী ব্যাজ পাওয়া যায়:\n\n"+BADGES);
    addActions([{label:"🏆 সম্মাননা পেজ দেখুন",run:function(){go("activities/");}}]);break;
-  case "eligibility":
-   addMsg("সাধারণভাবে রক্ত দিতে পারবেন যদি:\n• বয়স ১৮–৬০ বছর\n• ওজন কমপক্ষে ৪৫–৫০ কেজি\n• ছেলেরা শেষ রক্তদানের ৯০ দিন পর, মেয়েরা ১২০ দিন পর আবার দিতে পারেন\n• সুস্থ থাকেন, জ্বর/অসুখ না থাকে\n\nএটি সাধারণ তথ্য — আপনার শরীরের অবস্থা অনুযায়ী চূড়ান্ত সিদ্ধান্ত ডাক্তার/ব্লাড ব্যাংক নেবে। আমি রোগ নির্ণয় করতে পারি না।");
+  case "eligibility":{
+   var head="";
+   if(p.age!==null&&p.age<18)head="না, এখন রক্ত দিতে পারবেন না। আপনার বয়স "+bn(p.age)+" বছর — রক্ত দিতে কমপক্ষে ১৮ বছর হতে হবে। ১৮ বছর হলে তখন দিতে পারবেন, ইনশাআল্লাহ।\n\n";
+   else if(p.age!==null&&p.age>60)head="সাধারণত না। আপনার বয়স "+bn(p.age)+" বছর — রক্তদানের সাধারণ বয়সসীমা ১৮–৬০ বছর। বিশেষ ক্ষেত্রে ডাক্তার/ব্লাড ব্যাংক সিদ্ধান্ত নেবে।\n\n";
+   else if(p.age!==null)head="বয়সের দিক থেকে পারবেন — আপনার বয়স "+bn(p.age)+" বছর, সীমা ১৮–৬০ বছর। তবে ওজন আর সুস্থতাও ঠিক থাকতে হবে।\n\n";
+   if(p.weight!==null&&p.weight<45)head+="ওজনের দিক থেকে এখন পারবেন না — আপনার ওজন "+bn(p.weight)+" কেজি, কমপক্ষে ৪৫–৫০ কেজি লাগে।\n\n";
+   else if(p.weight!==null)head+="ওজন ঠিক আছে ("+bn(p.weight)+" কেজি)।\n\n";
+   addMsg(head+"সাধারণভাবে রক্ত দিতে পারবেন যদি:\n• বয়স ১৮–৬০ বছর\n• ওজন কমপক্ষে ৪৫–৫০ কেজি\n• ছেলেরা শেষ রক্তদানের ৯০ দিন পর, মেয়েরা ১২০ দিন পর আবার দিতে পারেন\n• সুস্থ থাকেন, জ্বর/অসুখ না থাকে\n\nএটি সাধারণ তথ্য — আপনার শরীরের অবস্থা অনুযায়ী চূড়ান্ত সিদ্ধান্ত ডাক্তার/ব্লাড ব্যাংক নেবে। আমি রোগ নির্ণয় করতে পারি না।");
    addActions([{label:"📖 নির্দেশনা পড়ুন",run:function(){go("guidelines/");}},
-               {label:"✚ রক্তদাতা হিসেবে যুক্ত হোন",run:function(){go("register/");}}]);break;
+               {label:"✚ রক্তদাতা হিসেবে যুক্ত হোন",run:function(){go("register/");}}]);break;}
   case "compat":{
    if(g){
     addMsg(g+" রোগীকে রক্ত দিতে পারবেন এই গ্রুপের দাতারা: "+COMPAT[g].join(", ")+"।\nO- সবাইকে দিতে পারেন (সর্বজনীন দাতা), AB+ সবার কাছ থেকে নিতে পারেন। তবে হাসপাতালে ক্রসম্যাচ পরীক্ষা ছাড়া রক্ত দেওয়া হয় না।");
@@ -224,7 +258,7 @@ var greeted=false;
 function openPanel(){
  panel.classList.add("open");
  if(!greeted){greeted=true;
-  addMsg("আসসালামু আলাইকুম! আমি সহায়ক। রক্ত লাগলে গ্রুপ আর জেলা লিখুন — যেমন “O+ রক্ত লাগবে রংপুরে”।");
+  addMsg("আসসালামু আলাইকুম! আমি AH Helper, আপনার মানবিক বন্ধু। রক্ত লাগলে গ্রুপ আর জেলা লিখুন — যেমন “O+ রক্ত লাগবে রংপুরে”।");
  }
  setTimeout(function(){input.focus();},60);
 }
