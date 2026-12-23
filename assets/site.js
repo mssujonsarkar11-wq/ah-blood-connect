@@ -221,6 +221,52 @@ function sbPost(table,body,rep){
   });
 }
 function postReport(payload){payload.status="open";return sbPost("reports",payload,false);}
+/* Shared emergency duplicate guard (manual form + AH Helper use the same
+   session fingerprint; assistant.js computes the identical fingerprint). */
+var emergencyInFlight=false;
+function emergencyFingerprint(d){
+ var canon=[d.group||"",String(d.bags||""),d.district||"",d.upazila||"",
+  String(d.hospital||"").trim().toLowerCase(),d.reason||"",d.priority||"",
+  String(d.patientWeight||""),d.when||"",d.date||"",
+  String(d.contactName||"").trim().toLowerCase(),
+  String(d.phone||"").replace(/[\s-]/g,""),String(d.note||"").trim().toLowerCase()].join("|");
+ var h1=5381,h2=52711;
+ for(var i=0;i<canon.length;i++){var c=canon.charCodeAt(i);h1=((h1<<5)+h1+c)>>>0;h2=((h2<<5)+h2+c)>>>0;}
+ return "req-"+h1.toString(36)+"-"+h2.toString(36);
+}
+function submittedRequestMap(){
+ try{return JSON.parse(sessionStorage.getItem("ahSubmittedRequests")||"{}");}catch(e){return {};}
+}
+function markRequestSubmitted(fp,row){
+ try{var map=submittedRequestMap();map[fp]={at:Date.now(),row:row||null};
+  sessionStorage.setItem("ahSubmittedRequests",JSON.stringify(map));}catch(e){}
+}
+function findRecentRequest(payload){
+ var c=sbCfg(),since=new Date(Date.now()-15*60000).toISOString();
+ var q="/rest/v1/requests?select=id,created_at,status&status=eq.active"+
+  "&contact_mobile=eq."+encodeURIComponent(payload.contact_mobile)+
+  "&blood_group=eq."+encodeURIComponent(payload.blood_group)+
+  "&district=eq."+encodeURIComponent(payload.district)+
+  "&bags=eq."+encodeURIComponent(payload.bags)+
+  "&hospital=eq."+encodeURIComponent(payload.hospital)+
+  "&created_at=gte."+encodeURIComponent(since)+"&order=created_at.desc&limit=1";
+ return fetch(c.SUPABASE_URL+q,{headers:{apikey:c.SUPABASE_ANON_KEY,Authorization:"Bearer "+c.SUPABASE_ANON_KEY}})
+  .then(function(r){return r.ok?r.json().catch(function(){return[];}):[];})
+  .catch(function(){return[];});
+}
+document.addEventListener("ah:request-submitted",function(ev){
+ var detail=ev.detail||{},row=detail.row,data=detail.data||{};
+ if(row&&row.id&&state.requests.some(function(r){return r.dbId===row.id;}))return;
+ var parsed=parseReason(row&&row.reason?row.reason:data.reason||"");
+ state.requests.unshift({id:state.nextId++,dbId:row&&row.id?row.id:null,
+  group:data.group,bags:String(row&&row.bags?row.bags:parseInt(data.bags,10)),
+  district:data.district,upazila:data.upazila||"",hospital:data.hospital,
+  reason:parsed.reason,when:data.when||"",contactName:data.contactName,
+  phone:String(data.phone||"").replace(/[\s-]/g,""),note:parsed.note,
+  createdH:0,status:row&&row.status?row.status:"active",
+  priority:data.priority||"normal",demo:false});
+ renderAll();
+});
 function setBusy(btn,on,label){
  if(!btn)return;
  if(on){btn.dataset.label=btn.innerHTML;btn.disabled=true;btn.innerHTML=label||"পাঠানো হচ্ছে…";}
@@ -1160,6 +1206,7 @@ function init(){
  } /* end if(reg) */
  if(emg)emg.addEventListener("submit",function(ev){
    ev.preventDefault();var f=new FormData(this),form=this;
+   if(emergencyInFlight){toast("সাবমিট চলছে — duplicate এড়াতে অপেক্ষা করুন।");return;}
    if(!f.get("group")||!f.get("bags")||!f.get("priority")||!f.get("district")||!f.get("reason")||!f.get("when")){
      toast("গ্রুপ, ব্যাগ, জরুরি অবস্থা, জেলা, সমস্যা ও কবে লাগবে — সব নিজে নির্বাচন করুন");return;}
    if(!validPhone(f.get("phone"))){toast("সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন");return;}
@@ -1184,14 +1231,24 @@ function init(){
    if(!DISTRICT_EN[f.get("district")]){toast("জেলা নিজে নির্বাচন করুন");return;}
    if(!sbConfigured()){toast("এখন অনুরোধ পাঠানো যাচ্ছে না। কিছুক্ষণ পর আবার চেষ্টা করুন।");return;}
    var enc=encodeReason(f.get("reason"),f.get("priority"),weight,f.get("bags"),f.get("note"));
-   var btn=form.querySelector('[type="submit"]');setBusy(btn,true,"প্রকাশিত হচ্ছে…");
-   sbPost("requests",{
+   var fp=emergencyFingerprint({group:f.get("group"),bags:f.get("bags"),district:f.get("district"),
+     upazila:f.get("upazila")||"",hospital:hospital,reason:f.get("reason"),priority:f.get("priority"),
+     patientWeight:weight,when:f.get("when"),date:dateVal,contactName:contactName,
+     phone:cleanPhone(f.get("phone")),note:String(f.get("note")||"").trim()});
+   if(submittedRequestMap()[fp]){toast("একই অনুরোধ আগেই প্রকাশিত আছে — duplicate পাঠানো হয়নি।");return;}
+   var payload={
      blood_group:f.get("group"),bags:parseInt(f.get("bags"),10),
      district:DISTRICT_EN[f.get("district")],
      upazila:f.get("upazila")||null,hospital:hospital,
      needed_at:neededAt,reason:enc.text,
      contact_name:contactName,contact_mobile:cleanPhone(f.get("phone")),
-     status:"active"},true)
+     status:"active"};
+   var btn=form.querySelector('[type="submit"]');
+   emergencyInFlight=true;setBusy(btn,true,"প্রকাশিত হচ্ছে…");
+   findRecentRequest(payload).then(function(rows){
+     if(rows&&rows.length){markRequestSubmitted(fp,rows[0]);throw{duplicate:true};}
+     return sbPost("requests",payload,true);
+   })
    .then(function(res){
      var row=Array.isArray(res)?res[0]:res;
      var parsed=parseReason(row&&row.reason?row.reason:enc.text);
@@ -1202,15 +1259,22 @@ function init(){
        contactName:contactName,phone:cleanPhone(f.get("phone")),note:parsed.note,
        createdH:row&&row.created_at?Math.max(0,(Date.now()-new Date(row.created_at).getTime())/3600000):0,
        status:row&&row.status?row.status:"active",priority:f.get("priority"),demo:false};
+     markRequestSubmitted(fp,row||null);
      state.requests.unshift(req);
      form.reset();fillUpazilas(form.querySelector('[name="upazila"]'),"");syncHospitals();renderAll();
-     setBusy(btn,false);
+     emergencyInFlight=false;setBusy(btn,false);
      toast("আপনার অনুরোধ প্রকাশিত হয়েছে। এই গ্রুপের "+bn(matchCount(req))+" জন রক্তদাতা বর্তমানে প্রস্তুত আছেন। অনুরোধটি হোয়াটসঅ্যাপেও শেয়ার করুন।"+
        (enc.truncated?" অতিরিক্ত তথ্যের কিছু অংশ জায়গার অভাবে রাখা যায়নি।":""));
      document.getElementById("urgent").scrollIntoView({behavior:"smooth"});
    })
-   .catch(function(){
-     setBusy(btn,false);
+   .catch(function(err){
+     emergencyInFlight=false;setBusy(btn,false);
+     if(err&&err.duplicate){
+       form.reset();fillUpazilas(form.querySelector('[name="upazila"]'),"");syncHospitals();
+       toast("একই অনুরোধ আগেই প্রকাশিত আছে — duplicate পাঠানো হয়নি।");
+       document.getElementById("urgent").scrollIntoView({behavior:"smooth"});
+       return;
+     }
      toast("অনুরোধটি প্রকাশিত হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।");
    });
  });

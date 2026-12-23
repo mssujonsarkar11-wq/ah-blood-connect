@@ -285,12 +285,170 @@ function flowSummary(type,data){
  if(type==="register"&&data.currentArea)lines.push("• বর্তমান এলাকা: "+data.currentArea);
  return lines.join("\n");
 }
+
+/* ---- submit helpers (pure; mock-tested in node) ---- */
+var DISTRICT_EN_ASST={"রংপুর":"Rangpur","দিনাজপুর":"Dinajpur","কুড়িগ্রাম":"Kurigram","গাইবান্ধা":"Gaibandha","নীলফামারী":"Nilphamari","লালমনিরহাট":"Lalmonirhat","ঠাকুরগাঁও":"Thakurgaon","পঞ্চগড়":"Panchagarh"};
+function isConfirmText(text){
+ var bare=bnNum(String(text||"")).toLowerCase().trim().replace(/[।.!?]+$/,"").trim();
+ return ["নিশ্চিত","নিশ্চিত করুন","nishchit","nishchit korun","confirm","confirm korun","submit","submit korun","সাবমিট","সাবমিট করুন","হ্যাঁ","ha","yes","করুন","korun","পাঠান","pathan","আবার চেষ্টা করুন","retry"].indexOf(bare)>-1;
+}
+function requestNoteText(data){
+ var bits=[];
+ if(data.area&&data.area!==data.upazila)bits.push("এলাকা: "+data.area);
+ if(data.note)bits.push(data.note);
+ return bits.join(" · ");
+}
+function encodeReasonAsst(reason,priority,weight,bags,note){
+ var parts=[reason];
+ if(priority==="urgent")parts.push("খুব জরুরি");
+ if(weight)parts.push("ওজন "+weight+" কেজি");
+ if(String(bags)==="5+")parts.push("৫+ ব্যাগ");
+ var base=parts.join(" · "),truncated=false;
+ note=String(note||"").trim();
+ if(note){
+  var room=120-base.length-3;
+  if(room>=10){if(note.length>room){note=note.slice(0,room);truncated=true;}base+=" · "+note;}
+  else truncated=true;
+ }
+ return{text:base.slice(0,120),truncated:truncated};
+}
+function requestNeededAt(data,now){
+ now=now||new Date();
+ if(data.date){
+  var d=new Date(data.date+"T23:59:00");
+  return isNaN(d)?"":d.toISOString();
+ }
+ if(data.when==="আজই লাগবে")return now.toISOString();
+ if(data.when==="আগামীকাল লাগবে"||data.when==="২–৩ দিনের মধ্যে"){
+  var dd=new Date(now);dd.setDate(dd.getDate()+(data.when==="আগামীকাল লাগবে"?1:3));dd.setHours(23,59,0,0);
+  return dd.toISOString();
+ }
+ return "";
+}
+function validateRequestData(data,now){
+ if(!data.group||!data.bags||!data.priority||!data.district||!data.reason||!data.when)return "গ্রুপ, ব্যাগ, জরুরি অবস্থা, জেলা, সমস্যা ও কবে লাগবে — সব তথ্য লাগবে।";
+ if(!DISTRICT_EN_ASST[data.district])return "জেলা ঠিকমতো পাইনি।";
+ if(!/^01[3-9]\d{8}$/.test(String(data.phone||"").replace(/[\s-]/g,"")))return "সঠিক ১১ সংখ্যার মোবাইল নম্বর লাগবে।";
+ if(String(data.hospital||"").trim().length<2||String(data.hospital||"").trim().length>120)return "হাসপাতালের নাম ঠিক করে লিখুন।";
+ if(String(data.contactName||"").trim().length<2||String(data.contactName||"").trim().length>80)return "কার সাথে কথা বলবেন, তাঁর নাম ঠিক করে লিখুন।";
+ if(data.patientWeight&&(+data.patientWeight<2||+data.patientWeight>300))return "রোগীর ওজন ঠিক করে দিন (কেজি)।";
+ var needed=requestNeededAt(data,now);
+ if(!needed)return "কবে লাগবে ঠিকমতো পাইনি।";
+ var today=new Date(now||new Date());today.setHours(0,0,0,0);
+ if(new Date(needed)<today)return "নির্দিষ্ট তারিখ আজ বা আগামীর হতে হবে।";
+ return "";
+}
+function buildRequestPayload(data,now){
+ var enc=encodeReasonAsst(data.reason,data.priority,data.patientWeight||"",data.bags,requestNoteText(data));
+ return{payload:{
+  blood_group:data.group,bags:parseInt(data.bags,10),
+  district:DISTRICT_EN_ASST[data.district],
+  upazila:data.upazila||null,hospital:String(data.hospital).trim(),
+  needed_at:requestNeededAt(data,now),reason:enc.text,
+  contact_name:String(data.contactName).trim(),
+  contact_mobile:String(data.phone).replace(/[\s-]/g,""),
+  status:"active"},truncated:enc.truncated};
+}
+function requestFingerprint(data){
+ var canon=[data.group||"",String(data.bags||""),data.district||"",data.upazila||"",
+  String(data.hospital||"").trim().toLowerCase(),data.reason||"",data.priority||"",
+  String(data.patientWeight||""),data.when||"",data.date||"",
+  String(data.contactName||"").trim().toLowerCase(),
+  String(data.phone||"").replace(/[\s-]/g,""),requestNoteText(data).trim().toLowerCase()].join("|");
+ var h1=5381,h2=52711;
+ for(var i=0;i<canon.length;i++){var c=canon.charCodeAt(i);h1=((h1<<5)+h1+c)>>>0;h2=((h2<<5)+h2+c)>>>0;}
+ return "req-"+h1.toString(36)+"-"+h2.toString(36);
+}
+/* Emergency submitter: one in-flight POST per fingerprint, a successful
+   fingerprint is remembered (session) so double-confirm/retry cannot
+   re-post, and before any POST a recent identical active request is
+   looked up (covers a first POST that succeeded but whose response was
+   lost). Demo Mode never produces a fake success: it either posts the
+   user's real request to the backend or reports failure. */
+function createEmergencySubmitter(deps){
+ deps=deps||{};
+ var inFlight={};
+ function loadSubmitted(){
+  try{return JSON.parse(deps.storageGet("ahSubmittedRequests")||"{}");}catch(e){return {};}
+ }
+ function saveSubmitted(map){
+  try{deps.storageSet("ahSubmittedRequests",JSON.stringify(map));}catch(e){}
+ }
+ function headers(cfg){return{apikey:cfg.SUPABASE_ANON_KEY,Authorization:"Bearer "+cfg.SUPABASE_ANON_KEY};}
+ function submit(data){
+  var err=validateRequestData(data,deps.now?deps.now():new Date());
+  if(err)return Promise.resolve({ok:false,error:"validation",message:err});
+  var cfg=deps.config?deps.config():{};
+  if(!cfg.SUPABASE_URL||cfg.SUPABASE_URL.indexOf("YOUR-")>-1||!cfg.SUPABASE_ANON_KEY||cfg.SUPABASE_ANON_KEY.indexOf("YOUR-")>-1)
+   return Promise.resolve({ok:false,error:"not-configured",message:"এখন অনুরোধ পাঠানো যাচ্ছে না। কিছুক্ষণ পর আবার চেষ্টা করুন।"});
+  var fp=requestFingerprint(data);
+  if(inFlight[fp])return inFlight[fp];
+  var submitted=loadSubmitted();
+  if(submitted[fp])return Promise.resolve({ok:true,duplicate:true,row:submitted[fp].row||null,fingerprint:fp});
+  var built=buildRequestPayload(data,deps.now?deps.now():new Date());
+  var payload=built.payload;
+  var since=new Date((deps.now?deps.now():new Date()).getTime()-15*60000).toISOString();
+  var q="/rest/v1/requests?select=id,created_at,status&status=eq.active"+
+   "&contact_mobile=eq."+encodeURIComponent(payload.contact_mobile)+
+   "&blood_group=eq."+encodeURIComponent(payload.blood_group)+
+   "&district=eq."+encodeURIComponent(payload.district)+
+   "&bags=eq."+encodeURIComponent(payload.bags)+
+   "&hospital=eq."+encodeURIComponent(payload.hospital)+
+   "&created_at=gte."+encodeURIComponent(since)+"&order=created_at.desc&limit=1";
+  var demoP=deps.isDemo?Promise.resolve().then(deps.isDemo).catch(function(){return !!cfg.DEMO_MODE;}):Promise.resolve(!!cfg.DEMO_MODE);
+  var promise=demoP.then(function(demo){
+   return deps.fetch(cfg.SUPABASE_URL+q,{headers:headers(cfg)})
+    .then(function(r){return r.ok?r.json().catch(function(){return[];}):[];})
+    .catch(function(){return[];})
+    .then(function(rows){
+     if(rows&&rows.length){
+      var map=loadSubmitted();map[fp]={at:Date.now(),row:rows[0]};saveSubmitted(map);
+      return{ok:true,duplicate:true,row:rows[0],demo:demo,fingerprint:fp};
+     }
+     var h=headers(cfg);h["Content-Type"]="application/json";h.Prefer="return=representation";
+     return deps.fetch(cfg.SUPABASE_URL+"/rest/v1/requests",{method:"POST",headers:h,body:JSON.stringify(payload)})
+      .then(function(r){
+       if(!r.ok)throw new Error("http-"+r.status);
+       return r.text().then(function(t){try{return t?JSON.parse(t):null;}catch(e){return null;}});
+      })
+      .then(function(res){
+       var row=Array.isArray(res)?res[0]:res;
+       var map=loadSubmitted();map[fp]={at:Date.now(),row:row||null};saveSubmitted(map);
+       return{ok:true,duplicate:false,row:row||null,demo:demo,truncated:built.truncated,fingerprint:fp};
+      });
+    });
+  }).catch(function(e){
+   return{ok:false,error:String(e&&e.message||e),message:"অনুরোধটি প্রকাশিত হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।",fingerprint:fp};
+  }).then(function(result){
+   delete inFlight[fp];
+   return result;
+  });
+  inFlight[fp]=promise;
+  return promise;
+ }
+ return{submit:submit};
+}
+/* Registration secret gate: only booleans/lengths cross this boundary.
+   Password/OTP values are never passed in, stored, or logged. */
+function registerSecretState(state){
+ state=state||{};
+ var missing=[];
+ if(!(state.passwordLength>=6))missing.push("password");
+ else if(!state.passwordsMatch)missing.push("password2");
+ if(!state.consent)missing.push("consent");
+ return{ready:missing.length===0,missing:missing};
+}
+function registerOtpState(state){
+ state=state||{};
+ return{ready:state.otpLength===6&&state.otpDigits===true};
+}
+
 /* Comprehensive website Q&A knowledge base (rule-based; unknown stays honest) */
 var KB=[
- {id:"capability",k:["কী করতে পার","ki korte paro","what can you do","form fill","ফর্ম পূরণ","form puron","তুমি কী","tumi ki"],a:"আমি রক্তদাতা খুঁজতে, জরুরি অনুরোধ ও রেজিস্ট্রেশনের তথ্য ধাপে ধাপে নিয়ে ফর্মে বসাতে, ব্যাজ/যোগ্যতা/নিয়মের প্রশ্নের উত্তর দিতে পারি। ফর্ম সাবমিট আমি করি না — তথ্য দেখে নিশ্চিত করে সাবমিট আপনি নিজে করবেন। পাসওয়ার্ড/OTP কখনো চ্যাটে দেবেন না, ফর্মে নিজে দেবেন।"},
+ {id:"capability",k:["কী করতে পার","ki korte paro","what can you do","form fill","ফর্ম পূরণ","form puron","তুমি কী","tumi ki"],a:"আমি রক্তদাতা খুঁজতে, জরুরি অনুরোধ ও রেজিস্ট্রেশনের তথ্য ধাপে ধাপে নিয়ে ফর্মে বসাতে, ব্যাজ/যোগ্যতা/নিয়মের প্রশ্নের উত্তর দিতে পারি। সব তথ্য নেওয়ার পর আমি জিজ্ঞেস করব “সাবমিট করবো?” — আপনি Confirm করলেই আমি ফর্ম পূরণ করে সাবমিট করবো, Confirm-এর আগে নয়। পাসওয়ার্ড/OTP/সম্মতি কখনো চ্যাটে দেবেন না, ফর্মে নিজে দেবেন; ওগুলো দেওয়ার পর আবার Confirm করলে আমি সাবমিটের ধাপ চালাবো।"},
  {id:"donorsearch",k:["দাতা কীভাবে খুঁজ","data kivabe khuj","donor search","খুঁজব কীভাবে","khujbo kivabe"],a:"হোমে গ্রুপের বাটন, জেলা, উপজেলা, নাম/এলাকা দিয়ে খুঁজতে পারবেন। কোনো ফিল্টার আগে থেকে সিলেক্ট করা থাকে না — নিজে বেছে নিতে হয়। আমাকে “O+ রক্তদাতা রংপুর” লিখলেও আমি আপনার দেওয়া গ্রুপ/জেলা দিয়ে তালিকা সাজিয়ে দেব।"},
- {id:"requesthow",k:["অনুরোধ কীভাবে","onurodh kivabe","request kivabe","রক্ত চাইব কীভাবে"],a:"জরুরি অনুরোধে রেজিস্ট্রেশন লাগে না। গ্রুপ, ব্যাগ, জেলা, হাসপাতাল, সমস্যা, কবে লাগবে, জরুরি অবস্থা, স্বজনের নাম ও মোবাইল লাগে। আমাকে “২ ব্যাগ রক্ত লাগবে” লিখুন — ধাপে ধাপে তথ্য নিয়ে নিশ্চিতকরণের পর ফর্মে বসিয়ে দেব, সাবমিট আপনি করবেন।"},
- {id:"registerhow",k:["রেজিস্ট্রেশন কীভাবে","registration kivabe","যুক্ত হব কীভাবে","jukto hobo kivabe","account khulbo kivabe"],a:"রেজিস্ট্রেশনে ধরন, নাম, মোবাইল, লিঙ্গ, জন্ম তারিখ, গ্রুপ, স্থায়ী জেলা/উপজেলা, অবস্থা, প্লাটিলেট ও গোপনীয়তা নিজে বেছে দিতে হয়। শেষে পাসওয়ার্ড তৈরি ও OTP আপনি নিজে ফর্মে দেবেন। আমাকে “রেজিস্ট্রেশন ফর্ম পূরণ করুন” লিখলে ধাপে ধাপে তথ্য নিয়ে ফর্মে বসিয়ে দেব।"},
+ {id:"requesthow",k:["অনুরোধ কীভাবে","onurodh kivabe","request kivabe","রক্ত চাইব কীভাবে"],a:"জরুরি অনুরোধে রেজিস্ট্রেশন লাগে না। গ্রুপ, ব্যাগ, জেলা, হাসপাতাল, সমস্যা, কবে লাগবে, জরুরি অবস্থা, স্বজনের নাম ও মোবাইল লাগে। আমাকে “২ ব্যাগ রক্ত লাগবে” লিখুন — ধাপে ধাপে তথ্য নিয়ে সারাংশ দেখিয়ে জিজ্ঞেস করব সাবমিট করবো কিনা; Confirm করলেই আমি ফর্ম পূরণ করে সাবমিট করবো।"},
+ {id:"registerhow",k:["রেজিস্ট্রেশন কীভাবে","registration kivabe","যুক্ত হব কীভাবে","jukto hobo kivabe","account khulbo kivabe"],a:"রেজিস্ট্রেশনে ধরন, নাম, মোবাইল, লিঙ্গ, জন্ম তারিখ, গ্রুপ, স্থায়ী জেলা/উপজেলা, অবস্থা, প্লাটিলেট ও গোপনীয়তা নিজে বেছে দিতে হয়। শেষে পাসওয়ার্ড তৈরি ও OTP আপনি নিজে ফর্মে দেবেন। আমাকে “রেজিস্ট্রেশন ফর্ম পূরণ করুন” লিখলে ধাপে ধাপে তথ্য নিয়ে সারাংশ দেখাবো; Confirm করলে ফর্মে বসাবো, তারপর পাসওয়ার্ড/সম্মতি/OTP আপনি ফর্মে দিয়ে আবার Confirm করলে আমি OTP পাঠানো ও অ্যাকাউন্ট তৈরির সাবমিট চালাবো।"},
  {id:"otp",k:["otp ase na","otp আসে না","কোড আসে না","code ase na","otp পাইনি","otp paini"],a:"OTP না এলে নম্বর ঠিক আছে কিনা দেখুন, কিছুক্ষণ অপেক্ষা করে আবার পাঠান। বারবার চেষ্টা করলে ঘণ্টায় ৩ বারের সীমা লাগতে পারে। OTP কোড কাউকে বলবেন না, চ্যাটেও দেবেন না — শুধু ফর্মে নিজে বসাবেন।"},
  {id:"password",k:["পাসওয়ার্ড ভুল","password vule","password bhule","forgot password","পাসওয়ার্ড মনে নেই"],a:"লগইন পেজে “পাসওয়ার্ড ভুলে গেছেন?” থেকে মোবাইল নম্বরে OTP নিয়ে নতুন পাসওয়ার্ড বসাতে পারবেন। পাসওয়ার্ড/OTP আমাকে বা কাউকে দেবেন না।"},
  {id:"verified",k:["verified কীভাবে","verified kivabe","যাচাই কীভাবে","jachai kivabe","ব্যাজ পাইনি","badge paini","verified badge","যাচাইকৃত ব্যাজ","verified hobo"],a:"রেজিস্ট্রেশনের পর অ্যাডমিন তথ্য যাচাই করলে verified ব্যাজ মেলে। ব্যাজ শুধু যাচাইকৃত দাতারই দেখা যায় এবং রক্তদানের সংখ্যা অনুযায়ী জমতে থাকে।"},
@@ -354,7 +512,7 @@ function kbMatch(low){
  return bestScore>=4?best:null;
 }
 
-if(typeof module!=="undefined"&&module.exports){module.exports={parse:parse,parseGroup:parseGroup,parseDistrict:parseDistrict,parseUpazila:parseUpazila,parseAge:parseAge,parseWeight:parseWeight,extractDetails:extractDetails,missingFields:missingFields,flowSummary:flowSummary,parseBags:parseBags,parsePhone:parsePhone,kbMatch:kbMatch,KB:KB,FLOW_FIELDS:FLOW_FIELDS,DISTRICT_UPAZILAS:DISTRICT_UPAZILAS,upazilaInDistrict:upazilaInDistrict};return;}
+if(typeof module!=="undefined"&&module.exports){module.exports={parse:parse,parseGroup:parseGroup,parseDistrict:parseDistrict,parseUpazila:parseUpazila,parseAge:parseAge,parseWeight:parseWeight,extractDetails:extractDetails,missingFields:missingFields,flowSummary:flowSummary,parseBags:parseBags,parsePhone:parsePhone,kbMatch:kbMatch,KB:KB,FLOW_FIELDS:FLOW_FIELDS,DISTRICT_UPAZILAS:DISTRICT_UPAZILAS,upazilaInDistrict:upazilaInDistrict,isConfirmText:isConfirmText,validateRequestData:validateRequestData,buildRequestPayload:buildRequestPayload,requestFingerprint:requestFingerprint,createEmergencySubmitter:createEmergencySubmitter,registerSecretState:registerSecretState,registerOtpState:registerOtpState};return;}
 
 /* ---------- browser widget ---------- */
 var prefix=document.body.getAttribute("data-prefix");
@@ -387,7 +545,7 @@ function addActions(list){
  msgs.querySelectorAll(".ah-asst-acts").forEach(function(w){w.remove();});
  var wrap=document.createElement("div");wrap.className="ah-asst-acts";
  list.forEach(function(a){
-  var b=document.createElement("button");b.type="button";b.textContent=a.label;
+  var b=document.createElement("button");b.type="button";b.textContent=a.label;if(a.primary)b.className="primary";
   b.addEventListener("click",function(){wrap.remove();a.run();});wrap.appendChild(b);
  });
  msgs.appendChild(wrap);msgs.scrollTop=msgs.scrollHeight;
@@ -426,8 +584,31 @@ function applyDonorFilter(p){
  /* ready filter only if user manually selects it */
  scrollToId("donors");
 }
-/* ---- conversational flow: collect -> summary -> confirm -> prefill only ---- */
+/* ---- conversational flow: collect -> summary -> ask confirm -> submit ----
+   No submit ever happens before the user's explicit Confirm. */
 var flow=null;
+var demoModePromise=null;
+function demoMode(){
+ if(demoModePromise)return demoModePromise;
+ var cfg=window.AH_CONFIG||{};
+ if(cfg.DEMO_MODE===false){demoModePromise=Promise.resolve(false);return demoModePromise;}
+ if(!cfg.SUPABASE_URL||!cfg.SUPABASE_ANON_KEY){demoModePromise=Promise.resolve(true);return demoModePromise;}
+ demoModePromise=fetch(cfg.SUPABASE_URL+"/rest/v1/notices?select=title,body&active=eq.true",
+  {headers:{apikey:cfg.SUPABASE_ANON_KEY,Authorization:"Bearer "+cfg.SUPABASE_ANON_KEY}})
+  .then(function(r){return r.ok?r.json():[];})
+  .then(function(notices){
+   var dm=(notices||[]).filter(function(n){return n.title==="__AH_DEMO_MODE__";})[0];
+   return dm?String(dm.body).toLowerCase()!=="off":true;
+  }).catch(function(){return true;});
+ return demoModePromise;
+}
+var emergencySubmitter=createEmergencySubmitter({
+ fetch:function(url,opts){return window.fetch(url,opts);},
+ config:function(){return window.AH_CONFIG||{};},
+ storageGet:function(k){try{return sessionStorage.getItem(k);}catch(e){return null;}},
+ storageSet:function(k,v){try{sessionStorage.setItem(k,v);}catch(e){}},
+ isDemo:demoMode
+});
 function setField(form,name,value){
  if(value===undefined||value===""||value===null)return;
  var el=form.querySelector('[name="'+name+'"]');if(!el)return;
@@ -437,15 +618,10 @@ function setField(form,name,value){
  el.dispatchEvent(new Event("input",{bubbles:true}));
  el.dispatchEvent(new Event("change",{bubbles:true}));
 }
-function requestNote(data){
- var bits=[];
- if(data.area&&data.area!==data.upazila)bits.push("এলাকা: "+data.area);
- if(data.note)bits.push(data.note);
- return bits.join(" · ");
-}
+function requestNote(data){return requestNoteText(data);}
 function applyRequestData(data){
- if(!onHome){try{sessionStorage.setItem("ahAsstRequestData",JSON.stringify(data));}catch(e){}go("#emergency");return;}
- var form=document.getElementById("emergency");if(!form)return;
+ if(!onHome)return false;
+ var form=document.getElementById("emergency");if(!form)return false;
  ["group","bags","priority","district","hospital","reason","when"].forEach(function(k){setField(form,k,data[k]);});
  setField(form,"upazila",data.upazila);
  setField(form,"patientWeight",data.patientWeight);
@@ -453,10 +629,15 @@ function applyRequestData(data){
  setField(form,"contactName",data.contactName);setField(form,"phone",data.phone);
  var note=requestNote(data);if(note)setField(form,"note",note);
  scrollToId("emergency");
+ return true;
 }
 function applyRegisterData(data){
  var form=document.getElementById("registerForm");
- if(!form){try{sessionStorage.setItem("ahAsstRegisterData",JSON.stringify(data));}catch(e){}go("register/");return;}
+ if(!form){
+  try{sessionStorage.setItem("ahAsstRegisterData",JSON.stringify(data));
+      sessionStorage.setItem("ahAsstRegisterStage","secrets");}catch(e){}
+  go("register/");return false;
+ }
  if(data.role)form.querySelectorAll('[name="role"]').forEach(function(r){r.checked=r.value===data.role;r.dispatchEvent(new Event("change",{bubbles:true}));});
  ["name","phone","gender","dob","group","district","area","prevCount","availability","platelet","currentCity","currentArea","privacy"].forEach(function(k){setField(form,k,data[k]);});
  if(data.last){var p=data.last.split("-");setField(form,"last",p[2]+"/"+p[1]+"/"+p[0]);}
@@ -464,8 +645,9 @@ function applyRegisterData(data){
  if(data.sameCurrent)setField(form,"sameCurrent",true);
  else if(data.currentCity){var sc=form.querySelector('[name="sameCurrent"]');if(sc){sc.checked=false;sc.dispatchEvent(new Event("change",{bubbles:true}));setField(form,"currentCity",data.currentCity);setField(form,"currentArea",data.currentArea);}}
  setTimeout(function(){setField(form,"upazila",data.upazila);},80);
- /* password, consent, OTP intentionally never filled */
+ /* password, consent, OTP intentionally never filled or read into chat */
  form.scrollIntoView({behavior:"smooth",block:"start"});
+ return true;
 }
 function openRequest(p){startFlow("request",p&&p.text?p.text:"");}
 function sanitizeFlow(){
@@ -485,16 +667,39 @@ function sanitizeFlow(){
   addMsg("তারিখটা পার হয়ে গেছে। আজ বা পরের তারিখ লিখুন।");delete d.date;delete d.when;
  }
 }
+function showConfirmActions(){
+ if(!flow)return;
+ if(flow.type==="request"){
+  addActions([
+   {label:"✓ Confirm — Submit করুন",primary:true,run:confirmFlow},
+   {label:"✎ Edit",run:editFlow},
+   {label:"✕ Cancel",run:cancelFlow}]);
+ }else{
+  addActions([
+   {label:"✓ Confirm — Form-এ বসান",primary:true,run:confirmFlow},
+   {label:"✎ Edit",run:editFlow},
+   {label:"✕ Cancel",run:cancelFlow}]);
+ }
+}
+function editFlow(){
+ if(!flow||flow.stage==="submitting")return;
+ flow.stage="confirm";
+ addMsg("কোন তথ্য বদলাবেন? ঠিক তথ্যটা লিখুন — যেমন: “হাসপাতাল রংপুর মেডিকেল”, “জেলা দিনাজপুর”, “মোবাইল 01712345678”। বদলানোর পর আবার সারাংশ দেখিয়ে Confirm চাইবো; Confirm-এর আগে সাবমিট হবে না।");
+ showConfirmActions();
+}
 function promptNext(){
  if(!flow)return;
  sanitizeFlow();
  var miss=missingFields(flow.type,flow.data,flow.skipped);
  if(!miss.length){flow.stage="confirm";
-  addMsg("তথ্যগুলো দেখে নিন:\n\n"+flowSummary(flow.type,flow.data)+"\n\nঠিক থাকলে “নিশ্চিত করুন” চাপুন — আমি শুধু ফর্মে বসিয়ে দেব, সাবমিট আপনি নিজে করবেন। ভুল থাকলে ঠিক তথ্যটা লিখুন, যেমন: “মোবাইল 01712345678”।");
-  addActions([
-   {label:"✓ নিশ্চিত করুন, ফর্মে বসান",run:confirmFlow},
-   {label:"✎ তথ্য বদলাব",run:function(){addMsg("কোন তথ্য বদলাবেন? ঠিক তথ্যটা লিখুন — যেমন: “হাসপাতাল রংপুর মেডিকেল”, “জেলা দিনাজপুর”, “মোবাইল 01712345678”।");}},
-   {label:"✕ বাতিল",run:cancelFlow}]);
+  if(flow.type==="request"){
+   addMsg("সব তথ্য নেওয়া হয়েছে। তথ্যগুলো দেখে নিন:\n\n"+flowSummary(flow.type,flow.data)+
+    "\n\nএখন কি সাবমিট করবো? Confirm করলেই আমি ফর্ম পূরণ করে জরুরি অনুরোধ সাবমিট করবো। Confirm-এর আগে সাবমিট হবে না।");
+  }else{
+   addMsg("সব তথ্য নেওয়া হয়েছে। তথ্যগুলো দেখে নিন:\n\n"+flowSummary(flow.type,flow.data)+
+    "\n\nএখন কি এই তথ্য রেজিস্ট্রেশন ফর্মে বসাবো? Confirm করলে ফর্মে বসাবো। এরপর পাসওয়ার্ড ও সম্মতি আপনি ফর্মে নিজে দিয়ে আবার Confirm করলে আমি OTP পাঠাবো; OTP ফর্মে বসিয়ে শেষ Confirm করলে অ্যাকাউন্ট তৈরির সাবমিট চালাবো।");
+  }
+  showConfirmActions();
   return;
  }
  flow.current=miss[0].k;
@@ -503,16 +708,225 @@ function promptNext(){
 }
 function startFlow(type,text){
  flow={type:type,data:extractDetails(text||"",type),skipped:{},stage:"collect",current:null};
- if(type==="request")addMsg("ঠিক আছে, জরুরি অনুরোধের ফর্মটা আমি তথ্য নিয়ে বসিয়ে দিচ্ছি। রেজিস্ট্রেশন লাগবে না, অনুরোধ ৪৮ ঘণ্টা সক্রিয় থাকে।\n⚠ রক্তের জন্য কেউ টাকা চাইলে দেবেন না।");
- else addMsg("ঠিক আছে, রেজিস্ট্রেশনের তথ্য ধাপে ধাপে নিয়ে ফর্মে বসিয়ে দিচ্ছি। পাসওয়ার্ড, সম্মতি আর OTP আপনি নিজে ফর্মে দেবেন — চ্যাটে কখনো পাসওয়ার্ড/OTP দেবেন না।");
+ if(type==="request")addMsg("ঠিক আছে, তথ্য ধাপে ধাপে নিচ্ছি। সব তথ্য নেওয়ার পর সারাংশ দেখিয়ে জিজ্ঞেস করবো সাবমিট করবো কিনা — Confirm করলেই ফর্ম পূরণ করে সাবমিট করবো, আগে নয়। রেজিস্ট্রেশন লাগবে না, অনুরোধ ৪৮ ঘণ্টা সক্রিয় থাকে।\n⚠ রক্তের জন্য কেউ টাকা চাইলে দেবেন না।");
+ else addMsg("ঠিক আছে, রেজিস্ট্রেশনের তথ্য ধাপে ধাপে নিচ্ছি। সব তথ্য নেওয়ার পর সারাংশ দেখিয়ে Confirm চাইবো। পাসওয়ার্ড, সম্মতি আর OTP আপনি নিজে ফর্মে দেবেন — চ্যাটে কখনো পাসওয়ার্ড/OTP দেবেন না।");
  promptNext();
 }
-function cancelFlow(){flow=null;addMsg("বাতিল করা হয়েছে। আর কিছু লাগলে লিখুন।");}
+function cancelFlow(){
+ if(flow&&(flow.stage==="submitting"||flow.stage==="submittingOtp"||flow.stage==="submittingFinal")){
+  addMsg("সাবমিট চলছে — শেষ হওয়া পর্যন্ত অপেক্ষা করুন, যাতে duplicate না হয়।");return;
+ }
+ flow=null;
+ try{sessionStorage.removeItem("ahAsstRegisterData");sessionStorage.removeItem("ahAsstRegisterStage");
+     sessionStorage.removeItem("ahAsstRequestSubmitData");}catch(e){}
+ addMsg("বাতিল করা হয়েছে। আমি সাবমিট করিনি। আর কিছু লাগলে লিখুন।");
+}
 function confirmFlow(){
+ if(!flow||flow.stage==="submitting")return;
+ if(flow.type==="request"){submitRequestFlow();return;}
+ /* registration: first Confirm only fills non-secret fields */
+ flow.stage="awaitingSecrets";
+ if(!applyRegisterData(flow.data))return; /* navigating to /register/ */
+ promptRegisterSecrets();
+}
+function submitRequestFlow(){
+ if(!flow||flow.type!=="request"||flow.stage==="submitting")return;
+ if(!onHome){
+  /* Fill the real form on home, then submit there with the Confirm
+     already given — no second Confirm, no submit before this point. */
+  try{sessionStorage.setItem("ahAsstRequestSubmitData",JSON.stringify(flow.data));}catch(e){}
+  addMsg("Confirm পেয়েছি। হোমে জরুরি ফর্মে তথ্য বসিয়ে সাবমিট করছি…");
+  go("#emergency");return;
+ }
+ flow.stage="submitting";
+ applyRequestData(flow.data);
+ addMsg("Confirm পেয়েছি। ফর্ম পূরণ করে জরুরি অনুরোধ সাবমিট করছি…");
+ var data=flow.data;
+ emergencySubmitter.submit(data).then(function(result){
+  if(!flow||flow.data!==data)return;
+  if(result.ok){
+   flow=null;
+   var form=document.getElementById("emergency");
+   if(form){form.reset();}
+   try{document.dispatchEvent(new CustomEvent("ah:request-submitted",{detail:{row:result.row||null,data:data}}));}catch(e){}
+   if(result.duplicate){
+    addMsg("একই জরুরি অনুরোধ আগেই প্রকাশিত আছে — duplicate সাবমিট করিনি। অনুরোধটি ৪৮ ঘণ্টা সক্রিয় থাকবে। রক্ত পেয়ে গেলে মোবাইল নম্বর দিয়ে অনুরোধ বন্ধ করে দিন।");
+   }else{
+    addMsg("✓ জরুরি অনুরোধ সাবমিট হয়েছে এবং প্রকাশিত হয়েছে। অনুরোধটি ৪৮ ঘণ্টা সক্রিয় থাকবে।"+
+     (result.demo?"\nDemo Mode চালু থাকলেও এটি fake submit নয় — আপনার প্রকৃত অনুরোধ backend-এ প্রকাশিত হয়েছে।":"")+
+     (result.truncated?"\nঅতিরিক্ত তথ্যের কিছু অংশ জায়গার অভাবে রাখা যায়নি।":"")+
+     "\nরক্ত পেয়ে গেলে মোবাইল নম্বর দিয়ে অনুরোধ বন্ধ করে দিন। ⚠ রক্তের জন্য কেউ টাকা চাইলে দেবেন না।");
+   }
+   scrollToId("urgent");
+  }else{
+   flow.stage="failed";
+   addMsg("সাবমিট হয়নি। "+(result.message||"আবার চেষ্টা করুন।")+
+    "\nআবার চেষ্টা করলে আগের সাবমিট পৌঁছে থাকলে duplicate পাঠাবো না।");
+   addActions([
+    {label:"↻ আবার চেষ্টা করুন",primary:true,run:confirmFlow},
+    {label:"✎ Edit",run:editFlow},
+    {label:"✕ Cancel",run:cancelFlow}]);
+  }
+ });
+}
+/* ---- registration secret stages: user types secrets in the form only ---- */
+function regFormEl(name){
+ var form=document.getElementById("registerForm");
+ return form?form.querySelector('[name="'+name+'"]'):null;
+}
+function currentRegStep(){
+ var panel=document.querySelector('#registerForm .ms-panel.on');
+ return panel?parseInt(panel.getAttribute("data-step"),10)||1:1;
+}
+function goToRegisterField(name){
+ panel.classList.remove("open");
+ var el=regFormEl(name);
+ if(el){el.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(function(){el.focus();},300);}
+}
+function promptRegisterSecrets(){
  if(!flow)return;
- var type=flow.type,data=flow.data;flow=null;
- if(type==="request"){applyRequestData(data);addMsg("ফর্মে আপনার দেওয়া তথ্য বসিয়ে দিলাম। ভালো করে দেখে “রক্ত লাগবে, জানান” বাটনে আপনি নিজে সাবমিট করুন। আমি সাবমিট করিনি।");}
- else{applyRegisterData(data);addMsg("রেজিস্ট্রেশন ফর্মে আপনার দেওয়া তথ্য বসিয়ে দিলাম। এখন পাসওয়ার্ড তৈরি করুন, সম্মতিতে টিক দিন, তারপর OTP পাঠিয়ে কোড নিজে বসান। আমি সাবমিট করিনি।");}
+ flow.stage="awaitingSecrets";
+ addMsg("ফর্মে আপনার দেওয়া তথ্য বসিয়ে দিলাম। এখন ফর্মে নিজে পাসওয়ার্ড দুইবার দিন এবং সম্মতিতে টিক দিন। পাসওয়ার্ড চ্যাটে দেবেন না।\nহয়ে গেলে AH Helper খুলে Confirm চাপুন — আমি OTP পাঠাবো। Confirm-এর আগে OTP পাঠাবো না।");
+ addActions([
+  {label:"⌄ ফর্মে পাসওয়ার্ড দিন",run:function(){goToRegisterField("password");}},
+  {label:"✓ Confirm — OTP পাঠান",primary:true,run:confirmRegisterOtp},
+  {label:"✎ Edit",run:editFlow},
+  {label:"✕ Cancel",run:cancelFlow}]);
+ var pw=regFormEl("password");if(pw)setTimeout(function(){pw.focus();},250);
+}
+function promptRegisterOtp(){
+ if(!flow)return;
+ flow.stage="awaitingOtp";
+ addMsg("OTP পাঠানো হয়েছে। SMS-এর কোডটি ফর্মের OTP ঘরে নিজে বসান — চ্যাটে কোড দেবেন না।\nবসানো হয়ে গেলে AH Helper খুলে Confirm চাপুন — আমি অ্যাকাউন্ট তৈরির সাবমিট চালাবো।");
+ addActions([
+  {label:"⌄ ফর্মে OTP বসান",run:function(){goToRegisterField("otpCode");}},
+  {label:"✓ Confirm — অ্যাকাউন্ট তৈরি করুন",primary:true,run:confirmRegisterFinal},
+  {label:"✎ Edit",run:editFlow},
+  {label:"✕ Cancel",run:cancelFlow}]);
+ var otp=regFormEl("otpCode");if(otp)setTimeout(function(){otp.focus();},250);
+}
+function waitRegisterOutcome(check,timeoutMs){
+ return new Promise(function(resolve){
+  var started=Date.now();
+  (function poll(){
+   var out=null;
+   try{out=check();}catch(e){}
+   if(out){resolve(out);return;}
+   if(Date.now()-started>timeoutMs){resolve("timeout");return;}
+   setTimeout(poll,250);
+  })();
+ });
+}
+function regAlertText(){
+ var a=document.getElementById("regAlert");
+ return a&&a.classList.contains("on")?a.textContent.trim():"";
+}
+function confirmRegisterOtp(){
+ if(!flow||flow.stage==="submittingOtp"||flow.stage==="submittingFinal")return;
+ var pw=regFormEl("password"),pw2=regFormEl("password2"),consent=regFormEl("consent");
+ if(!pw||!pw2||!consent){addMsg("রেজিস্ট্রেশন ফর্মটা খুঁজে পাচ্ছি না। পেজটা আবার খুলুন।");return;}
+ /* only lengths / match boolean / consent boolean are inspected;
+    the password values are never copied, stored, or logged */
+ var state=registerSecretState({
+  passwordLength:pw.value.length,
+  passwordsMatch:pw.value.length>=6&&pw.value===pw2.value,
+  consent:!!consent.checked});
+ if(!state.ready){
+  if(state.missing.indexOf("password")>-1){addMsg("ফর্মে কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন, তারপর Confirm চাপুন।");pw.focus();}
+  else if(state.missing.indexOf("password2")>-1){addMsg("দুইবার দেওয়া পাসওয়ার্ড এক নয়। ফর্মে ঠিক করে আবার Confirm চাপুন।");pw2.focus();}
+  else{addMsg("ফর্মে সম্মতিতে টিক দিন, তারপর Confirm চাপুন।");consent.focus();}
+  addActions([
+   {label:"✓ Confirm — OTP পাঠান",primary:true,run:confirmRegisterOtp},
+   {label:"✎ Edit",run:editFlow},
+   {label:"✕ Cancel",run:cancelFlow}]);
+  return;
+ }
+ if(currentRegStep()===5){promptRegisterOtp();return;}
+ flow.stage="submittingOtp";
+ addMsg("Confirm পেয়েছি। OTP পাঠাচ্ছি…");
+ var guard=0;
+ while(currentRegStep()<4&&guard++<4){
+  var before=currentRegStep(),next=document.getElementById("regNext");
+  if(!next)break;
+  next.click();
+  if(currentRegStep()===before)break;
+ }
+ if(currentRegStep()<4){
+  flow.stage="awaitingSecrets";
+  addMsg("ফর্মের কোনো তথ্যে সমস্যা আছে — লাল লেখাটা দেখে ঠিক করুন, তারপর আবার Confirm চাপুন। OTP পাঠাইনি।");
+  addActions([
+   {label:"✓ Confirm — OTP পাঠান",primary:true,run:confirmRegisterOtp},
+   {label:"✎ Edit",run:editFlow},
+   {label:"✕ Cancel",run:cancelFlow}]);
+  return;
+ }
+ var submitBtn=document.getElementById("regSubmit");
+ var alertBefore=regAlertText();
+ if(submitBtn)submitBtn.click();
+ waitRegisterOutcome(function(){
+  if(currentRegStep()===5)return "otp";
+  var alert=regAlertText();
+  if(alert&&alert!==alertBefore&&submitBtn&&!submitBtn.disabled)return "fail";
+  return null;
+ },30000).then(function(out){
+  if(!flow)return;
+  if(out==="otp"){promptRegisterOtp();return;}
+  flow.stage="awaitingSecrets";
+  addMsg(out==="timeout"
+   ?"OTP পাঠানো হয়েছে কিনা নিশ্চিত হতে পারলাম না। SMS এসেছে কিনা দেখুন; ফর্মে OTP ধাপ দেখালে কোড বসিয়ে Confirm চাপুন, না হলে আবার চেষ্টা করুন।"
+   :"OTP পাঠানো হয়নি। "+(regAlertText()||"তথ্য দেখে আবার চেষ্টা করুন।"));
+  addActions([
+   {label:"↻ আবার চেষ্টা করুন",primary:true,run:confirmRegisterOtp},
+   {label:"✎ Edit",run:editFlow},
+   {label:"✕ Cancel",run:cancelFlow}]);
+ });
+}
+function confirmRegisterFinal(){
+ if(!flow||flow.stage==="submittingFinal")return;
+ var otp=regFormEl("otpCode");
+ if(!otp){addMsg("রেজিস্ট্রেশন ফর্মটা খুঁজে পাচ্ছি না। পেজটা আবার খুলুন।");return;}
+ var digits=bnNum(otp.value).replace(/\D/g,"");
+ var state=registerOtpState({otpLength:digits.length,otpDigits:/^\d+$/.test(digits)});
+ if(!state.ready){
+  addMsg("ফর্মের OTP ঘরে SMS-এর ৬ সংখ্যার কোডটি বসান, তারপর Confirm চাপুন। কোড চ্যাটে দেবেন না।");
+  otp.focus();
+  addActions([
+   {label:"✓ Confirm — অ্যাকাউন্ট তৈরি করুন",primary:true,run:confirmRegisterFinal},
+   {label:"✕ Cancel",run:cancelFlow}]);
+  return;
+ }
+ flow.stage="submittingFinal";
+ addMsg("Confirm পেয়েছি। অ্যাকাউন্ট তৈরির সাবমিট চালাচ্ছি…");
+ var submitBtn=document.getElementById("regSubmit");
+ var sawBusy=false;
+ if(submitBtn)submitBtn.click();
+ waitRegisterOutcome(function(){
+  var success=document.getElementById("regSuccess");
+  if(success&&success.classList.contains("on"))return "success";
+  var otpErr=document.querySelector('[data-err="otpCode"]');
+  if(otpErr&&otpErr.classList.contains("on")&&otpErr.textContent.trim())return "fail";
+  if(regAlertText())return "fail";
+  if(submitBtn&&submitBtn.disabled)sawBusy=true;
+  if(sawBusy&&submitBtn&&!submitBtn.disabled&&currentRegStep()===5)return "fail";
+  return null;
+ },30000).then(function(out){
+  if(out==="success"){
+   flow=null;
+   try{sessionStorage.removeItem("ahAsstRegisterData");sessionStorage.removeItem("ahAsstRegisterStage");}catch(e){}
+   addMsg("✓ রেজিস্ট্রেশন সাবমিট হয়েছে, অ্যাকাউন্ট তৈরি হয়েছে। আপনার প্রোফাইলে নিয়ে যাওয়া হচ্ছে। অ্যাডমিন যাচাইয়ের পর verified ব্যাজ মিলবে।");
+   return;
+  }
+  if(!flow)return;
+  flow.stage="awaitingOtp";
+  var otpErr=document.querySelector('[data-err="otpCode"]');
+  var detail=(otpErr&&otpErr.textContent.trim())||regAlertText();
+  addMsg(out==="timeout"
+   ?"সাবমিটের ফল নিশ্চিত হতে পারলাম না। প্রোফাইল পেজে গিয়ে দেখুন অ্যাকাউন্ট তৈরি হয়েছে কিনা; duplicate এড়াতে আবার সাবমিট করার আগে লগইন করে দেখুন।"
+   :"অ্যাকাউন্ট তৈরি হয়নি। "+(detail||"OTP কোড দেখে আবার চেষ্টা করুন।"));
+  addActions([
+   {label:"↻ আবার চেষ্টা করুন",primary:true,run:confirmRegisterFinal},
+   {label:"✕ Cancel",run:cancelFlow}]);
+ });
 }
 function sensitiveText(text){
  var s=bnNum(String(text||""));
@@ -554,14 +968,29 @@ function validFlowValue(type,key,data,text){
  if(key==="last"&&!data.last)return "সর্বশেষ রক্তদানের তারিখ দিন/মাস/বছর হিসেবে লিখুন, অথবা “বাদ দিন” লিখুন।";
  return "";
 }
+function repromptFlow(){
+ if(!flow)return;
+ if(flow.stage==="awaitingSecrets")promptRegisterSecrets();
+ else if(flow.stage==="awaitingOtp")promptRegisterOtp();
+ else if(flow.stage==="confirm"){flow.stage="collect";promptNext();}
+ else promptNext();
+}
 function handleFlow(text){
  var low=bnNum(text).toLowerCase().trim();
  var bare=low.replace(/[।.!?]+$/,"").trim();
- if(["বাতিল","batil","cancel","থাক","thak","bad","বাদ"].indexOf(bare)>-1){cancelFlow();return true;}
- if(sensitiveText(text)){
-  addMsg("⚠ পাসওয়ার্ড/OTP চ্যাটে দেবেন না — আমি তা নিইনি, সংরক্ষণও করিনি। ওগুলো শুধু ফর্মে নিজে বসাবেন।");
-  promptNext();return true;
+ if(flow.stage==="submitting"||flow.stage==="submittingOtp"||flow.stage==="submittingFinal"){
+  addMsg("সাবমিট চলছে — শেষ হওয়া পর্যন্ত অপেক্ষা করুন, যাতে duplicate না হয়।");return true;
  }
+ if(["বাতিল","batil","cancel","থাক","thak","bad","বাদ"].indexOf(bare)>-1){cancelFlow();return true;}
+ if(sensitiveText(text)||(flow.type==="register"&&/^\d{6}$/.test(bare))){
+  addMsg("⚠ পাসওয়ার্ড/OTP চ্যাটে দেবেন না — আমি তা নিইনি, সংরক্ষণও করিনি। ওগুলো শুধু ফর্মে নিজে বসাবেন।");
+  repromptFlow();return true;
+ }
+ if(["edit","এডিট","বদলাব","bodlabo","change"].indexOf(bare)>-1&&
+    ["confirm","awaitingSecrets","awaitingOtp","failed"].indexOf(flow.stage)>-1){editFlow();return true;}
+ if(flow.stage==="awaitingSecrets"&&isConfirmText(text)){confirmRegisterOtp();return true;}
+ if(flow.stage==="awaitingOtp"&&isConfirmText(text)){confirmRegisterFinal();return true;}
+ if(flow.stage==="failed"&&isConfirmText(text)){confirmFlow();return true;}
  var details=extractDetails(text,flow.type);
  var cur=flow.current;
  var skipWord=["বাদ দিন","bad din","skip","জানি না","jani na","na jani"].indexOf(bare)>-1;
@@ -618,11 +1047,30 @@ function handleFlow(text){
  }
  var hadAny=Object.keys(details).length>0;
  Object.keys(details).forEach(function(k){flow.data[k]=details[k];delete flow.skipped[k];});
+ if(flow.stage==="awaitingSecrets"||flow.stage==="awaitingOtp"){
+  if(hadAny){
+   applyRegisterData(flow.data);
+   addMsg("বদলে ফর্মে বসিয়ে দিলাম। পাসওয়ার্ড/সম্মতি ঠিক থাকলে Confirm চাপুন — OTP আবার পাঠাবো।");
+   promptRegisterSecrets();
+  }else repromptFlow();
+  return true;
+ }
+ if(flow.stage==="failed"){
+  if(hadAny){addMsg("বদলে দিলাম। আবার দেখে নিন:");flow.stage="collect";promptNext();}
+  else{
+   addMsg("আবার চেষ্টা করতে Confirm চাপুন, তথ্য বদলাতে Edit, বাতিল করতে Cancel।");
+   addActions([
+    {label:"↻ আবার চেষ্টা করুন",primary:true,run:confirmFlow},
+    {label:"✎ Edit",run:editFlow},
+    {label:"✕ Cancel",run:cancelFlow}]);
+  }
+  return true;
+ }
  if(flow.stage==="confirm"){
-  var confirmWord=["নিশ্চিত","নিশ্চিত করুন","nishchit","nishchit korun","confirm","ঠিক আছে","thik ache","হ্যাঁ","ha","yes","ok","ঠিক"].indexOf(bare)>-1;
-  if(confirmWord&&!hadAny){confirmFlow();return true;}
+  if(isConfirmText(text)&&!hadAny){confirmFlow();return true;}
   if(hadAny){addMsg("বদলে দিলাম। আবার দেখে নিন:");flow.stage="collect";promptNext();return true;}
-  addMsg("ঠিক থাকলে “নিশ্চিত করুন” লিখুন/চাপুন। ভুল থাকলে ঠিক তথ্যটা লিখুন। বাতিল করতে “বাতিল” লিখুন।");
+  addMsg("সাবমিট করতে Confirm চাপুন/লিখুন। তথ্য বদলাতে Edit, বাতিল করতে Cancel। Confirm-এর আগে সাবমিট হবে না।");
+  showConfirmActions();
   return true;
  }
  var err=cur?validFlowValue(flow.type,cur,flow.data,text):"";
@@ -788,9 +1236,20 @@ window.AH_ASSISTANT={open:openPanel,ask:ask,parse:parse};
 try{
  var pf=sessionStorage.getItem("ahAsstFilter");
  if(pf&&onHome){sessionStorage.removeItem("ahAsstFilter");applyDonorFilter(JSON.parse(pf));}
- var pr=sessionStorage.getItem("ahAsstRequestData");
- if(pr&&onHome){sessionStorage.removeItem("ahAsstRequestData");applyRequestData(JSON.parse(pr));}
+ var pr=sessionStorage.getItem("ahAsstRequestSubmitData");
+ if(pr&&onHome){
+  sessionStorage.removeItem("ahAsstRequestSubmitData");
+  var reqData=JSON.parse(pr);
+  flow={type:"request",data:reqData,skipped:{},stage:"confirm",current:null};
+  setTimeout(function(){openPanel();confirmFlow();},350);
+ }
  var pg=sessionStorage.getItem("ahAsstRegisterData");
- if(pg&&document.getElementById("registerForm")){sessionStorage.removeItem("ahAsstRegisterData");setTimeout(function(){applyRegisterData(JSON.parse(pg));openPanel();addMsg("ফর্মে আপনার দেওয়া তথ্য বসিয়ে দিলাম। পাসওয়ার্ড, সম্মতি আর OTP নিজে দিন। আমি সাবমিট করিনি।");},350);}
+ if(pg&&document.getElementById("registerForm")){
+  sessionStorage.removeItem("ahAsstRegisterData");
+  sessionStorage.removeItem("ahAsstRegisterStage");
+  var regData=JSON.parse(pg);
+  flow={type:"register",data:regData,skipped:{},stage:"awaitingSecrets",current:null};
+  setTimeout(function(){applyRegisterData(regData);openPanel();promptRegisterSecrets();},350);
+ }
 }catch(e){}
 })();
