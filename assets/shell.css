@@ -54,3 +54,9 @@ nav.ah-bottom{background:rgba(255,255,255,.96)!important}
 .ah-brand small{font-size:.74rem;color:rgba(255,255,255,.82)}
 @media(max-width:900px){.ah-logo{width:84px;height:84px}.ah-brand{padding-top:16px}}
 @media(max-height:640px){.ah-logo{width:64px;height:64px}.ah-brand{padding:12px 16px 10px}.ah-brand-name{font-size:1.12rem}}
+
+/* site.css-er purono sticky nav rule jeno sidebar/bottom/profile tab-e na lage */
+.ah-side nav.ah-links{top:auto!important}
+nav.ah-bottom{top:auto!important}
+.profile-tabs{position:static!important;top:auto!important}
+.ah-links a:focus-visible,.ah-bottom a:focus-visible,.ah-bottom button:focus-visible{outline:3px solid #fde68a;outline-offset:2px}

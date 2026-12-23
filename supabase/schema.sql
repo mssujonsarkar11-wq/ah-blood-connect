@@ -28,6 +28,9 @@ create table if not exists public.donors (
   note text check (note is null or char_length(note) <= 200),
   photo_url text,
   status text not null default 'pending' check (status in ('pending','verified','paused','rejected')),
+  user_id uuid,
+  is_admin boolean not null default false, -- badge only, no RLS rights
+  special_badges text[] not null default '{}', -- admin-awarded badge slugs
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   unique (mobile)
@@ -82,6 +85,10 @@ returns boolean language sql stable security definer set search_path = public as
   select exists (select 1 from public.admins where user_id = auth.uid());
 $$;
 
+alter table public.donors add column if not exists user_id uuid;
+alter table public.donors add column if not exists is_admin boolean not null default false;
+alter table public.donors add column if not exists special_badges text[] not null default '{}';
+
 -- ---------- Public donor view ----------
 -- Female donors' numbers NEVER leave the database through this view.
 -- Male numbers are hidden too when the donor chose hide_number.
@@ -98,7 +105,10 @@ select
   case when d.last_donation_date is null then null
        else d.last_donation_date + (case when d.gender = 'female' then 120 else 90 end) end as next_eligible_date,
   (d.available and (d.last_donation_date is null
-     or d.last_donation_date <= current_date - (case when d.gender = 'female' then 120 else 90 end))) as ready
+     or d.last_donation_date <= current_date - (case when d.gender = 'female' then 120 else 90 end))) as ready,
+  (exists (select 1 from public.admins a where a.user_id = d.user_id)
+     or coalesce(d.is_admin, false)) as is_admin,
+  coalesce(d.special_badges, '{}') as special_badges
 from public.donors d
 where d.status = 'verified';
 
@@ -294,3 +304,26 @@ create trigger receivers_guard_self_update before update on public.receivers
 
 grant select, update on public.donors to authenticated;
 grant select, update on public.receivers to authenticated;
+
+
+-- ============================================================
+-- Admin badge (Dec 23): badge-only flag on donor row.
+-- This does NOT grant admin RLS rights (that stays public.admins).
+-- Run once in Supabase SQL Editor, then set the owner row:
+--   alter table public.donors add column if not exists is_admin boolean not null default false;
+--   update public.donors set is_admin=true where mobile='01324001227';
+-- Then recreate donor_public adding this column at the END:
+--   exists (select 1 from public.admins a where a.user_id=d.user_id)
+--     or coalesce(d.is_admin,false) as is_admin
+-- Until the view is updated, the site shows the badge via the
+-- ADMIN_MOBILES fallback in index.html / profile/index.html.
+-- ============================================================
+alter table public.donors add column if not exists is_admin boolean not null default false;
+
+-- ============================================================
+-- Admin policies (2026-12-23): restriction/unban, soft delete,
+-- special badges, reports, audit log, admin roles, female number
+-- masking/reveal, demo isolation.
+-- Run supabase/migrations/20261223_admin_policies.sql once in
+-- Supabase SQL Editor (idempotent). Do NOT re-run this whole file.
+-- ============================================================

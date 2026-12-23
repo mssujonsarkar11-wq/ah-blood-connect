@@ -230,7 +230,7 @@ var DISTRICTS={
 };
 var MONTHS=["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"];
 var box=document.getElementById("profileBox");
-function esc(t){return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");}
+function esc(t){return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
 function bn(n){return String(n).replace(/\d/g,function(x){return "০১২৩৪৫৬৭৮৯"[x];});}
 function fmtDate(iso){
   if(!iso)return "";
@@ -254,7 +254,8 @@ var phone=d.phone||s.phone||"";
 function availKey(){
   if(d.paused||d.availState==="unavailable")return "unavailable";
   if(d.availState==="not_confirmed")return "not_confirmed";
-  return "available";
+  if(d.availState==="available")return "available";
+  return ""; /* saved choice na thakle kono availability select kora hoy na */
 }
 var AVAIL={
   available:["রক্ত দিতে আগ্রহী","green"],
@@ -273,12 +274,14 @@ var VERIFIED='<svg width="20" height="20" viewBox="0 0 24 24" role="img" aria-la
 function roleText(){
   if(d.role==="receiver")return "রক্তগ্রহীতা";
   if(d.role==="both")return "রক্তদাতা ও রক্তগ্রহীতা";
-  return "রক্তদাতা";
+  if(d.role==="donor")return "রক্তদাতা";
+  return "ধরন দেওয়া হয়নি";
 }
 function privacyText(){
   if(d.gender==="female")return "নম্বর গোপন — টিম যোগাযোগ করিয়ে দেবে";
   if(d.hideNumber)return "নম্বর গোপন রাখা হয়েছে";
-  return "জরুরি প্রয়োজনে নম্বর দেখানো হবে";
+  if(d.hideNumber===false)return "জরুরি প্রয়োজনে নম্বর দেখানো হবে";
+  return "গোপনীয়তা দেওয়া হয়নি";
 }
 function eligibility(){
   var gap=d.gender==="female"?120:90;
@@ -319,8 +322,17 @@ function badges(total,verified){
  total=parseInt(total,10)||0;
  return BADGE_TIERS.filter(function(t){return total>=t.min;}).reverse();
 }
+/* Badge image files that actually exist in assets/badges/ */
+var KNOWN_BADGE_IMGS={"admin":1,"blood-donation-champion":1,"blood-guardian":1,"bronze-donor":1,
+ "community-hero":1,"diamond-donor":1,"elite-lifesaver":1,"emergency-responder":1,"first-drop":1,
+ "gold-donor":1,"hope-giver":1,"humanity-hero":1,"legendary-donor":1,"platinum-donor":1,
+ "silver-donor":1,"ultimate-lifesaver":1};
+function badgeTextChip(label){
+ return '<span class="pill green" title="Special Badge">'+esc(label)+'</span>';
+}
 function badgeImg(img,label,range){
- return '<span class="badge-chip" title="'+label+(range?" · "+range:"")+'"><img class="badge-img" src="../assets/badges/'+img+'.png" alt="'+label+' badge" loading="lazy"></span>';
+ if(!KNOWN_BADGE_IMGS[img])return badgeTextChip(label);
+ return '<span class="badge-chip" title="'+esc(label)+(range?" · "+esc(range):"")+'"><img class="badge-img" src="../assets/badges/'+img+'.png" alt="'+esc(label)+' badge" loading="lazy"></span>';
 }
 function badgePills(total,verified){
  return badges(total,verified).map(function(t){return badgeImg(t.img,t.label,t.range);}).join("");
@@ -331,12 +343,31 @@ var SPECIAL_BADGES={
  "hope-giver":{label:"Hope Giver",img:"hope-giver"},
  "blood-donation-champion":{label:"Blood Donation Champion",img:"blood-donation-champion"}
 };
+/* Admin-created defs (special_badge_defs, active) merge over the built-in 4;
+   a custom img with no matching file renders as a text chip, not broken. */
+function mergeSpecialBadgeDefs(defs){
+ var changed=false;
+ (defs||[]).forEach(function(b){
+  if(b&&/^[a-z0-9]+(-[a-z0-9]+)*$/.test(b.slug||"")&&b.label){
+   var prev=SPECIAL_BADGES[b.slug];
+   if(!prev||prev.label!==String(b.label)||prev.img!==String(b.img||""))changed=true;
+   SPECIAL_BADGES[b.slug]={label:String(b.label),img:String(b.img||"")};
+  }
+ });
+ return changed;
+}
+function prettySlug(slug){
+ return slug.split("-").map(function(w){return w?w[0].toUpperCase()+w.slice(1):w;}).join(" ");
+}
 function specialBadgePills(){
  if(!d.verified)return "";
  var list=d.specialBadges||d.special_badges||[];
  if(typeof list==="string")list=list.split(",");
- return list.map(function(k){k=String(k).trim();var b=SPECIAL_BADGES[k];
-  return b?badgeImg(b.img,b.label,"Special Badge"):"";}).join("");
+ return list.map(function(k){k=String(k).trim();if(!k)return "";
+  var b=SPECIAL_BADGES[k];
+  if(b)return badgeImg(b.img,b.label,"Special Badge");
+  return /^[a-z0-9]+(-[a-z0-9]+)*$/.test(k)?badgeTextChip(prettySlug(k)):"";
+ }).join("");
 }
 var ADMIN_MOBILES=["01324001227"];
 function adminPill(){
@@ -351,7 +382,7 @@ function nextBadge(total){
  return null;
 }
 function render(editOpen,saved){
-  var a=AVAIL[availKey()];
+  var a=AVAIL[availKey()]||["অবস্থা দেওয়া হয়নি","grey"];
   var total=parseInt(d.total!=null?d.total:d.prevCount,10)||0;
   var nb=(d.role==="receiver"||!d.verified)?null:nextBadge(total);
   var el=eligibility();
@@ -436,17 +467,17 @@ function render(editOpen,saved){
   '<div class="ok'+(saved?" on":"")+'" role="status">পরিবর্তন সংরক্ষণ করা হয়েছে।</div>'+
   '<form class="edit'+(editOpen?" on":"")+'" id="editForm"><div class="grid">'+
   '<label class="f"><span>ছবি</span><input id="photoInput" type="file" accept="image/*"></label>'+
-  '<label class="f"><span>জেলা</span><select name="district">'+options(Object.keys(DISTRICTS),d.district)+"</select></label>"+
-  '<label class="f"><span>উপজেলা</span><select name="upazila">'+options(DISTRICTS[d.district]||[],d.upazila)+"</select></label>"+
+  '<label class="f"><span>জেলা</span><select name="district" required><option value="">জেলা নির্বাচন করুন</option>'+options(Object.keys(DISTRICTS),d.district)+"</select></label>"+
+  '<label class="f"><span>উপজেলা</span><select name="upazila" required><option value="">উপজেলা নির্বাচন করুন</option>'+options(DISTRICTS[d.district]||[],d.upazila)+"</select></label>"+
   '<label class="f"><span>এলাকা</span><input name="area" value="'+esc(d.area||"")+'"></label>'+
-  '<label class="f"><span>বর্তমানে আছি (শহর/জেলা)</span><input name="currentCity" value="'+esc(d.currentCity||d.district||"")+'" placeholder="যেমন: ঢাকা"></label>'+
+  '<label class="f"><span>বর্তমানে আছি (শহর/জেলা)</span><input name="currentCity" value="'+esc(d.currentCity||"")+'" placeholder="যেমন: ঢাকা"></label>'+
   '<label class="f"><span>বর্তমান এলাকা</span><input name="currentArea" value="'+esc(d.currentArea||"")+'" placeholder="যেমন: মিরপুর"></label>'+
   '<label class="f"><span>সর্বশেষ রক্তদান</span><input name="last" type="date" value="'+esc(d.last||"")+'"></label>'+
   (d.gender==="female"
     ?'<label class="f"><span>নম্বরের গোপনীয়তা</span><input value="নম্বর গোপন — টিমের মাধ্যমে" disabled></label>'
-    :'<label class="f"><span>নম্বরের গোপনীয়তা</span><select name="privacy">'+
-      '<option value="public"'+(d.hideNumber?"":" selected")+'>জরুরি প্রয়োজনে নম্বর দেখানো হবে</option>'+
-      '<option value="hidden"'+(d.hideNumber?" selected":"")+'>নম্বর গোপন রাখুন</option></select></label>')+
+    :'<label class="f"><span>নম্বরের গোপনীয়তা</span><select name="privacy" required><option value="">গোপনীয়তা নির্বাচন করুন</option>'+
+      '<option value="public"'+(d.hideNumber===false?" selected":"")+'>জরুরি প্রয়োজনে নম্বর দেখানো হবে</option>'+
+      '<option value="hidden"'+(d.hideNumber===true?" selected":"")+'>নম্বর গোপন রাখুন</option></select></label>')+
   '</div><button class="btn save" type="submit">সংরক্ষণ করুন</button></form></section>';
   var form=document.getElementById("editForm");
   document.getElementById("editBtn").addEventListener("click",function(){
@@ -483,16 +514,17 @@ function render(editOpen,saved){
     img.src=url;
   });
   form.querySelector('[name="district"]').addEventListener("change",function(){
-    form.querySelector('[name="upazila"]').innerHTML=options(DISTRICTS[this.value]||[],"");});
+    form.querySelector('[name="upazila"]').innerHTML='<option value="">উপজেলা নির্বাচন করুন</option>'+options(DISTRICTS[this.value]||[],"");});
   form.addEventListener("submit",function(ev){
     ev.preventDefault();
     var f=new FormData(form);
+    if(!f.get("district")||!f.get("upazila")||(d.gender!=="female"&&!f.get("privacy"))){alert("জেলা, উপজেলা ও গোপনীয়তা নিজে নির্বাচন করুন।");return;}
     d.district=f.get("district");d.upazila=f.get("upazila");
     d.area=String(f.get("area")||"").trim();
-    d.currentCity=String(f.get("currentCity")||"").trim()||d.district;
+    d.currentCity=String(f.get("currentCity")||"").trim();
     d.currentArea=String(f.get("currentArea")||"").trim();
-    d.sameCurrent=d.currentCity===d.district;
-    if(f.get("last"))d.last=f.get("last");
+    d.sameCurrent=!!d.currentCity&&d.currentCity===d.district;
+    d.last=f.get("last")||null;
     if(d.gender!=="female"&&f.get("privacy"))d.hideNumber=f.get("privacy")==="hidden";
     AH_AUTH.syncProfile(d);
     render(false,true);
@@ -525,6 +557,16 @@ if(window.AH_AUTH&&AH_AUTH.fetchProfile){
     if(p&&p.phone){d=Object.assign({},d,p);render(false,false);}
   }).catch(function(){});
 }
+/* custom special badge definitions from backend (fallback: built-in 4) */
+(function(){
+ var c=window.AH_CONFIG||{};
+ if(!c.SUPABASE_URL||c.SUPABASE_URL.indexOf("YOUR-")>-1||!c.SUPABASE_ANON_KEY||c.SUPABASE_ANON_KEY.indexOf("YOUR-")>-1)return;
+ fetch(c.SUPABASE_URL+"/rest/v1/special_badge_defs?select=slug,label,img&active=eq.true",
+  {headers:{apikey:c.SUPABASE_ANON_KEY,Authorization:"Bearer "+c.SUPABASE_ANON_KEY}})
+ .then(function(r){return r.ok?r.json():[];})
+ .then(function(defs){if(mergeSpecialBadgeDefs(defs))render(false,false);})
+ .catch(function(){});
+})();
 })();
 </script>
 <script src="../assets/shell.js"></script>

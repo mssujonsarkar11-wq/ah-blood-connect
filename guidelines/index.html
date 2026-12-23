@@ -15,16 +15,6 @@
 <body data-page="guidelines" data-prefix="../">
 <a class="skip-link" href="#main">মূল অংশে যান</a>
 <div class="demo-banner" id="demoBanner" role="status">Demo Mode চালু আছে · প্রদর্শিত তথ্য নমুনা (Demo) — Public Launch-এর আগে প্রকৃত তথ্য বসানো হবে</div>
-<nav aria-label="প্রধান মেনু"><div class="wrap nav-in">
-  <a class="brand" href="../" aria-label="AH Blood Connect Rangpur — হোম">
-    <span class="drop"><svg width="20" height="20" viewBox="0 0 24 24" fill="#ffffff" aria-hidden="true"><path d="M12 2.7s6.5 7 6.5 11.3a6.5 6.5 0 1 1-13 0C5.5 9.7 12 2.7 12 2.7z"/></svg></span>
-    <span class="bn">AH Blood Connect<small>আলহেরা অ্যাসোসিয়েশনের একটি অঙ্গ সংগঠন</small></span></a>
-  <div class="nav-links" id="navLinks"><a class="link" href="../">হোম</a><a class="link" href="../#urgent">জরুরি রক্ত</a><a class="link" href="../#donors">রক্তদাতা খুঁজুন</a><a class="link" href="../activities/">সম্মাননা</a><a class="link active" href="../guidelines/">নির্দেশনা</a><a class="link" href="../coordinators/">সমন্বয়ক</a><a class="link" href="../poster/">পোস্টার</a>
-    <a class="link" href="../register/" data-auth-register>রক্তদাতা হিসেবে যুক্ত হোন</a>
-    <a class="link" href="../login/" data-auth-login>লগইন করুন</a></div>
-  <a class="nav-cta" href="../#emergency">জরুরি রক্তের অনুরোধ</a>
-  <button class="nav-toggle" id="navToggle" type="button" aria-label="মেনু খুলুন" aria-expanded="false" aria-controls="navLinks"><span class="nt-icon" aria-hidden="true">☰</span></button>
-</div></nav>
 <header class="page-head"><div class="wrap"><h1>তথ্য ও নির্দেশনা</h1></div></header><main class="wrap" id="main">
   <section id="guidelines">
     <div class="sec-head"><div><h2>রক্তদানের আগে যা জানা প্রয়োজন</h2>
@@ -48,7 +38,7 @@
         <h3>রক্তদানের যোগ্যতা যাচাই করুন</h3>
         <p class="sub">বয়স, ওজন আর শেষ কবে রক্ত দিয়েছেন — দিলে একটা ধারণা পাবেন।</p>
         <div class="form-grid">
-          <label class="f"><span>লিঙ্গ</span><select name="gender"><option value="male">পুরুষ</option><option value="female">নারী</option></select></label>
+          <label class="f"><span>লিঙ্গ</span><select name="gender" required><option value="">লিঙ্গ নির্বাচন করুন</option><option value="male">পুরুষ</option><option value="female">নারী</option></select></label>
           <label class="f"><span>বয়স (বছর)</span><input name="age" type="number" min="10" max="90" placeholder="যেমন: 25" required></label>
           <label class="f"><span>ওজন (কেজি)</span><input name="weight" type="number" min="30" max="200" placeholder="যেমন: 58" required></label>
           <label class="f"><span>সর্বশেষ রক্তদানের তারিখ</span><input name="last" type="date"></label>
@@ -77,11 +67,6 @@
   রংপুর · দিনাজপুর · কুড়িগ্রাম · গাইবান্ধা<br>নীলফামারী · লালমনিরহাট · ঠাকুরগাঁও · পঞ্চগড়</p>
 </div></footer>
 
-<div class="bottom-bar">
-  <a class="bb-red" href="../#emergency">জরুরি রক্তের অনুরোধ</a>
-  <a class="bb-soft" href="../#donors">রক্তদাতা খুঁজুন</a>
-  <a class="bb-gold" href="../register/" data-auth-register>রক্তদাতা হিসেবে যুক্ত হোন</a>
-</div>
 <div class="modal-back" id="modalBack" role="dialog" aria-modal="true"><div class="modal" id="modalBox"></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <canvas id="idCanvas" width="1000" height="620" style="display:none"></canvas>

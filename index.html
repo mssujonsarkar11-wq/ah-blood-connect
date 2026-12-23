@@ -15,18 +15,6 @@
 <body class="home-v2" data-page="home" data-prefix="">
 <a class="skip-link" href="#main">মূল অংশে যান</a>
 <div class="demo-banner" id="demoBanner" role="status">Demo Mode চালু আছে · প্রদর্শিত তথ্য নমুনা (Demo) — Public Launch-এর আগে প্রকৃত তথ্য বসানো হবে</div>
-<nav aria-label="প্রধান মেনু"><div class="wrap nav-in">
-  <a class="brand" href="./" aria-label="AH Blood Connect Rangpur — হোম">
-    <span class="drop"><svg width="20" height="20" viewBox="0 0 24 24" fill="#ffffff" aria-hidden="true"><path d="M12 2.7s6.5 7 6.5 11.3a6.5 6.5 0 1 1-13 0C5.5 9.7 12 2.7 12 2.7z"/></svg></span>
-    <span class="bn">AH Blood Connect<small>আলহেরা অ্যাসোসিয়েশনের একটি অঙ্গ সংগঠন</small></span></a>
-  <label class="top-search"><span aria-hidden="true">⌕</span><input id="topSearch" type="search" placeholder="রক্তদাতা, এলাকা খুঁজুন..." aria-label="রক্তদাতা খুঁজুন"></label>
-  <a class="nav-avatar" href="profile/" aria-label="আমার প্রোফাইল"><span>👤</span></a>
-  <div class="nav-links" id="navLinks"><a class="link active" href="./">🏠 হোম পৃষ্ঠা</a><a class="link" href="#urgent">🩸 রক্তের অনুরোধ</a><a class="link" href="#donors">👥 ডোনার খুঁজুন</a><a class="link" href="activities/">🏆 সম্মাননা</a><a class="link" href="profile/">👤 আমার প্রোফাইল</a><a class="link" href="guidelines/">নির্দেশনা</a><a class="link" href="coordinators/">সমন্বয়ক</a><a class="link" href="poster/">পোস্টার</a>
-    <a class="link" href="register/" data-auth-register>রক্তদাতা হিসেবে যুক্ত হোন</a>
-    <a class="link" href="login/" data-auth-login>লগইন করুন</a></div>
-  <a class="nav-cta" href="#emergency">🩸 রক্তের অনুরোধ করুন</a>
-  <button class="nav-toggle" id="navToggle" type="button" aria-label="মেনু খুলুন" aria-expanded="false" aria-controls="navLinks"><span class="nt-icon" aria-hidden="true">☰</span></button>
-</div></nav>
 <header class="hero" id="top">
   <div class="wrap hero-in" style="grid-template-columns:1fr;max-width:900px">
     <div>
@@ -46,10 +34,11 @@
       
       <div class="group-row" id="groupChips" role="group" aria-label="রক্তের গ্রুপ"></div>
       <div class="form-grid form-grid-4">
-        <label class="f"><span>জেলা</span><select id="fDistrict"></select></label>
-        <label class="f"><span>উপজেলা</span><select id="fUpazila"></select></label>
+        <label class="f"><span>জেলা</span><select id="fDistrict"><option value="">সব জেলা</option></select></label>
+        <label class="f"><span>উপজেলা</span><select id="fUpazila"><option value="">সব উপজেলা</option></select></label>
         <label class="f"><span>নাম অথবা এলাকা</span><input id="fText" type="search" placeholder="যেমন: মিঠাপুকুর, ঢাকা"></label>
         <label class="f"><span>রক্ত অনুযায়ী সাজান</span><select id="fSort">
+          <option value="">সাজানো নির্বাচন করুন</option>
           <option value="ready">প্রস্তুত রক্তদাতা আগে</option>
           <option value="total">সর্বাধিক রক্তদানকারী আগে</option>
           <option value="verified">যাচাইকৃত রক্তদাতা আগে</option>
@@ -83,16 +72,21 @@
     <form class="card panel" id="emergency" style="margin-top:20px">
       <p class="sub">রক্ত পেয়ে গেলে নম্বর দিয়ে অনুরোধ বন্ধ করে দিন।</p>
       <div class="form-grid">
-        <label class="f"><span>কোন গ্রুপ লাগবে <span class="req">*</span></span><select name="group" required></select></label>
-        <label class="f"><span>কয় ব্যাগ লাগবে <span class="req">*</span></span><select name="bags" required><option>1</option><option>2</option><option>3</option><option>4</option><option>5+</option></select></label>
-        <label class="f"><span>কতটা জরুরি <span class="req">*</span></span><select name="priority" required><option value="urgent">খুব জরুরি</option><option value="normal">সাধারণ</option></select></label>
-        <label class="f"><span>জেলা <span class="req">*</span></span><select name="district" required></select></label>
+        <label class="f"><span>কোন গ্রুপ লাগবে <span class="req">*</span></span><select name="group" required><option value="">রক্তের গ্রুপ নির্বাচন করুন</option></select></label>
+        <label class="f"><span>কয় ব্যাগ লাগবে <span class="req">*</span></span><select name="bags" required><option value="">কয় ব্যাগ নির্বাচন করুন</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5+</option></select></label>
+        <label class="f"><span>কতটা জরুরি <span class="req">*</span></span><select name="priority" required><option value="">জরুরি অবস্থা নির্বাচন করুন</option><option value="urgent">খুব জরুরি</option><option value="normal">সাধারণ</option></select></label>
+        <label class="f"><span>জেলা <span class="req">*</span></span><select name="district" required><option value="">জেলা নির্বাচন করুন</option></select></label>
+        <label class="f"><span>উপজেলা/এলাকা (ঐচ্ছিক)</span><select name="upazila"><option value="">আগে জেলা নির্বাচন করুন</option></select></label>
         <label class="f"><span>হাসপাতালের নাম <span class="req">*</span></span><input name="hospital" required list="hospitalList" placeholder="হাসপাতালের নাম"><datalist id="hospitalList"></datalist></label>
         <label class="f"><span>রোগীর সমস্যা <span class="req">*</span></span><select name="reason" required>
+          <option value="">রোগীর সমস্যা নির্বাচন করুন</option>
           <option>সিজার / প্রসব</option><option>অপারেশন</option><option>দুর্ঘটনা</option>
           <option>থ্যালাসেমিয়া</option><option>ক্যান্সার / কেমোথেরাপি</option><option>অন্যান্য</option></select></label>
         <label class="f"><span>কবে লাগবে <span class="req">*</span></span><select name="when" required>
+          <option value="">কবে লাগবে নির্বাচন করুন</option>
           <option>আজই লাগবে</option><option>আগামীকাল লাগবে</option><option>২–৩ দিনের মধ্যে</option></select></label>
+        <label class="f"><span>রোগীর ওজন (কেজি, ঐচ্ছিক)</span><input name="patientWeight" type="number" min="2" max="300" inputmode="numeric" placeholder="যেমন: 55"></label>
+        <label class="f"><span>নির্দিষ্ট তারিখ (ঐচ্ছিক)</span><input name="date" type="date"></label>
         <label class="f"><span>কার সাথে কথা বলবেন <span class="req">*</span></span><input name="contactName" required placeholder="রোগীর স্বজনের নাম"></label>
         <label class="f"><span>মোবাইল নম্বর <span class="req">*</span></span><input name="phone" required inputmode="tel" placeholder="01XXXXXXXXX"></label>
         <label class="f full"><span>অতিরিক্ত তথ্য (ঐচ্ছিক)</span><textarea name="note" placeholder="যেমন: প্লাটিলেটও প্রয়োজন, ওয়ার্ড নম্বর ইত্যাদি"></textarea></label>
@@ -129,11 +123,6 @@
   রংপুর · দিনাজপুর · কুড়িগ্রাম · গাইবান্ধা<br>নীলফামারী · লালমনিরহাট · ঠাকুরগাঁও · পঞ্চগড়</p>
 </div></footer>
 
-<div class="bottom-bar">
-  <a class="bb-red" href="#emergency">জরুরি রক্তের অনুরোধ</a>
-  <a class="bb-soft" href="#donors">👥 ডোনার খুঁজুন</a>
-  <a class="bb-gold" href="register/" data-auth-register>রক্তদাতা হিসেবে যুক্ত হোন</a>
-</div>
 <div class="modal-back" id="modalBack" role="dialog" aria-modal="true"><div class="modal" id="modalBox"></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <canvas id="idCanvas" width="1000" height="620" style="display:none"></canvas>
