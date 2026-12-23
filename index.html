@@ -123,6 +123,7 @@ section{padding:46px 0 8px}
 .pill.red{background:var(--red-soft);color:var(--red)} .pill.green{background:var(--green-soft);color:var(--green)}
 .pill.amber{background:var(--amber-soft);color:var(--amber)} .pill.gold{background:var(--gold-soft);color:var(--amber)}
 .pill.em{background:var(--surface2);color:var(--emerald2)}
+.pill.admin{background:#1f2937;color:#fbbf24;border:1px solid #f59e0b}
 .meta{color:var(--muted);font-size:.92rem}
 .meta b{color:var(--ink)}
 .card-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:10px;align-items:stretch}
@@ -565,7 +566,7 @@ body.reg-focus .toast{bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var
     <p>AH Blood Connect Rangpur আলহেরা অ্যাসোসিয়েশনের একটি স্বেচ্ছাসেবী উদ্যোগ। রংপুর বিভাগে রক্তদাতা আর রোগীর পরিবারের যোগাযোগ সহজ করাই আমাদের কাজ।</p></div></div>
 
     <h3 style="margin:10px 0 12px">সম্মানিত রক্তদাতা <span class="pill demo-pill">Demo</span></h3>
-    <p class="note">সম্মাননা শুধু যাচাই করা রক্তদানের জন্য দেওয়া হয়: প্রথম রক্তদান, ৫, ১০ ও ২০ বার।</p>
+    <p class="note">সম্মাননা শুধু যাচাই করা রক্তদানের জন্য দেওয়া হয়: 🩸 First Drop (১–৪), 🥉 Bronze Donor (৫–৯), 🥈 Silver Donor (১০–১৪), 🥇 Gold Donor (১৫–১৯), 💎 Platinum Donor (২০–২৪), 🏆 Diamond Donor (২৫–২৯), 👑 Elite Lifesaver (৩০–৩৪), 🌟 Blood Guardian (৩৫–৩৯), 🔥 Legendary Donor (৪০–৪৪), ❤️ Humanity Hero (৪৫–৪৯), 👑 Ultimate Lifesaver (৫০+)।</p>
     <div class="grid grid-2 grid-4" id="leaderGrid"></div>
 
     <h3 style="margin:28px 0 12px">নিয়মিত রক্ত প্রয়োজন এমন রোগী <span class="pill demo-pill">Demo</span></h3>
@@ -810,18 +811,51 @@ function eligibilityCore(d){
  if(remain<=30)return{state:"amber",ready:false,label:"আর "+bn(remain)+" দিন পর দিতে পারবেন",next:next,remain:remain,progress:progress};
  return{state:"grey",ready:false,label:"আর "+bn(remain)+" দিন পর রক্ত দিতে পারবেন",next:next,remain:remain,progress:progress};
 }
+var BADGE_TIERS=[
+ {min:50,label:"👑 Ultimate Lifesaver",cls:"gold"},
+ {min:45,label:"❤️ Humanity Hero",cls:"red"},
+ {min:40,label:"🔥 Legendary Donor",cls:"amber"},
+ {min:35,label:"🌟 Blood Guardian",cls:"gold"},
+ {min:30,label:"👑 Elite Lifesaver",cls:"em"},
+ {min:25,label:"🏆 Diamond Donor",cls:"em"},
+ {min:20,label:"💎 Platinum Donor",cls:"em"},
+ {min:15,label:"🥇 Gold Donor",cls:"gold"},
+ {min:10,label:"🥈 Silver Donor",cls:""},
+ {min:5,label:"🥉 Bronze Donor",cls:"amber"},
+ {min:1,label:"🩸 First Drop",cls:"red"}
+];
 function badge(total,verified){
  if(!verified)return null;
- if(total>=20)return{label:"🏅 ২০ বার রক্তদান",cls:"gold"};
- if(total>=10)return{label:"🏅 ১০ বার রক্তদান",cls:"em"};
- if(total>=5)return{label:"🏅 ৫ বার রক্তদান",cls:"amber"};
- if(total>=1)return{label:"🏅 প্রথম রক্তদান",cls:"green"};
+ total=parseInt(total,10)||0;
+ for(var i=0;i<BADGE_TIERS.length;i++)if(total>=BADGE_TIERS[i].min)return BADGE_TIERS[i];
  return null;
 }
+function badges(total,verified){
+ /* badges accumulate: achieving a higher tier keeps every lower badge */
+ if(!verified)return [];
+ total=parseInt(total,10)||0;
+ return BADGE_TIERS.filter(function(t){return total>=t.min;}).reverse();
+}
+function badgePills(total,verified){
+ return badges(total,verified).map(function(t){
+  return '<span class="pill '+t.cls+'">'+t.label+'</span>';}).join("");
+}
+/* Admin badge: DB flag (donor_public.is_admin) or owner mobile fallback.
+   Shown alongside earned badges — badges accumulate, none is removed. */
+var ADMIN_MOBILES=["01324001227"];
+function isAdminDonor(d){
+ if(!d||d.demo)return false;
+ if(d.isAdmin||d.is_admin)return true;
+ var ph=String(d.phone||d.mobile||"").replace(/[\s-]/g,"");
+ return ADMIN_MOBILES.indexOf(ph)>-1;
+}
+function adminPill(d){
+ return isAdminDonor(d)?'<span class="pill admin" title="AH Blood Connect Admin">🛡️ Admin</span>':"";
+}
 function nextBadge(total){
- if(total<5)return{name:"ব্রোঞ্জ",need:5-total};
- if(total<10)return{name:"সিলভার",need:10-total};
- if(total<20)return{name:"গোল্ড",need:20-total};
+ total=parseInt(total,10)||0;
+ for(var i=BADGE_TIERS.length-1;i>=0;i--)
+  if(total<BADGE_TIERS[i].min)return{name:BADGE_TIERS[i].label,need:BADGE_TIERS[i].min-total};
  return null;
 }
 function toast(msg){var t=$("#toast");t.textContent=msg;t.classList.add("show");
@@ -947,7 +981,7 @@ function currentLoc(d){
  return d.district||"";
 }
 function donorCard(d){
- var e=eligibility(d), rare=d.group.indexOf("-")>0, b=badge(d.total,d.verified);
+ var e=eligibility(d), rare=d.group.indexOf("-")>0;
  var contact="";
  if(d.gender==="female"||d.hideNumber){
    contact='<button class="btn btn-em btn-sm" style="flex:1" data-admin-contact="'+d.id+'">সমন্বয়কের মাধ্যমে যোগাযোগ</button>';
@@ -979,7 +1013,7 @@ function donorCard(d){
    '<span class="pill '+availabilityOf(d).cls+'">'+availabilityOf(d).label+'</span>'+
    (d.demo?'<span class="pill demo-pill">Demo</span>':"")+
    (d.platelet?'<span class="pill em">প্লাটিলেট দিতে প্রস্তুত</span>':"")+
-   (b?'<span class="pill '+b.cls+'">'+b.label+'</span>':"")+'</div>'+
+   adminPill(d)+badgePills(d.total,d.verified)+'</div>'+
   (d.note?'<p class="meta" style="margin:0">“'+esc(d.note)+'”</p>':"")+
   '<div class="card-actions">'+contact+
    '<button class="btn btn-soft btn-sm" data-profile="'+d.id+'">প্রোফাইল</button>'+
@@ -1031,13 +1065,12 @@ function renderDonors(){
 function renderLeader(){
  var top=state.donors.slice().sort(function(a,b){return b.total-a.total;}).slice(0,4);
  $("#leaderGrid").innerHTML=top.map(function(d,i){
-  var b=badge(d.total,d.verified);
   return '<article class="card leader-card"><span class="rank-medal r'+(i+1)+'">'+bn(i+1)+'</span>'+
    '<div class="photo-wrap" style="align-self:flex-start">'+photoImg(d,"donor-photo")+'</div>'+
    '<div><h3 style="margin:0;font-size:1.1rem;display:flex;gap:6px;align-items:center;flex-wrap:wrap">'+esc(d.name)+(d.verified?VERIFIED:"")+'</h3>'+
    '<div class="donor-loc">'+PIN+'<span>'+esc(d.upazila)+', '+esc(d.district)+'</span></div></div>'+
    '<div class="pill-row"><span class="pill red">'+d.group+'</span>'+
-   (b?'<span class="pill '+b.cls+'">'+b.label+'</span>':"")+'</div>'+
+   adminPill(d)+badgePills(d.total,d.verified)+'</div>'+
    '<p class="meta" style="margin:0">'+(d.total?'মোট <b>'+bn(d.total)+' বার</b> রক্তদান করেছেন':'<b>এর আগে দেই নাই</b>')+'</p>'+
    '<div class="card-actions"><button class="btn btn-soft btn-sm" data-profile="'+d.id+'">প্রোফাইল দেখুন</button></div></article>';
  }).join("");
@@ -1135,13 +1168,13 @@ function copyText(text,msg){
 
 function profileModal(id){
  var d=findDonor(id);if(!d)return;
- var e=eligibility(d), b=badge(d.total,d.verified), nb=nextBadge(d.total);
+ var e=eligibility(d), nb=d.verified?nextBadge(d.total):null;
  openModal('<div class="profile-hero">'+photoImg(d,"")+
   '<div><h3 style="margin:0;display:flex;gap:6px;align-items:center;flex-wrap:wrap">'+esc(d.name)+(d.verified?VERIFIED:"")+'</h3>'+
   '<div class="donor-loc">'+PIN+'<span>স্থায়ী: '+esc(d.upazila)+', '+esc(d.district)+(d.area?" · "+esc(d.area):"")+'</span></div>'+
   '<div class="donor-loc"><span style="font-weight:700;color:var(--red-dark)">বর্তমানে: '+esc(currentLoc(d))+'</span></div>'+
   '<div class="pill-row" style="margin-top:7px"><span class="pill red">'+d.group+'</span>'+
-  (b?'<span class="pill '+b.cls+'">'+b.label+'</span>':"")+
+  adminPill(d)+badgePills(d.total,d.verified)+
   (d.platelet?'<span class="pill em">প্লাটিলেট দিতে প্রস্তুত</span>':"")+
   '</div></div></div>'+
   '<div class="elig '+e.state+'">'+e.label+
@@ -1796,7 +1829,7 @@ document.addEventListener("DOMContentLoaded",init);
   var notices=res[2]||[];
   var dm=notices.filter(function(n){return n.title==="__AH_DEMO_MODE__";})[0];
   if(dm)DEMO_MODE=(String(dm.body).toLowerCase()!=="off");
-  if(res[0]&&res[0].length)REAL_DONORS=res[0].map(function(d,i){return{id:i+1,name:d.name,group:d.blood_group,gender:d.gender,district:BN[d.district]||d.district,upazila:d.upazila,area:d.area||"",phone:d.mobile||"",last:d.last_donation_date,total:d.total_donations||0,verified:true,platelet:!!d.platelet_willing,paused:!d.available,availState:d.available?"available":"unavailable",hideNumber:!!d.contact_via_admin,note:d.note||"",demo:false,photo:d.photo_url||null};});
+  if(res[0]&&res[0].length)REAL_DONORS=res[0].map(function(d,i){return{id:i+1,name:d.name,group:d.blood_group,gender:d.gender,district:BN[d.district]||d.district,upazila:d.upazila,area:d.area||"",phone:d.mobile||"",last:d.last_donation_date,total:d.total_donations||0,verified:true,platelet:!!d.platelet_willing,paused:!d.available,availState:d.available?"available":"unavailable",hideNumber:!!d.contact_via_admin,isAdmin:!!d.is_admin,note:d.note||"",demo:false,photo:d.photo_url||null};});
   if(res[1]&&res[1].length)REAL_REQUESTS=res[1].map(function(r,i){
     var createdH=Math.max(0,(Date.now()-new Date(r.created_at).getTime())/3600000);
     return{id:1000+i,group:r.blood_group,bags:String(r.bags),district:BN[r.district]||r.district,hospital:r.hospital,reason:r.reason||"",when:new Date(r.needed_at).toLocaleString("bn-BD"),contactName:r.contact_name,phone:r.contact_mobile,note:"",createdH:createdH,status:createdH>=48?"expired":"pending",priority:"normal",demo:false};});
