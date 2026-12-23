@@ -389,29 +389,29 @@ function renderRequests(){
   var st=REQ_STATUS[r.status]||REQ_STATUS.pending;
   var isPending=(r.status==="pending"||r.status==="active");
   var urgent=r.priority==="urgent"&&isPending;
-  return '<article class="card req-card'+(urgent?" urgent-priority":"")+'"><div class="req-band">'+
-   '<div class="group-badge'+(rare?" rare":"")+'">'+r.group+'</div><div style="min-width:0">'+
-   '<h3>'+esc(r.hospital)+'</h3><div class="meta">'+esc(r.district)+' জেলা'+(r.upazila?' · '+esc(r.upazila):"")+' · '+esc(r.reason)+'</div></div>'+
-   (urgent?'<span class="pulse" style="margin-left:auto" title="Urgent"></span>':"")+'</div>'+
-   '<div class="req-body"><div class="pill-row">'+
-   (urgent?'<span class="pill red">🔴 খুব জরুরি</span>':'<span class="pill">সাধারণ</span>')+
-   '<span class="pill '+st[1]+'">'+st[0]+'</span>'+
-   '<span class="pill red">'+bn(r.bags)+' ব্যাগ প্রয়োজন</span>'+
-   '<span class="pill amber">'+esc(r.when)+'</span>'+
-   '<span class="pill em">'+expiryText(r)+'</span>'+
-   (r.demo?'<span class="pill demo-pill">Demo</span>':"")+
+  return '<article class="card req-card emergency-card'+(urgent?" urgent-priority":" normal-priority")+(r.demo?" is-demo":"")+'">'+
+   '<div class="req-band"><div class="group-badge'+(rare?" rare":"")+'" aria-label="রক্তের গ্রুপ '+r.group+'">'+r.group+'</div>'+
+   '<div class="req-title"><div class="req-kicker">'+(urgent?"🔴 খুব জরুরি রক্তের অনুরোধ":"রক্তের অনুরোধ")+(r.demo?' <span class="pill demo-pill">Demo</span>':"")+'</div>'+
+   '<h3>'+esc(r.hospital)+'</h3><div class="meta req-place">📍 '+esc(r.district)+' জেলা'+(r.upazila?' · '+esc(r.upazila):"")+'</div></div>'+
+   (urgent?'<span class="pulse" title="খুব জরুরি"></span>':"")+'</div>'+
+   '<div class="req-body">'+
+   '<div class="req-info-grid">'+
+    '<div class="req-info"><span>প্রয়োজন</span><b>🩸 '+bn(r.bags)+' ব্যাগ</b></div>'+
+    '<div class="req-info"><span>কবে লাগবে</span><b>📅 '+esc(r.when)+'</b></div>'+
+    '<div class="req-info"><span>রোগীর সমস্যা</span><b>'+esc(r.reason)+'</b></div>'+
+    '<div class="req-info"><span>অবস্থা</span><b>'+st[0]+'</b><small>'+expiryText(r)+'</small></div>'+
    '</div>'+
-   (r.note?'<p class="meta" style="margin:0">'+esc(r.note)+'</p>':"")+
-   '<p class="meta" style="margin:0">কথা বলুন: <b>'+esc(r.contactName)+'</b> · '+prettyPhone(r.phone)+'</p>'+
-   (isPending?'<p class="meta" style="margin:0">এই রোগীর জন্য উপযুক্ত ও প্রস্তুত রক্তদাতা: <b>'+bn(mc)+' জন</b></p>':"")+
-   '<div class="card-actions">'+
+   (r.note?'<p class="req-note">'+esc(r.note)+'</p>':"")+
+   '<div class="req-contact"><span>কথা বলুন</span><b>'+esc(r.contactName)+' · '+prettyPhone(r.phone)+'</b>'+
+   (isPending?'<small>উপযুক্ত ও প্রস্তুত রক্তদাতা: <b>'+bn(mc)+' জন</b></small>':"")+'</div>'+
+   '<div class="card-actions req-actions">'+
    (isPending
-     ?'<button class="btn btn-em btn-sm" data-match="'+r.id+'">উপযুক্ত রক্তদাতা দেখুন</button>'+
-      '<button class="btn btn-red btn-sm" data-guest="'+r.id+'">রক্ত দিতে চাই</button>':"")+
+     ?'<button class="btn btn-em btn-sm req-primary" data-match="'+r.id+'">উপযুক্ত রক্তদাতা দেখুন</button>'+
+      '<button class="btn btn-red btn-sm req-primary" data-guest="'+r.id+'">🩸 রক্ত দিতে চাই</button>':"")+
    '<a class="btn btn-soft btn-sm" href="tel:'+r.phone+'">'+CALL+' কল করুন</a>'+
-   '<a class="icon-btn" target="_blank" rel="noopener" aria-label="হোয়াটসঅ্যাপে পাঠান" href="https://wa.me/?text='+encodeURIComponent(requestShareText(r))+'">'+WA+'</a>'+
-   '<button class="text-link" data-copy-req="'+r.id+'">কপি করুন</button>'+
-   (isPending||r.status==="donor_found"?'<button class="text-link" data-close-req="'+r.id+'">অনুরোধ বন্ধ করুন</button>':"")+
+   '<a class="btn btn-soft btn-sm req-wa" target="_blank" rel="noopener" aria-label="হোয়াটসঅ্যাপে পাঠান" href="https://wa.me/?text='+encodeURIComponent(requestShareText(r))+'">'+WA+' হোয়াটসঅ্যাপ</a>'+
+   '<button class="text-link req-secondary" data-copy-req="'+r.id+'">কপি করুন</button>'+
+   (isPending||r.status==="donor_found"?'<button class="text-link req-secondary req-close" data-close-req="'+r.id+'">অনুরোধ বন্ধ করুন</button>':"")+
    '</div></div></article>';
  }).join("");
 }
@@ -434,13 +434,15 @@ function donorCard(d){
  }
  var badges=adminPill(d)+specialBadgePills(d)+badgePills(d.total,d.verified);
  return '<article class="card donor-card glass-card'+(d.paused?" paused":"")+'">'+
+  '<span class="donor-group-corner" aria-label="রক্তের গ্রুপ '+d.group+'">🩸 '+d.group+'</span>'+
+  '<span class="online-pill '+(e.ready?"on":"off")+'"><i></i>'+(e.ready?"প্রস্তুত":"এখন পারবেন না")+'</span>'+
   '<div class="donor-main">'+
   '<div class="donor-head"><div class="photo-wrap">'+photoImg(d,"donor-photo")+
    '<span class="status-dot '+e.state+'" title="'+esc(e.label)+'"></span></div>'+
    '<div class="donor-name"><h3>'+esc(d.name)+(d.verified?VERIFIED:"")+'</h3>'+
    '<div class="donor-loc">'+PIN+'<span>'+esc(currentLoc(d))+', '+esc(d.district)+'</span></div>'+
-   '<span class="group-pill">🩸 '+d.group+'</span></div>'+
-   '<span class="online-pill '+(e.ready?"on":"off")+'"><i></i>'+(e.ready?"প্রস্তুত":"এখন পারবেন না")+'</span></div>'+
+   '</div>'+
+   '</div>'+
   '<div class="donor-stats donor-stats-v2">'+
    '<div><b>🩸 '+(d.total?bn(d.total):"০")+'</b><span>মোট রক্তদান</span></div>'+
    '<div><b>📅 '+(d.last?fmtShort(d.last):"—")+'</b><span>সর্বশেষ রক্তদান</span></div>'+
@@ -500,11 +502,11 @@ function renderLeader(){
  if(!$("#leaderGrid"))return;
  var top=state.donors.slice().sort(function(a,b){return b.total-a.total;}).slice(0,4);
  $("#leaderGrid").innerHTML=top.map(function(d,i){
-  return '<article class="card leader-card"><span class="rank-medal r'+(i+1)+'">'+bn(i+1)+'</span>'+
+  return '<article class="card leader-card"><span class="donor-group-corner" aria-label="রক্তের গ্রুপ '+d.group+'">🩸 '+d.group+'</span><span class="rank-medal r'+(i+1)+'">'+bn(i+1)+'</span>'+
    '<div class="photo-wrap" style="align-self:flex-start">'+photoImg(d,"donor-photo")+'</div>'+
    '<div><h3 style="margin:0;font-size:1.1rem;display:flex;gap:6px;align-items:center;flex-wrap:wrap">'+esc(d.name)+(d.verified?VERIFIED:"")+'</h3>'+
    '<div class="donor-loc">'+PIN+'<span>'+esc(d.upazila)+', '+esc(d.district)+'</span></div></div>'+
-   '<div class="pill-row"><span class="pill red">'+d.group+'</span>'+
+   '<div class="pill-row">'+
    adminPill(d)+specialBadgePills(d)+badgePills(d.total,d.verified)+'</div>'+
    '<p class="meta" style="margin:0">'+(d.total?'মোট <b>'+bn(d.total)+' বার</b> রক্তদান করেছেন':'<b>এর আগে দেই নাই</b>')+'</p>'+
    '<div class="card-actions"><button class="btn btn-soft btn-sm" data-profile="'+d.id+'">প্রোফাইল দেখুন</button></div></article>';
@@ -611,11 +613,11 @@ function copyText(text,msg){
 function profileModal(id){
  var d=findDonor(id);if(!d)return;
  var e=eligibility(d), nb=d.verified?nextBadge(d.total):null;
- openModal('<div class="profile-hero">'+photoImg(d,"")+
+ openModal('<span class="donor-group-corner modal-group-corner" aria-label="রক্তের গ্রুপ '+d.group+'">🩸 '+d.group+'</span><div class="profile-hero modal-profile-hero">'+photoImg(d,"")+
   '<div><h3 style="margin:0;display:flex;gap:6px;align-items:center;flex-wrap:wrap">'+esc(d.name)+(d.verified?VERIFIED:"")+'</h3>'+
   '<div class="donor-loc">'+PIN+'<span>স্থায়ী: '+esc(d.upazila)+', '+esc(d.district)+(d.area?" · "+esc(d.area):"")+'</span></div>'+
   '<div class="donor-loc"><span style="font-weight:700;color:var(--red-dark)">বর্তমানে: '+esc(currentLoc(d))+'</span></div>'+
-  '<div class="pill-row" style="margin-top:7px"><span class="pill red">'+d.group+'</span>'+
+  '<div class="pill-row" style="margin-top:7px">'+
   adminPill(d)+specialBadgePills(d)+badgePills(d.total,d.verified)+
   (d.platelet?'<span class="pill em">প্লাটিলেট দিতে প্রস্তুত</span>':"")+
   '</div></div></div>'+

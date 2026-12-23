@@ -195,6 +195,10 @@ table.hist th{color:var(--muted);font-size:.88rem}
 @media(max-width:520px){.dash-stats{grid-template-columns:1fr 1fr;gap:9px}.dstat{padding:13px;gap:9px}.dstat b{font-size:1.05rem}.panel{padding:18px;border-radius:22px}.badge-item{flex-basis:128px}.badge-item img{height:88px}table.hist th:nth-child(3),table.hist td:nth-child(3){display:none}}
 [data-section].view-hide{display:none!important}
 @media(max-width:900px){.side-nav a,.side-nav button{min-height:42px}}
+
+.profile-group-corner{position:absolute;top:16px;left:16px;z-index:3;display:inline-flex;align-items:center;gap:5px;min-height:38px;padding:7px 15px;border-radius:999px;color:#fff;font-family:Inter,"Hind Siliguri",sans-serif;font-size:1.02rem;font-weight:900;line-height:1;background:linear-gradient(135deg,#dc2626,#7f1d1d);border:1px solid rgba(255,255,255,.65);box-shadow:0 10px 24px rgba(153,27,27,.34),inset 0 1px 0 rgba(255,255,255,.5)}
+.hero-panel .hero-row{padding-top:44px}
+@media(max-width:560px){.profile-group-corner{top:12px;left:12px;min-height:36px;padding:6px 13px}.hero-panel .hero-row{padding-top:42px}}
 </style>
 <link rel="stylesheet" href="../assets/shell.css">
 </head>
@@ -418,7 +422,7 @@ function render(editOpen,saved){
   box.innerHTML=
   '<div class="dash-top"><a class="dash-search" href="../#donors">🔍&nbsp; রক্তদাতা বা এলাকা খুঁজুন…</a>'+
   '<img class="dash-ava" src="'+(d.photo||defaultAvatar())+'" alt="" onerror="this.onerror=null;this.src=\''+defaultAvatar()+'\'"></div>'+
-  '<section class="panel hero-panel" id="dashboard" data-section="dashboard profile"><div class="hero-row">'+
+  '<section class="panel hero-panel" id="dashboard" data-section="dashboard profile">'+(d.group?'<span class="profile-group-corner" aria-label="রক্তের গ্রুপ '+esc(d.group)+'">🩸 '+esc(d.group)+'</span>':"")+'<div class="hero-row">'+
   '<span class="avatar-wrap"><img src="'+(d.photo||defaultAvatar())+'" alt="'+esc(d.name)+'-এর ছবি" onerror="this.onerror=null;this.src=\''+defaultAvatar()+'\'">'+
   '<span class="dot '+a[1]+'" title="'+a[0]+'"></span></span>'+
   '<div class="who"><h2>'+esc(d.name)+(d.verified?VERIFIED:"")+"</h2>"+

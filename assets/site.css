@@ -579,3 +579,112 @@ body.home-v2{background:linear-gradient(180deg,#fff7f7,#f3f4f6 420px)}
  .donor-card::before{animation:none;background:linear-gradient(135deg,rgba(220,38,38,.55),rgba(245,158,11,.55),rgba(255,255,255,.7))}
  .donor-card:hover{transform:none}
 }
+
+/* ---- donor group top-left corner + emergency card light (2026-12-23) ---- */
+.donor-group-corner{position:absolute;top:14px;left:14px;z-index:5;display:inline-flex;align-items:center;gap:5px;
+ min-height:38px;padding:7px 15px;border-radius:999px;color:#fff;font-family:Inter,"Hind Siliguri",sans-serif;
+ font-size:1.02rem;font-weight:900;letter-spacing:.02em;line-height:1;
+ background:linear-gradient(135deg,#dc2626,#7f1d1d);border:1px solid rgba(255,255,255,.65);
+ box-shadow:0 10px 24px rgba(153,27,27,.34),inset 0 1px 0 rgba(255,255,255,.5)}
+.donor-card .donor-main{padding-top:64px}
+.donor-card .online-pill{position:absolute;top:18px;right:16px;z-index:5}
+.leader-card{padding-top:64px;overflow:hidden;border-radius:24px}
+.leader-card .donor-group-corner{top:14px;left:14px}
+.modal{position:relative}
+.modal-group-corner{top:18px;left:20px}
+.modal-profile-hero{margin-top:46px}
+@media(max-width:560px){
+ .donor-group-corner{top:12px;left:12px;min-height:36px;padding:6px 13px;font-size:.98rem}
+ .donor-card .donor-main{padding-top:60px}
+ .donor-card .online-pill{top:15px;right:12px}
+ .leader-card{padding-top:60px}
+ .modal-group-corner{top:16px;left:16px}
+}
+
+/* emergency request card */
+.req-card.emergency-card{position:relative;isolation:isolate;overflow:hidden;border-radius:26px;
+ border:1px solid rgba(254,202,202,.7);
+ background:radial-gradient(circle at 92% -8%,rgba(251,191,36,.18),transparent 40%),radial-gradient(circle at 0 112%,rgba(220,38,38,.10),transparent 44%),linear-gradient(155deg,rgba(255,255,255,.98),rgba(255,241,242,.90) 54%,rgba(255,255,255,.96));
+ box-shadow:0 18px 42px rgba(127,29,29,.15),inset 0 1px 0 #fff;
+ transition:transform .15s,box-shadow .15s}
+.req-card.emergency-card::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;z-index:4;pointer-events:none;
+ background:conic-gradient(from var(--ah-angle),rgba(220,38,38,.10) 0deg,rgba(220,38,38,.10) 195deg,#f59e0b 255deg,#fff7ed 290deg,#dc2626 325deg,rgba(220,38,38,.10) 360deg);
+ -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;
+ mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude;
+ animation:ah-light-spin 4.8s linear infinite;opacity:.98}
+.req-card.emergency-card.normal-priority::before{animation-duration:7.5s;opacity:.72}
+.req-card.emergency-card:nth-child(3n+2)::before{animation-delay:-1.6s}
+.req-card.emergency-card:nth-child(3n)::before{animation-delay:-3.2s}
+.req-card.emergency-card:hover{transform:translateY(-4px);box-shadow:0 28px 58px rgba(127,29,29,.22),0 0 0 1px rgba(245,158,11,.20),inset 0 1px 0 #fff}
+.req-card.emergency-card:hover::before{animation-duration:2.6s;opacity:1}
+.emergency-card .req-band{position:relative;z-index:1;align-items:flex-start;gap:15px;padding:20px 20px 17px;
+ background:radial-gradient(circle at 92% -30%,rgba(255,255,255,.42),transparent 38%),radial-gradient(circle at 4% 130%,rgba(251,191,36,.40),transparent 40%),linear-gradient(120deg,#450a0a,#991b1b 54%,#dc2626);
+ border-bottom:1px solid rgba(255,255,255,.35);color:#fff}
+.emergency-card .group-badge{width:64px;height:64px;border-radius:19px;font-size:1.38rem;font-weight:900;
+ background:linear-gradient(145deg,rgba(255,255,255,.24),rgba(255,255,255,.08));border:1px solid rgba(255,255,255,.55);
+ box-shadow:0 12px 26px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.6);backdrop-filter:blur(10px)}
+.emergency-card .group-badge.rare{outline:2px solid #fbbf24;outline-offset:2px}
+.emergency-card .req-title{flex:1;min-width:0}
+.emergency-card .req-kicker{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.82rem;font-weight:800;color:#fecaca;margin-bottom:5px}
+.emergency-card .req-band h3{font-size:1.18rem;line-height:1.35;color:#fff;overflow-wrap:anywhere}
+.emergency-card .req-place{color:#fee2e2;margin-top:4px}
+.emergency-card .pulse{margin-top:10px;background:#fff;box-shadow:0 0 0 5px rgba(255,255,255,.18)}
+.emergency-card .req-body{position:relative;z-index:1;padding:17px 20px 20px;gap:13px}
+.req-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.req-info{background:linear-gradient(160deg,rgba(255,255,255,.94),rgba(254,242,242,.78));border:1px solid rgba(254,202,202,.9);
+ border-radius:16px;padding:11px 13px;min-width:0;box-shadow:inset 0 1px 0 #fff}
+.req-info span{display:block;font-size:.78rem;font-weight:700;color:var(--muted);margin-bottom:3px}
+.req-info b{display:block;font-size:.98rem;line-height:1.4;color:#7f1d1d;overflow-wrap:anywhere}
+.req-info small{display:block;color:var(--muted);font-weight:600;margin-top:2px}
+.req-note{margin:0;color:var(--muted);background:rgba(255,251,235,.75);border:1px solid #fde68a;border-radius:13px;padding:10px 13px}
+.req-contact{display:flex;flex-direction:column;gap:2px;background:rgba(255,255,255,.72);border:1px dashed rgba(153,27,27,.28);
+ border-radius:15px;padding:11px 14px}
+.req-contact span{font-size:.78rem;font-weight:700;color:var(--muted)}
+.req-contact b{overflow-wrap:anywhere}
+.req-contact small{color:var(--muted);font-weight:600}
+.emergency-card .req-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-top:4px}
+.emergency-card .req-actions .btn,.emergency-card .req-actions .text-link{min-height:48px;border-radius:14px;font-weight:800}
+.emergency-card .req-actions .btn-red{background:linear-gradient(135deg,#dc2626,#7f1d1d);box-shadow:0 12px 24px rgba(153,27,27,.28),inset 0 1px 0 rgba(255,255,255,.35)}
+.emergency-card .req-actions .btn-em{box-shadow:0 12px 24px rgba(5,150,105,.22)}
+.emergency-card .req-actions .btn-soft{background:rgba(255,255,255,.78);border:1px solid rgba(229,231,235,.95)}
+.emergency-card .req-secondary{border:1px solid var(--line);background:rgba(255,255,255,.62);color:var(--muted)}
+.emergency-card .req-close{color:var(--red-dark)}
+@media(max-width:700px){
+ .req-card.emergency-card{box-shadow:0 12px 30px rgba(127,29,29,.14),inset 0 1px 0 #fff}
+ .req-card.emergency-card::before{animation-duration:8s;padding:1.5px}
+ .req-card.emergency-card:hover{transform:none}
+ .emergency-card .req-band{padding:17px 16px 15px;gap:12px}
+ .emergency-card .group-badge{width:56px;height:56px;border-radius:17px;font-size:1.22rem}
+ .emergency-card .req-band h3{font-size:1.08rem}
+ .emergency-card .req-body{padding:15px 16px 17px}
+ .req-info{padding:10px 11px}
+ .req-info b{font-size:.92rem}
+}
+@media(max-width:380px){
+ .req-info-grid{grid-template-columns:1fr}
+ .emergency-card .req-actions{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+ .req-card.emergency-card::before{animation:none;background:linear-gradient(135deg,rgba(220,38,38,.6),rgba(245,158,11,.6),rgba(255,255,255,.75))}
+ .req-card.emergency-card:hover{transform:none}
+ .emergency-card .pulse{animation:none}
+}
+
+/* donor name one-line header fix */
+.donor-card .donor-main{padding-top:56px}
+.donor-card .donor-head{flex-wrap:nowrap;align-items:center}
+.donor-card .donor-name{min-width:0;overflow:hidden;padding-top:0}
+.donor-card .donor-name h3{flex-wrap:nowrap;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+ font-size:clamp(1.02rem,4.6vw,1.24rem);line-height:1.3;max-width:100%}
+.donor-card .donor-name h3 svg,.donor-card .donor-name h3 .verified{flex:none}
+.donor-card .donor-loc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.donor-card .donor-loc span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:560px){
+ .donor-card .donor-main{padding-top:54px}
+ .donor-card .donor-head{gap:12px}
+ .donor-card .donor-photo{width:72px;height:72px}
+ .donor-card .donor-name h3{font-size:clamp(.98rem,5vw,1.12rem)}
+}
+.donor-card>.online-pill{position:absolute!important;top:18px;right:16px;z-index:6}
+.donor-card .donor-photo{width:82px;height:82px}
+@media(max-width:560px){.donor-card>.online-pill{top:15px;right:12px}.donor-card .donor-photo{width:70px;height:70px}}
