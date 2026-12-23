@@ -49,7 +49,10 @@ h1{font-size:1.55rem;margin:4px 0 14px}
 .pill.amber{background:var(--amber-soft);color:var(--amber)}
 .pill.grey{background:var(--bg);color:var(--muted)}
 .pill.admin{background:#1f2937;color:#fbbf24;border:1px solid #f59e0b}
-.pills{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.pills{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px;align-items:center}
+.badge-chip{display:inline-flex;flex:none}
+.badge-img{height:82px;width:auto;display:block;filter:drop-shadow(0 3px 6px rgba(0,0,0,.18))}
+@media(max-width:560px){.badge-img{height:68px}}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
 .stat{background:var(--bg);border-radius:12px;padding:12px 8px;text-align:center;min-width:0}
 .stat b{display:block;font-size:1.02rem;line-height:1.35;overflow-wrap:anywhere}
@@ -196,17 +199,17 @@ function options(list,sel){
     return "<option"+(x===sel?" selected":"")+">"+esc(x)+"</option>";}).join("");
 }
 var BADGE_TIERS=[
- {min:50,label:"👑 Ultimate Lifesaver",cls:"amber"},
- {min:45,label:"❤️ Humanity Hero",cls:"red"},
- {min:40,label:"🔥 Legendary Donor",cls:"amber"},
- {min:35,label:"🌟 Blood Guardian",cls:"amber"},
- {min:30,label:"👑 Elite Lifesaver",cls:"amber"},
- {min:25,label:"🏆 Diamond Donor",cls:"amber"},
- {min:20,label:"💎 Platinum Donor",cls:"amber"},
- {min:15,label:"🥇 Gold Donor",cls:"amber"},
- {min:10,label:"🥈 Silver Donor",cls:"grey"},
- {min:5,label:"🥉 Bronze Donor",cls:"amber"},
- {min:1,label:"🩸 First Drop",cls:"red"}
+ {min:50,label:"Ultimate Lifesaver",img:"ultimate-lifesaver",range:"50+ donations",cls:""},
+ {min:45,label:"Humanity Hero",img:"humanity-hero",range:"45–49 donations",cls:""},
+ {min:40,label:"Legendary Donor",img:"legendary-donor",range:"40–44 donations",cls:""},
+ {min:35,label:"Blood Guardian",img:"blood-guardian",range:"35–39 donations",cls:""},
+ {min:30,label:"Elite Lifesaver",img:"elite-lifesaver",range:"30–34 donations",cls:""},
+ {min:25,label:"Diamond Donor",img:"diamond-donor",range:"25–29 donations",cls:""},
+ {min:20,label:"Platinum Donor",img:"platinum-donor",range:"20–24 donations",cls:""},
+ {min:15,label:"Gold Donor",img:"gold-donor",range:"15–19 donations",cls:""},
+ {min:10,label:"Silver Donor",img:"silver-donor",range:"10–14 donations",cls:""},
+ {min:5,label:"Bronze Donor",img:"bronze-donor",range:"5–9 donations",cls:""},
+ {min:1,label:"First Drop",img:"first-drop",range:"1–4 donations",cls:""}
 ];
 function badge(total,verified){
  if(!verified)return null;
@@ -220,16 +223,31 @@ function badges(total,verified){
  total=parseInt(total,10)||0;
  return BADGE_TIERS.filter(function(t){return total>=t.min;}).reverse();
 }
+function badgeImg(img,label,range){
+ return '<span class="badge-chip" title="'+label+(range?" · "+range:"")+'"><img class="badge-img" src="../assets/badges/'+img+'.png" alt="'+label+' badge" loading="lazy"></span>';
+}
 function badgePills(total,verified){
- return badges(total,verified).map(function(t){
-  return '<span class="pill '+t.cls+'">'+t.label+'</span>';}).join("");
+ return badges(total,verified).map(function(t){return badgeImg(t.img,t.label,t.range);}).join("");
+}
+var SPECIAL_BADGES={
+ "emergency-responder":{label:"Emergency Responder",img:"emergency-responder"},
+ "community-hero":{label:"Community Hero",img:"community-hero"},
+ "hope-giver":{label:"Hope Giver",img:"hope-giver"},
+ "blood-donation-champion":{label:"Blood Donation Champion",img:"blood-donation-champion"}
+};
+function specialBadgePills(){
+ if(!d.verified)return "";
+ var list=d.specialBadges||d.special_badges||[];
+ if(typeof list==="string")list=list.split(",");
+ return list.map(function(k){k=String(k).trim();var b=SPECIAL_BADGES[k];
+  return b?badgeImg(b.img,b.label,"Special Badge"):"";}).join("");
 }
 /* Admin badge: DB flag or owner mobile fallback; alongside earned badges */
 var ADMIN_MOBILES=["01324001227"];
 function adminPill(){
  var ph=String(phone||d.phone||d.mobile||"").replace(/[\s-]/g,"");
  return (d.isAdmin||d.is_admin||ADMIN_MOBILES.indexOf(ph)>-1)
-  ?'<span class="pill admin" title="AH Blood Connect Admin">🛡️ Admin</span>':"";
+  ?badgeImg("admin","Admin","AH Blood Connect Admin"):"";
 }
 function nextBadge(total){
  total=parseInt(total,10)||0;
@@ -260,7 +278,7 @@ function render(editOpen,saved){
   '<div class="pills"><span class="pill '+a[1]+'">'+a[0]+"</span>"+
   (d.verified?'<span class="pill green">যাচাইকৃত</span>'
              :'<span class="pill amber">যাচাই বাকি</span>')+
-  adminPill()+bdgPills+
+  adminPill()+specialBadgePills()+bdgPills+
   (d.platelet?'<span class="pill red">প্লাটিলেট দিতে আগ্রহী</span>':"")+"</div>"+
   (isReceiver?"":'<div class="stats">'+
     '<div class="stat"><b>'+(total>0?bn(total)+" বার":"এর আগে দেই নাই")+'</b><small>মোট রক্তদান</small></div>'+
