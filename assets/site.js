@@ -321,8 +321,8 @@ function donorCard(d){
    (d.verified?'<span class="pill green">যাচাইকৃত</span>':'<span class="pill">যাচাই হয়নি</span>')+
    '<span class="pill '+availabilityOf(d).cls+'">'+availabilityOf(d).label+'</span>'+
    (d.demo?'<span class="pill demo-pill">Demo</span>':"")+
-   (d.platelet?'<span class="pill em">প্লাটিলেট দিতে প্রস্তুত</span>':"")+
-   adminPill(d)+specialBadgePills(d)+badgePills(d.total,d.verified)+'</div>'+
+   (d.platelet?'<span class="pill em">প্লাটিলেট দিতে প্রস্তুত</span>':"")+'</div>'+
+  ((adminPill(d)+specialBadgePills(d)+badgePills(d.total,d.verified))?'<div class="badge-shelf" aria-label="সম্মাননা ব্যাজ">'+adminPill(d)+specialBadgePills(d)+badgePills(d.total,d.verified)+'</div>':"")+
   (d.note?'<p class="meta" style="margin:0">“'+esc(d.note)+'”</p>':"")+
   '<div class="card-actions">'+contact+
    '<button class="btn btn-soft btn-sm" data-profile="'+d.id+'">প্রোফাইল</button>'+
