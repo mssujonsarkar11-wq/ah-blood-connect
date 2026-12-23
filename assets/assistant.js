@@ -4,8 +4,8 @@
 (function(){
 "use strict";
 var DISTRICTS_BN=["রংপুর","দিনাজপুর","কুড়িগ্রাম","গাইবান্ধা","নীলফামারী","লালমনিরহাট","ঠাকুরগাঁও","পঞ্চগড়"];
-var DISTRICTS_EN={rangpur:"রংপুর",rongpur:"রংপুর",dinajpur:"দিনাজপুর",kurigram:"কুড়িগ্রাম",gaibandha:"গাইবান্ধা",gaybandha:"গাইবান্ধা",gaibanda:"গাইবান্ধা",nilphamari:"নীলফামারী",nilfamari:"নীলফামারী",lalmonirhat:"লালমনিরহাট",lalmonirhaat:"লালমনিরহাট",thakurgaon:"ঠাকুরগাঁও",takurgaon:"ঠাকুরগাঁও",panchagarh:"পঞ্চগড়",panchagor:"পঞ্চগড়",ponchogor:"পঞ্চগড়"};
-var UPAZILAS_EN={mithapukur:"মিঠাপুকুর",gangachara:"গঙ্গাচড়া",taraganj:"তারাগঞ্জ",badarganj:"বদরগঞ্জ",pirganj:"পীরগঞ্জ",kaunia:"কাউনিয়া",pirgacha:"পীরগাছা",biral:"বিরল",parbatipur:"পার্বতীপুর",fulbari:"ফুলবাড়ী",nageshwari:"নাগেশ্বরী",ulipur:"উলিপুর",palashbari:"পলাশবাড়ী",gobindaganj:"গোবিন্দগঞ্জ",saidpur:"সৈয়দপুর",jaldhaka:"জলঢাকা",domar:"ডোমার",patgram:"পাটগ্রাম",kaliganj:"কালীগঞ্জ",boda:"বোদা",debiganj:"দেবীগঞ্জ",tetulia:"তেঁতুলিয়া",ranisankail:"রানীশংকৈল"};
+var DISTRICTS_EN={rangpur:"রংপুর",rongpur:"রংপুর",dinajpur:"দিনাজপুর",kurigram:"কুড়িগ্রাম",gaibandha:"গাইবান্ধা",gaybandha:"গাইবান্ধা",gaibanda:"গাইবান্ধা",nilphamari:"নীলফামারী",nilfamari:"নীলফামারী",lalmonirhat:"লালমনিরহাট",lalmonirhaat:"লালমনিরহাট",thakurgaon:"ঠাকুরগাঁও",takurgaon:"ঠাকুরগাঁও",panchagarh:"পঞ্চগড়",panchagor:"পঞ্চগড়",ponchogor:"পঞ্চগড়",rngpur:"রংপুর",rngpr:"রংপুর",dnjpur:"দিনাজপুর",dnjpr:"দিনাজপুর",krgrm:"কুড়িগ্রাম",kurigrm:"কুড়িগ্রাম",gibndha:"গাইবান্ধা",gbndha:"গাইবান্ধা",nilphmri:"নীলফামারী",nlphmri:"নীলফামারী",llmnirht:"লালমনিরহাট",lmnirhat:"লালমনিরহাট",thkrgn:"ঠাকুরগাঁও",thakurgao:"ঠাকুরগাঁও",pnchgrh:"পঞ্চগড়",panchagr:"পঞ্চগড়"};
+var UPAZILAS_EN={mithapukur:"মিঠাপুকুর",gangachara:"গঙ্গাচড়া",taraganj:"তারাগঞ্জ",badarganj:"বদরগঞ্জ",pirganj:"পীরগঞ্জ",kaunia:"কাউনিয়া",pirgacha:"পীরগাছা",biral:"বিরল",parbatipur:"পার্বতীপুর",fulbari:"ফুলবাড়ী",nageshwari:"নাগেশ্বরী",ulipur:"উলিপুর",palashbari:"পলাশবাড়ী",gobindaganj:"গোবিন্দগঞ্জ",saidpur:"সৈয়দপুর",jaldhaka:"জলঢাকা",domar:"ডোমার",patgram:"পাটগ্রাম",kaliganj:"কালীগঞ্জ",boda:"বোদা",debiganj:"দেবীগঞ্জ",tetulia:"তেঁতুলিয়া",ranisankail:"রানীশংকৈল",mithapukr:"মিঠাপুকুর",mthpkr:"মিঠাপুকুর",gngachara:"গঙ্গাচড়া",taragnj:"তারাগঞ্জ",badargnj:"বদরগঞ্জ",pirgnj:"পীরগঞ্জ",kauniya:"কাউনিয়া",pirgcha:"পীরগাছা",parbtipur:"পার্বতীপুর",fulbri:"ফুলবাড়ী",nageswari:"নাগেশ্বরী",ulipor:"উলিপুর",palasbari:"পলাশবাড়ী",gobindagnj:"গোবিন্দগঞ্জ",saidpor:"সৈয়দপুর",jaldhka:"জলঢাকা",patgrm:"পাটগ্রাম",kalignj:"কালীগঞ্জ",debignj:"দেবীগঞ্জ",tetuliya:"তেঁতুলিয়া",ranisankil:"রানীশংকৈল"};
 var DISTRICT_UPAZILAS={
  "রংপুর":["রংপুর সদর","গঙ্গাচড়া","তারাগঞ্জ","বদরগঞ্জ","মিঠাপুকুর","পীরগঞ্জ","কাউনিয়া","পীরগাছা"],
  "দিনাজপুর":["দিনাজপুর সদর","বিরল","বোচাগঞ্জ","কাহারোল","বীরগঞ্জ","খানসামা","চিরিরবন্দর","পার্বতীপুর","ফুলবাড়ী","হাকিমপুর","নবাবগঞ্জ","বিরামপুর","ঘোড়াঘাট"],
@@ -22,13 +22,13 @@ var BADGES="🩸 First Drop (১–৪ বার)\n🥉 Bronze Donor (৫–৯)
 function bnNum(s){return String(s).replace(/[০-৯]/g,function(d){return "০১২৩৪৫৬৭৮৯".indexOf(d);});}
 function parseGroup(t){
  var s=bnNum(t).toLowerCase();
- var m=s.match(/(?:^|[^a-z])(ab|a|b|o)\s*(\+|-|positive|posetive|posetiv|pozitive|negative|negetive|negativ|pos|neg)(?![a-z])/);
- if(m)return m[1].toUpperCase()+(m[2]==="+"||m[2].indexOf("pos")===0?"+":"-");
+ var m=s.match(/(?:^|[^a-z0])(ab|a|b|o|0)\s*(\+|-|positive|posetive|posetiv|pozitive|positiv|pstv|psitiv|postive|negative|negetive|negativ|negetiv|ngtv|negitive|pos|neg)(?![a-z])/);
+ if(m)return (m[1]==="0"?"O":m[1].toUpperCase())+((m[2]==="+"||/^(pos|pstv|psitiv)/.test(m[2]))?"+":"-");
  var bnMap=[["এবি","AB"],["ও","O"],["এ","A"],["বি","B"]];
  for(var i=0;i<bnMap.length;i++){
-   var re=new RegExp(bnMap[i][0]+"\\s*(পজিটিভ|নেগেটিভ|\\+|-)");
+   var re=new RegExp(bnMap[i][0]+"\\s*(পজিটিভ|পজিটিপ|পজিটিব|নেগেটিভ|নেগেটিপ|নেগেটিব|\\+|-)");
    var mm=s.match(re);
-   if(mm)return bnMap[i][1]+(mm[1]==="পজিটিভ"||mm[1]==="+"?"+":"-");
+   if(mm)return bnMap[i][1]+(mm[1].indexOf("পজি")===0||mm[1]==="+"?"+":"-");
  }
  return "";
 }
@@ -38,6 +38,10 @@ function parseDistrict(t){
  for(var k in DISTRICTS_EN)if(s.indexOf(k)>-1)return DISTRICTS_EN[k];
  var toks=wordTokens(t);
  for(var j=0;j<toks.length;j++){
+  if(DISTRICTS_EN[toks[j]])return DISTRICTS_EN[toks[j]];
+  var skd=skeleton(toks[j]),dhits={};
+  for(var kk in DISTRICTS_EN)if(skeleton(kk)===skd&&kk[0]===toks[j][0])dhits[DISTRICTS_EN[kk]]=1;
+  var dk=Object.keys(dhits);if(dk.length===1&&skd.length>=3)return dk[0];
   for(var k2 in DISTRICTS_EN)if(fuzzyTokenMatch(toks[j],k2))return DISTRICTS_EN[k2];
   for(var b=0;b<DISTRICTS_BN.length;b++)if(fuzzyTokenMatch(toks[j],DISTRICTS_BN[b]))return DISTRICTS_BN[b];
  }
@@ -49,6 +53,13 @@ function parseUpazila(t){
  for(var i=0;i<all.length;i++)if(t.indexOf(all[i])>-1)return all[i];
  var s=t.toLowerCase();
  for(var k in UPAZILAS_EN)if(s.indexOf(k)>-1)return UPAZILAS_EN[k];
+ var utoks=wordTokens(t);
+ for(var uj=0;uj<utoks.length;uj++){
+  var sku=skeleton(utoks[uj]),uhits={};
+  for(var uk in UPAZILAS_EN)if(skeleton(uk)===sku&&uk[0]===utoks[uj][0])uhits[UPAZILAS_EN[uk]]=1;
+  var ukk=Object.keys(uhits);if(ukk.length===1&&sku.length>=3)return ukk[0];
+  for(var uk2 in UPAZILAS_EN)if(fuzzyTokenMatch(utoks[uj],uk2))return UPAZILAS_EN[uk2];
+ }
  var sadar={rangpur:"রংপুর সদর",dinajpur:"দিনাজপুর সদর",kurigram:"কুড়িগ্রাম সদর",gaibandha:"গাইবান্ধা সদর",nilphamari:"নীলফামারী সদর",lalmonirhat:"লালমনিরহাট সদর",thakurgaon:"ঠাকুরগাঁও সদর",panchagarh:"পঞ্চগড় সদর"};
  if(/sadar|sodor|সদর/.test(s))for(var d in sadar)if(s.indexOf(d)>-1)return sadar[d];
  return "";}
@@ -81,25 +92,25 @@ function fuzzyTokenMatch(tok,word){
  return editDist(tok,word)<=max;
 }
 var CANON={
- rokto:["rokto","roktho","roktto","rakto","raktto","rocto","রক্ত","রকত"],
- blood:["blood","blod","bloood","blud"],
- lagbe:["lagbe","lagbee","lagbo","lagba","lagbey","লাগবে","লাগব"],
- dorkar:["dorkar","dorker","darcar","দরকার"],
- bag:["bag","bags","baag","ব্যাগ","বেগ"],
- joruri:["joruri","jururi","jorori","joruree","urgent","argent","জরুরি","জরুরী"],
- registration:["registration","rejistration","registation","regestration","rejistation","রেজিস্ট্রেশন","রেজিষ্ট্রেশন"],
- donor:["donor","donar","doner","donour","রক্তদাতা"],
+ rokto:["rokto","roktho","roktto","rakto","raktto","rocto","rkto","rokta","রক্ত","রকত","রক্ট"],
+ blood:["blood","blod","bloood","blud","bld","bloo"],
+ lagbe:["lagbe","lagbee","lagbo","lagba","lagbey","lgbe","lgbee","lagb","lgb","lage","লাগবে","লাগব","লাগবো"],
+ dorkar:["dorkar","dorker","darcar","drkar","dorkr","দরকার"],
+ bag:["bag","bags","baag","beg","begs","bg","byag","bagg","ব্যাগ","বেগ","ব্যাগের"],
+ joruri:["joruri","jururi","jorori","joruree","jruri","jorri","urgent","argent","urgnt","জরুরি","জরুরী","জরুর"],
+ registration:["registration","rejistration","registation","regestration","rejistation","rgistration","regstration","rejistreson","registreson","রেজিস্ট্রেশন","রেজিষ্ট্রেশন","রেজিস্টেশন"],
+ donor:["donor","donar","doner","donour","dnr","donr","রক্তদাতা","রক্ত দাতা"],
  tarikh:["tarikh","taric","tarik","tarekh","তারিখ","তারিক"],
  agamikal:["agamikal","agamikaal","agamikale","আগামীকাল","আগামিকাল","আগামিকালকে"],
  ajke:["ajke","ajkei","ajoi","ajkey","আজকে","আজই","আজ"],
  kalke:["kalke","কালকে"],
- hospital:["hospital","haspatal","hospitel","হাসপাতাল"],
+ hospital:["hospital","haspatal","hospitel","hsptal","hospita","হাসপাতাল","হাসপাতল"],
  operation:["operation","oparetion","opareson","অপারেশন"],
  sizar:["sizar","sijar","cesarean","caesarean","সিজার"],
  platelet:["platelet","pletlet","platilet","platelate","প্লাটিলেট"],
  profile:["profile","profaile","profil","প্রোফাইল"],
- login:["login","logine","লগইন"],
- password:["password","passward","pasword","পাসওয়ার্ড"],
+ login:["login","logine","lgin","logn","লগইন","লগ ইন"],
+ password:["password","passward","pasword","psword","passwrd","পাসওয়ার্ড","পাসওয়ার্ড"],
  district:["district","distric","জেলা"],
  upazila:["upazila","upojila","উপজেলা"],
  mohila:["mohila","mahila","মহিলা"],
@@ -114,21 +125,79 @@ var CANON={
  cancer:["cancer","canser","ক্যান্সার"],
  volunteer:["volunteer","volentiar","স্বেচ্ছাসেবী"],
  coordinator:["coordinator","cordinator","সমন্বয়ক"],
- badge:["badge","bej","ব্যাজ"],
+ badge:["badge","bej","badege","badg","ব্যাজ","বেজ"],
  poster:["poster","postar","পোস্টার"],
- otp:["otp","ওটিপি"]
+ otp:["otp","ওটিপি","ও টি পি"],
+ chai:["chai","chii","chi","চাই","চায়"],
+ dibo:["dibo","dbo","dibo.","দিবো","দেবো","দিব"],
+ parbo:["parbo","prbo","parbu","parbe","parben","parbi","পারবো","পারব","পারবেন"],
+ dite:["dite","deta","dite.","দিতে"],
+ hobo:["hobo","hbo","হবো","হব"],
+ korbo:["korbo","krbo","korben","করবো","করব"],
+ kivabe:["kivabe","kivbe","kbhabe","কীভাবে","কিভাবে","কেমনে","kemne","kmne"],
+ keno:["keno","kno","কেন","কেনো"],
+ kemon:["kemon","kmn","কেমন"],
+ sob:["sob","sb","shob","সব"],
+ acho:["acho","aco","আছো","আছ"],
+ khujbo:["khujbo","khuj","khuje","khujun","খুঁজবো","খুঁজে","খুজ"],
+ pabo:["pabo","pbo","পাবো","পাব"],
+ ase:["ase","ashe","আসে"],
+ jabe:["jabe","jbe","যাবে"],
+ boyos:["boyos","byos","boyes","bayosh","boyosh","bys","বয়স","বয়স"],
+ ojon:["ojon","ojn","ওজন"],
+ ajke2:["aj","আজ"],
+ kal:["kal","কাল"],
+ din:["din","দিন"],
+ ha:["ha","haa","hae","ho","হ্যাঁ","হ্যা","হুম"],
+ na:["na","না","nah"],
+ confirm:["confirm","confrm","cnfrm","cnfirm","নিশ্চিত"],
+ submit:["submit","sbmit","ssubmit","সাবমিট"],
+ edit:["edit","edt","এডিট"],
+ cancel:["cancel","cncl","cansel","বাতিল","batil","btl"],
+ bodlao:["bodlao","bodlabo","বদলাও","বদলাবো"],
+ bad:["bad","বাদ"],
+ dao:["dao","দাও"],
+ din2:["din","দিন"],
+ male:["male","ml","পুরুষ","ছেলে","chele","chle"],
+ female:["female","fml","মহিলা","নারী","মেয়ে","mohila","meye","mye"],
+ group:["group","grp","গ্রুপ"],
+ district2:["jela","জেলা"],
+ upazila2:["upojela","উপজেলা"],
+ rogi:["rogi","rogir","রোগী","রোগীর"],
+ sizar2:["sijar","সিজার"],
+ operation2:["opareson","অপারেশন"],
+ somossa:["somossa","somosya","সমস্যা"],
+ number:["number","nmbr","নম্বর","নাম্বার"],
+ mobile:["mobile","mbl","মোবাইল"],
+ name:["name","nam","নাম"],
+ thikana:["thikana","ঠিকানা"],
+ verified:["verified","verifide","ভেরিফাইড","যাচাইকৃত"],
+ jachai:["jachai","যাচাই"],
+ sommanona:["sommanona","সম্মাননা"],
+ eligibility:["eligibility","eligible","যোগ্যতা","joggota"]
 };
 var CANON_REV={};
 Object.keys(CANON).forEach(function(k){CANON[k].forEach(function(v){CANON_REV[v]=k;});});
-var CANON_STOP={diner:1,dine:1,moddhe:1,maddhe:1,donation:1,donate:1,needed:1,need:1,patient:1,rogir:1,rogi:1};
+var CANON_STOP={diner:1,dine:1,bela:1,bale:1,kalo:1,ajob:1,bagane:1,moddhe:1,maddhe:1,donation:1,donate:1,needed:1,need:1,patient:1,rogir:1,rogi:1};
+function skeleton(w){return String(w).replace(/[aeiou]/g,"").replace(/(.)\1+/g,"$1");}
 function canonicalToken(tok){
  if(CANON_STOP[tok])return tok;
  if(CANON_REV[tok])return CANON_REV[tok];
- if(tok.length<5)return tok;
- var best="",bestD=99;
+ /* dropped-vowel forms: lgbe->lagbe, dbo->dibo, prbo->parbo, dnr->donor.
+    Only when the consonant skeleton matches exactly one concept. */
+ if(/^[a-z]{2,}$/.test(tok)){
+  var sk=skeleton(tok),hits={};
+  Object.keys(CANON).forEach(function(k){CANON[k].forEach(function(v){
+   if(/^[a-z]+$/.test(v)&&skeleton(v)===sk&&v[0]===tok[0])hits[k]=1;});});
+  var hk=Object.keys(hits);
+  if(hk.length===1&&sk.length>=3)return hk[0];
+ }
+ if(tok.length<4)return tok;
+ var best="",bestD=99,ties=0;
  Object.keys(CANON).forEach(function(k){CANON[k].forEach(function(v){
-  if(fuzzyTokenMatch(tok,v)){var d=editDist(tok,v);if(d<bestD){bestD=d;best=k;}}});});
- return best||tok;
+  if(fuzzyTokenMatch(tok,v)){var d=editDist(tok,v);
+   if(d<bestD){bestD=d;best=k;ties=1;}else if(d===bestD&&best!==k)ties++;}});});
+ return (best&&ties===1)?best:tok;
 }
 /* Canonicalize key flow/intent words token by token; other text (names,
    hospital names) is preserved in the original string elsewhere. */
@@ -138,7 +207,7 @@ function canonicalize(t){
 
 function parseAge(low){
  var s=bnNum(low);
- var m=s.match(/(?:বয়স|বয়স|byos|boyos|boyes|bayosh|boyosh|age)\D{0,12}?(\d{1,3})/);
+ var m=s.match(/(?:বয়স|বয়স|boyos|age)\D{0,12}?(\d{1,3})/);
  if(m)return parseInt(m[1],10);
  m=s.match(/(\d{1,3})\s*(?:বছর|bosor|bochor|bochhor|years?|yrs?)\b/);
  if(m)return parseInt(m[1],10);
@@ -161,13 +230,13 @@ function parse(text){
  var age=parseAge(low), weight=parseWeight(low);
  var intent="unknown";
  var bloodWord=has(low,["রক্ত","rokto","roktho","raktto","blood","dan kor","দান কর"]);
- var canGive=has(low,["দিতে পার","dite par","deta par","dite parbo","parbo","parbu","parbe","parben","parbi","pari ki","parbo ki","parbona","parbo na","donate korte par","dan korte par","দান করতে পার","can i donate","can donate"]);
- var wantGive=has(low,["দিতে চাই","dite chai","deta chai","donate korte chai","dan korte chai","দান করতে চাই","donor hobo","donor hote chai","দাতা হব","দাতা হতে","data hobo","data hote chai"]);
+ var canGive=has(low,["দিতে পার","dite parbo","parbo","pari ki","parbo ki","parbona","parbo na","donate korte par","can i donate","can donate"]);
+ var wantGive=has(low,["দিতে চাই","dite chai","donate korte chai","দান করতে চাই","donor hobo","donor hote chai","দাতা হব","দাতা হতে","data hobo","data hote chai","rokto dibo","রক্ত দিবো","রক্ত দেবো"]);
  var eligWord=has(low,["যোগ্যতা","joggota","joggo","eligible","eligibility","বয়স","বয়স","byos","boyos","boyes","bayosh","boyosh","ওজন","ojon","weight","কতদিন পর","কত দিন পর","koto din por","koydin por","koto mas por","কত মাস পর","আবার দিতে","abar dite","abar rokto","gap","interval","শেষ রক্ত","shesh rokto","last rokto","last donation","কবে আবার","kobe abar"]);
  var formFill=has(low,["form fill","ফর্ম পূরণ","form puron","form ta puron","form fillup","fill kore dao","fill kore din","puron kore dao","puron kore din","পূরণ করে দাও","পূরণ করে দিন"]);
  var regWord=has(low,["রেজিস্ট্রেশন","register","registration","rejistration","যুক্ত হ","jukto ho","jogdan","সাইন আপ","signup","sign up","নিবন্ধন","nibondhon","account khul","অ্যাকাউন্ট খুল"]);
  var reqWord=has(low,["অনুরোধ","onurodh","emergency","request","রোগীর জন্য","rogir jonno","হাসপাতালে লাগবে","hospital e lagbe","hospitale lagbe"]);
- var needWord=has(low,["রক্ত লাগবে","rokto lagbe","blood lagbe","রক্ত দরকার","rokto dorkar","blood dorkar","platelet lagbe","প্লাটিলেট লাগবে","lagbe","লাগবে","dorkar","দরকার"]);
+ var needWord=has(low,["রক্ত লাগবে","rokto lagbe","blood lagbe","রক্ত দরকার","rokto dorkar","blood dorkar","platelet lagbe","প্লাটিলেট লাগবে","lagbe","লাগবে","dorkar","দরকার","rokto chai","রক্ত চাই","blood chai"]);
  var howWord=has(low,["কীভাবে","কিভাবে","kivabe","কী করব","ki korbo","কী করতে","ki korte","how"]);
  var kb=kbMatch(low);
  /* 1) explicit form-filling first: "registration form puron korun",
@@ -176,6 +245,8 @@ function parse(text){
  if(formFill&&regWord)intent="register";
  else if(formFill&&(reqWord||needWord||bloodWord))intent="request";
  else if(parseBags(t)&&needWord)intent="request";
+ else if(needWord&&bloodWord&&!group&&!district&&!canGive&&!wantGive)intent="request";
+ else if(needWord&&!bloodWord&&!group&&!district&&low.split(/\s+/).length<=3)intent="clarify";
  else if(needWord&&(group||district||upazila||parsePhone(t)||has(low,["hospital","হাসপাতাল","sizar","সিজার","operation","অপারেশন","rogir","রোগীর"]))&&!canGive)intent="request";
  else if(wantGive&&!canGive)intent="register";
  /* 2) specific website Q&A before generic intents, so "otp ase na",
@@ -209,7 +280,9 @@ function parse(text){
  else if(has(low,["কীভাবে কাজ","কিভাবে কাজ","kivabe kaj","কী এই","কি এই","ki ei","ওয়েবসাইট","website","সাইট","site","ah blood","আলহেরা","al hera","সম্পর্কে","somporke","about"]))intent="about";
  else if(has(low,["যোগাযোগ","jogajog","contact","অ্যাডমিন","admin","ফোন নম্বর","phone number","নম্বর দাও","number dao","number din"]))intent="contact";
  else if(has(low,["ধন্যবাদ","dhonnobad","thanks","thank"]))intent="thanks";
- else if(has(low,["হাই","হ্যালো","hello","hi","আসসালামু","assalamu","সালাম","salam"]))intent="hello";
+ else if(has(low,["হাই","হ্যালো","hello","hi","আসসালামু","assalamu","সালাম","salam","kemon acho","কেমন আছো","kemon achen"]))intent="hello";
+ else if(has(low,["sob","সব"])||has(low,["keno","কেন"]))intent="clarify";
+ else if(wordTokens(low).some(function(w){return ["rokto","blood","lagbe","donor","registration","joruri","hospital","badge","login","password","otp","profile","chai","dibo","parbo","district","upazila","group","rogi","somossa","number","mobile","verified","jachai","sommanona"].indexOf(w)>-1;}))intent="clarify";
  return {intent:intent,group:group,district:district,upazila:upazila,age:age,weight:weight,text:t};
 }
 
@@ -218,8 +291,8 @@ function cleanVal(v){return String(v||"").replace(/^[\s:：\-–—]+|[\s,;।]+
 function parsePhone(t){var s=bnNum(t).replace(/[\s\-()]/g,"");var m=s.match(/(?:\+?88)?(01[3-9]\d{8})/);return m?m[1]:"";}
 function parseBags(t){
  var s=canonicalize(t);
- var m=s.match(/(\d{1,2})\s*(?:\+)?\s*(?:bag|bags|ব্যাগ)/);if(m)return +m[1]>=5?"5+":String(+m[1]);
- var words=[["এক","1"],["দুই","2"],["দু","2"],["তিন","3"],["চার","4"],["পাঁচ","5+"],["ek","1"],["dui","2"],["du","2"],["tin","3"],["char","4"],["pach","5+"],["panch","5+"]];
+ var m=s.match(/(\d{1,2})\s*(?:\+|ta|টা)?\s*(?:bag|ব্যাগ)/);if(m)return +m[1]>=5?"5+":String(+m[1]);
+ var words=[["এক","1"],["দুই","2"],["দু","2"],["তিন","3"],["চার","4"],["পাঁচ","5+"],["ek","1"],["ekta","1"],["dui","2"],["duita","2"],["du","2"],["tin","3"],["tinta","3"],["char","4"],["charta","4"],["pach","5+"],["panch","5+"],["pachta","5+"]];
  for(var i=0;i<words.length;i++){var re=new RegExp("(^|[^a-z])"+words[i][0]+"\\s*(bag|ব্যাগ)");if(re.test(s))return words[i][1];}
  return "";
 }
@@ -407,8 +480,8 @@ function extractDetails(text,type){
   if(has(low,["উভয়ই","ubhoyi","both","দুটোই","dutoi","duita-i"]))d.role="both";
   else if(has(low,["রক্তগ্রহীতা","roktogrohita","receiver","রোগী হিসেবে","rogi hisebe","grohita"]))d.role="receiver";
   else if(has(low,["রক্তদাতা","roktodata","donor","দাতা হিসেবে","data hisebe"]))d.role="donor";
-  if(has(low,["নারী","মহিলা","মেয়ে","female","mohila","meye"]))d.gender="female";
-  else if(has(low,["পুরুষ","ছেলে","male","purush","chele"]))d.gender="male";
+  if(has(low,["female"]))d.gender="female";
+  else if(has(low,["male"]))d.gender="male";
   d.name=labeled(t,["আমার নাম","নাম","amar nam","nam","name"]);
   if(d.name)d.name=cleanVal(d.name.replace(/(?:\+?88)?01[3-9]\d{8}/g,""));
   if(!d.name){var nm=t.match(/(?:ami|আমি)\s+([A-Za-z\u0980-\u09FF. ]{2,40}?)(?:,|;|।| phone| mobile| number| নম্বর| মোবাইল|$)/i);if(nm&&!/rokto|রক্ত|donor|দাতা/i.test(nm[1]))d.name=cleanVal(nm[1]);}
@@ -500,8 +573,16 @@ function flowSummary(type,data){
 /* ---- submit helpers (pure; mock-tested in node) ---- */
 var DISTRICT_EN_ASST={"রংপুর":"Rangpur","দিনাজপুর":"Dinajpur","কুড়িগ্রাম":"Kurigram","গাইবান্ধা":"Gaibandha","নীলফামারী":"Nilphamari","লালমনিরহাট":"Lalmonirhat","ঠাকুরগাঁও":"Thakurgaon","পঞ্চগড়":"Panchagarh"};
 function isConfirmText(text){
- var bare=bnNum(String(text||"")).toLowerCase().trim().replace(/[।.!?]+$/,"").trim();
- return ["নিশ্চিত","নিশ্চিত করুন","nishchit","nishchit korun","confirm","confirm korun","submit","submit korun","সাবমিট","সাবমিট করুন","হ্যাঁ","ha","yes","করুন","korun","পাঠান","pathan","আবার চেষ্টা করুন","retry"].indexOf(bare)>-1;
+ var bare=canonicalize(String(text||"")).trim().replace(/[।.!?]+$/,"").trim();
+ return ["নিশ্চিত","নিশ্চিত করুন","nishchit","nishchit korun","confirm","confirm korun","submit","submit korun","সাবমিট","সাবমিট করুন","হ্যাঁ","ha","yes","yess","করুন","korun","পাঠান","pathan","আবার চেষ্টা করুন","retry","ok","okay","ঠিক আছে","thik ache"].indexOf(bare)>-1;
+}
+function isCancelText(text){
+ var bare=canonicalize(String(text||"")).trim().replace(/[।.!?]+$/,"").trim();
+ return ["বাতিল","cancel","থাক","thak","bad","বাদ","bad dao","বাদ দাও","na","না"].indexOf(bare)>-1;
+}
+function isEditText(text){
+ var bare=canonicalize(String(text||"")).trim().replace(/[।.!?]+$/,"").trim();
+ return ["edit","এডিট","বদলাব","bodlabo","bodlao","change","বদলাও"].indexOf(bare)>-1;
 }
 function requestNoteText(data){
  var bits=[];
@@ -721,12 +802,12 @@ var KB=[
 
 ];
 function kbMatch(low){
- var best=null,bestScore=0;
- KB.forEach(function(e){var score=0;e.k.forEach(function(k){if(low.indexOf(k)>-1)score+=k.length;});if(score>bestScore){bestScore=score;best=e;}});
+ var q=canonicalize(low),best=null,bestScore=0;
+ KB.forEach(function(e){var score=0;e.k.forEach(function(k){var ck=canonicalize(k);if(q.indexOf(ck)>-1)score+=ck.length;});if(score>bestScore){bestScore=score;best=e;}});
  return bestScore>=4?best:null;
 }
 
-if(typeof module!=="undefined"&&module.exports){module.exports={parse:parse,parseGroup:parseGroup,parseDistrict:parseDistrict,parseUpazila:parseUpazila,parseAge:parseAge,parseWeight:parseWeight,extractDetails:extractDetails,missingFields:missingFields,flowSummary:flowSummary,parseBags:parseBags,parsePhone:parsePhone,kbMatch:kbMatch,KB:KB,FLOW_FIELDS:FLOW_FIELDS,DISTRICT_UPAZILAS:DISTRICT_UPAZILAS,upazilaInDistrict:upazilaInDistrict,isConfirmText:isConfirmText,validateRequestData:validateRequestData,buildRequestPayload:buildRequestPayload,requestFingerprint:requestFingerprint,createEmergencySubmitter:createEmergencySubmitter,registerSecretState:registerSecretState,registerOtpState:registerOtpState,parseDateAny:parseDateAny,parseDateDetailed:parseDateDetailed,parseNeededWhen:parseNeededWhen,parseTimeAny:parseTimeAny,canonicalize:canonicalize,dhakaTodayStr:dhakaTodayStr,requestNeededAt:requestNeededAt,editDist:editDist};return;}
+if(typeof module!=="undefined"&&module.exports){module.exports={parse:parse,parseGroup:parseGroup,parseDistrict:parseDistrict,parseUpazila:parseUpazila,parseAge:parseAge,parseWeight:parseWeight,extractDetails:extractDetails,missingFields:missingFields,flowSummary:flowSummary,parseBags:parseBags,parsePhone:parsePhone,kbMatch:kbMatch,KB:KB,FLOW_FIELDS:FLOW_FIELDS,DISTRICT_UPAZILAS:DISTRICT_UPAZILAS,upazilaInDistrict:upazilaInDistrict,isConfirmText:isConfirmText,isCancelText:isCancelText,isEditText:isEditText,validateRequestData:validateRequestData,buildRequestPayload:buildRequestPayload,requestFingerprint:requestFingerprint,createEmergencySubmitter:createEmergencySubmitter,registerSecretState:registerSecretState,registerOtpState:registerOtpState,parseDateAny:parseDateAny,parseDateDetailed:parseDateDetailed,parseNeededWhen:parseNeededWhen,parseTimeAny:parseTimeAny,canonicalize:canonicalize,dhakaTodayStr:dhakaTodayStr,requestNeededAt:requestNeededAt,editDist:editDist};return;}
 
 /* ---------- browser widget ---------- */
 var prefix=document.body.getAttribute("data-prefix");
@@ -1242,17 +1323,17 @@ function repromptFlow(){
  else promptNext();
 }
 function handleFlow(text){
- var low=bnNum(text).toLowerCase().trim();
+ var low=canonicalize(text).trim();
  var bare=low.replace(/[।.!?]+$/,"").trim();
  if(flow.stage==="submitting"||flow.stage==="submittingOtp"||flow.stage==="submittingFinal"){
   addMsg("সাবমিট চলছে — শেষ হওয়া পর্যন্ত অপেক্ষা করুন, যাতে duplicate না হয়।");return true;
  }
- if(["বাতিল","batil","cancel","থাক","thak","bad","বাদ"].indexOf(bare)>-1){cancelFlow();return true;}
+ if(isCancelText(text)&&(bare!=="na"&&bare!=="না"||["confirm","failed","awaitingSecrets","awaitingOtp"].indexOf(flow.stage)>-1)){cancelFlow();return true;}
  if(sensitiveText(text)||(flow.type==="register"&&/^\d{6}$/.test(bare))){
   addMsg("⚠ পাসওয়ার্ড/OTP চ্যাটে দেবেন না — আমি তা নিইনি, সংরক্ষণও করিনি। ওগুলো শুধু ফর্মে নিজে বসাবেন।");
   repromptFlow();return true;
  }
- if(["edit","এডিট","বদলাব","bodlabo","change"].indexOf(bare)>-1&&
+ if(isEditText(text)&&
     ["confirm","awaitingSecrets","awaitingOtp","failed"].indexOf(flow.stage)>-1){editFlow();return true;}
  if(flow.stage==="awaitingSecrets"&&isConfirmText(text)){confirmRegisterOtp();return true;}
  if(flow.stage==="awaitingOtp"&&isConfirmText(text)){confirmRegisterFinal();return true;}
@@ -1273,7 +1354,7 @@ function handleFlow(text){
   var nwC=parseNeededWhen(text);
   if(nwC.error&&!details.when){addMsg(nwC.error);showConfirmActions();return true;}
  }
- var skipWord=["বাদ দিন","bad din","skip","জানি না","jani na","na jani"].indexOf(bare)>-1;
+ var skipWord=["বাদ দিন","bad din","skip","জানি না","jani na","na jani","bad dao","বাদ দাও"].indexOf(canonicalize(text).trim())>-1;
  if(cur&&details[cur]===undefined&&!skipWord){
   var v=cleanVal(text);
   if(["hospital","contactName","name","area","currentCity","currentArea","note"].indexOf(cur)>-1&&v.length>=2)details[cur]=v;
@@ -1309,8 +1390,7 @@ function handleFlow(text){
    else if(has(low,["দাতা","data","donor"]))details.role="donor";
   }
   if(cur==="gender"){
-   if(has(low,["নারী","মহিলা","মেয়ে","female","mohila","meye"]))details.gender="female";
-   else if(has(low,["পুরুষ","ছেলে","male","purush","chele"]))details.gender="male";
+   var clow=canonicalize(text);if(has(clow,["female"]))details.gender="female";else if(has(clow,["male"]))details.gender="male";
   }
   if(cur==="last"&&details.dob&&!details.last){details.last=details.dob;delete details.dob;}
   if(cur==="dob"&&!details.dob){var dd=parseDateAny(text,"dob");if(dd)details.dob=dd;}
@@ -1380,6 +1460,14 @@ function answer(p){
    applyDonorFilter(p);
    addActions([{label:"🩸 পাওয়া না গেলে জরুরি ফর্ম পূরণ করুন",run:function(){startFlow("request",p.text);}}]);
    break;}
+  case "clarify":
+   addMsg("ঠিক বুঝিনি। আপনি কী চান? নিচের বাটনে চাপ দিন। লিখলেও হবে, ভুল লেখা হলেও বোঝার চেষ্টা করবো।");
+   addActions([
+    {label:"🩸 রক্ত লাগবে",primary:true,run:function(){startFlow("request","");}},
+    {label:"👥 রক্তদাতা খুঁজবো",run:function(){applyDonorFilter(p);}},
+    {label:"✎ রেজিস্ট্রেশন করবো",run:function(){startFlow("register","");}},
+    {label:"↪ লগইন / OTP সাহায্য",run:function(){go("login/");}}]);
+   break;
   case "request":startFlow("request",p.text);break;
   case "register":startFlow("register",p.text);break;
   case "kb":{var kb=kbMatch(bnNum(p.text).toLowerCase());addMsg(kb?kb.a:"দুঃখিত, এটা আমি জানি না।");
@@ -1469,7 +1557,12 @@ function answer(p){
    addMsg("সরাসরি যোগাযোগের জন্য সাইটের নিচে (ফুটারে) তথ্য দেওয়া আছে। জরুরি রক্ত লাগলে অনুরোধ ফর্ম পূরণ করুন — সেটাই সবচেয়ে দ্রুত পথ।");
    addActions([{label:"🩸 জরুরি ফর্ম পূরণ করুন",run:function(){startFlow("request",p.text);}}]);break;
   default:
-   addMsg("দুঃখিত, এটা আমি জানি না। আমি সাইটের তথ্য দিয়ে সাহায্য করতে পারি — রক্তদাতা খোঁজা, জরুরি অনুরোধ, রেজিস্ট্রেশন, ব্যাজ আর রক্তদানের সাধারণ নিয়ম।\nঅন্য বিষয়ে অ্যাডমিনের সাথে যোগাযোগ করুন (সাইটের ফুটারে তথ্য আছে)। রক্ত লাগলে গ্রুপ আর জেলা লিখুন, যেমন: “O+ রক্ত লাগবে রংপুরে”।");
+   addMsg("ঠিক বুঝিনি। ভুল লেখা হলেও সমস্যা নেই — নিচের বাটনে চাপ দিন, অথবা সহজ করে আবার লিখুন।");
+   addActions([
+    {label:"🩸 রক্ত লাগবে",primary:true,run:function(){startFlow("request","");}},
+    {label:"👥 রক্তদাতা খুঁজবো",run:function(){applyDonorFilter(p);}},
+    {label:"✎ রেজিস্ট্রেশন করবো",run:function(){startFlow("register","");}},
+    {label:"↪ লগইন / OTP সাহায্য",run:function(){go("login/");}}]);
  }
 }
 

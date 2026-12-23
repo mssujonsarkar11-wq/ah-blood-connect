@@ -348,7 +348,7 @@ function mobileCell(type, r) {
   if (rev) return `<a class="adm-mono" href="tel:${esc(rev)}">${esc(rev)}</a>
     <br><span class="meta">দেখা হয়েছে, হিসাবে লেখা আছে</span>`;
   return `<span class="adm-mono">${esc(maskMobile(r.mobile, r.gender))}</span>
-    <br><span class="meta">আপার নম্বর লুকানো</span>`;
+    <br><span class="meta">Female-এর নম্বর লুকানো</span>`;
 }
 const setupNote = what => `<p class="hint">${what} চালু করতে আগে Database Setup
   (migration) Run করতে হবে।</p>`;
@@ -465,14 +465,14 @@ function renderUsers(el) {
       ${upazilas.map(u=>`<option ${uf.upazila===u?"selected":""}>${esc(u)}</option>`).join("")}
       </select></div>
   </div>
-  <p><button class="btn sm ghost" data-act="csv">CSV ডাউনলোড (আপার নম্বর লুকানো থাকবে)</button>
+  <p><button class="btn sm ghost" data-act="csv">CSV ডাউনলোড (Female-এর নম্বর লুকানো থাকবে)</button>
      <span class="meta">দেখানো হচ্ছে ${users.length} জন</span></p>
   <div class="adm-card" style="padding:6px 14px">
   ${users.length ? `<table class="adm-table"><tr><th>নাম</th><th>গ্রুপ</th><th>মোবাইল</th>
     <th>জেলা/উপজেলা</th><th>অবস্থা</th><th>কাজ</th></tr>
     ${users.map(u => { const r=u.row; return `<tr>
       <td><b>${esc(r.name)}</b>${flagsPill(r)}<br><span class="meta">
-        ${u.type==="donors"?"রক্তদাতা":"গ্রহীতা"} · ${r.gender==="female"?"আপা":"ভাই"}${
+        ${u.type==="donors"?"রক্তদাতা":"গ্রহীতা"} · ${r.gender==="female"?"Female":"Male"}${
         u.type==="donors" ? " · মোট দান " + (r.total_donations||0) + " বার" : ""}</span></td>
       <td><span class="group">${esc(r.blood_group)}</span></td>
       <td>${mobileCell(u.type,r)}</td>
@@ -507,7 +507,7 @@ function userDetail(type, r) {
   const availBadges = data.badgeDefs.filter(d=>d.active && !assignedSlugs.includes(d.slug));
   return `<div class="adm-detail" id="userDetail">
   <h3>${esc(r.name)} <span class="group">${esc(r.blood_group)}</span>${flagsPill(r)}</h3>
-  <p class="meta">${isDonor?"রক্তদাতা":"গ্রহীতা"} · ${r.gender==="female"?"আপা":"ভাই"} ·
+  <p class="meta">${isDonor?"রক্তদাতা":"গ্রহীতা"} · ${r.gender==="female"?"Female":"Male"} ·
     নিবন্ধন ${fmtDate(r.created_at)}
     <button class="btn sm ghost" data-act="close-detail" style="float:right">বন্ধ করুন</button></p>
   ${myDups.length ? `<div class="adm-warn"><b>সতর্কতা:</b> এই মানুষটি আরেকবার
@@ -553,8 +553,8 @@ function userDetail(type, r) {
         data-id="${r.id}">${r.available?"বিরতি দিন":"আবার চালু করুন"}</button></p>`:""}
     </div>
 
-    <div class="adm-box"><h4>নম্বর দেখা (আপা)</h4>
-      ${r.gender!=="female" ? `<p class="hint">ভাইয়ের নম্বর তালিকাতেই দেখা যায়।</p>`
+    <div class="adm-box"><h4>নম্বর দেখা (Female)</h4>
+      ${r.gender!=="female" ? `<p class="hint">Male-এর নম্বর তালিকাতেই দেখা যায়।</p>`
         : revealed.get(type+":"+r.id) ? `<p class="hint">নম্বর দেখানো হয়েছে,
             কাজের হিসাবে লেখা আছে। পেজ বদলালে আবার লুকিয়ে যাবে।</p>`
         : `<form data-form="reveal" data-type="${type}" data-id="${r.id}">
@@ -1049,7 +1049,7 @@ document.addEventListener("click", async e => {
       URL.revokeObjectURL(a.href);
       await auditLog("users_exported_csv", "users", "",
         {rows:users.length, female_numbers:"masked"});
-      toast("CSV নামানো হয়েছে (আপার নম্বর লুকানো)");
+      toast("CSV নামানো হয়েছে (Female-এর নম্বর লুকানো)");
       b.disabled = false; return;
     }
     else if (act === "demo-mode") {

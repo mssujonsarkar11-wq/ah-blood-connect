@@ -547,3 +547,35 @@ body.home-v2{background:linear-gradient(180deg,#fff7f7,#f3f4f6 420px)}
 .donor-report{align-self:flex-end}
 .donor-note{margin:10px 0 0}
 @media(max-width:700px){.top-search{order:4;flex-basis:100%;max-width:none}.home-v2 .nav-cta{display:none}.donor-card .donor-photo{width:76px;height:76px}.online-pill{font-size:.72rem;padding:4px 8px}.donor-stats-v2 b{font-size:.9rem}}
+
+/* ---- premium donor card: rotating red-gold light border (2026-12-23) ---- */
+@property --ah-angle{syntax:"<angle>";initial-value:0deg;inherits:false}
+@keyframes ah-light-spin{to{--ah-angle:360deg}}
+.donor-card{isolation:isolate;border:1px solid rgba(254,202,202,.65);
+ background:radial-gradient(circle at 88% -10%,rgba(251,191,36,.16),transparent 38%),radial-gradient(circle at 0 110%,rgba(220,38,38,.10),transparent 42%),linear-gradient(155deg,rgba(255,255,255,.97),rgba(255,241,242,.88) 52%,rgba(255,255,255,.95));
+ box-shadow:0 18px 42px rgba(127,29,29,.14),inset 0 1px 0 #fff}
+.donor-card::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;z-index:3;pointer-events:none;
+ background:conic-gradient(from var(--ah-angle),rgba(220,38,38,.08) 0deg,rgba(220,38,38,.08) 210deg,#f59e0b 262deg,#fff7ed 292deg,#dc2626 322deg,rgba(220,38,38,.08) 360deg);
+ -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;
+ mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude;
+ animation:ah-light-spin 5.5s linear infinite;opacity:.95}
+.donor-card:nth-child(3n+2)::before{animation-delay:-1.8s}
+.donor-card:nth-child(3n)::before{animation-delay:-3.6s}
+.donor-card:hover{transform:translateY(-4px);box-shadow:0 28px 58px rgba(127,29,29,.22),0 0 0 1px rgba(245,158,11,.18),inset 0 1px 0 #fff}
+.donor-card:hover::before{animation-duration:2.8s;opacity:1}
+.donor-card .donor-main{position:relative;z-index:1}
+.donor-card .photo-wrap{background:conic-gradient(from 210deg,#dc2626,#f59e0b,#fff,#991b1b,#dc2626);padding:3px;box-shadow:0 12px 28px rgba(127,29,29,.24)}
+.donor-card .donor-photo{border:3px solid #fff}
+.donor-card .group-pill{box-shadow:0 8px 20px rgba(185,28,28,.30),inset 0 1px 0 rgba(255,255,255,.45)}
+.donor-card .donor-stats-v2>div{background:linear-gradient(160deg,rgba(255,255,255,.92),rgba(254,242,242,.78));border-color:rgba(254,202,202,.85);box-shadow:inset 0 1px 0 #fff}
+.donor-card .badge-shelf{box-shadow:inset 0 1px 0 #fff,0 10px 24px rgba(146,64,14,.10)}
+.donor-card.paused::before{animation:none;opacity:.35}
+@media(max-width:700px){
+ .donor-card{backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 12px 30px rgba(127,29,29,.13),inset 0 1px 0 #fff}
+ .donor-card::before{animation-duration:9s;padding:1.5px}
+ .donor-card:hover{transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+ .donor-card::before{animation:none;background:linear-gradient(135deg,rgba(220,38,38,.55),rgba(245,158,11,.55),rgba(255,255,255,.7))}
+ .donor-card:hover{transform:none}
+}

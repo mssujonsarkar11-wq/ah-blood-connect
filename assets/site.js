@@ -49,7 +49,7 @@ function seed(){
    {id:18,name:"নাঈম ইসলাম",group:"B+",gender:"male",district:"রংপুর",upazila:"পীরগঞ্জ",area:"লালদীঘি",phone:"01700000018",last:daysAgoDate(10),total:3,verified:false,platelet:false,paused:true,hideNumber:false,note:"পরীক্ষা চলমান থাকায় সাময়িকভাবে অনুপলব্ধ।",demo:true,photo:null}
   ],
   requests:[
-   {id:101,group:"O+",bags:"2",district:"রংপুর",hospital:"রংপুর মেডিকেল কলেজ হাসপাতাল",reason:"সিজার / প্রসব",when:"আজই প্রয়োজন",contactName:"রোগীর ভাই",phone:"01700000101",note:"",createdH:2,status:"pending",priority:"urgent",demo:true},
+   {id:101,group:"O+",bags:"2",district:"রংপুর",hospital:"রংপুর মেডিকেল কলেজ হাসপাতাল",reason:"সিজার / প্রসব",when:"আজই প্রয়োজন",contactName:"রোগীর স্বজন",phone:"01700000101",note:"",createdH:2,status:"pending",priority:"urgent",demo:true},
    {id:102,group:"B-",bags:"1",district:"দিনাজপুর",hospital:"এম আব্দুর রহিম মেডিকেল কলেজ হাসপাতাল",reason:"দুর্ঘটনা",when:"আজই প্রয়োজন",contactName:"রোগীর স্বজন",phone:"01700000102",note:"এই গ্রুপের রক্ত সহজে পাওয়া যায় না। প্লাটিলেটও প্রয়োজন হতে পারে।",createdH:9,status:"active",demo:true},
    {id:103,group:"A+",bags:"3",district:"কুড়িগ্রাম",hospital:"কুড়িগ্রাম জেনারেল হাসপাতাল",reason:"থ্যালাসেমিয়া",when:"আগামীকাল প্রয়োজন",contactName:"রোগীর মা",phone:"01700000103",note:"",createdH:26,status:"donor_found",priority:"normal",demo:true},
    {id:104,group:"AB+",bags:"1",district:"পঞ্চগড়",hospital:"পঞ্চগড় সদর হাসপাতাল",reason:"অপারেশন",when:"২–৩ দিনের মধ্যে",contactName:"রোগীর ছেলে",phone:"01700000104",note:"",createdH:40,status:"completed",priority:"normal",demo:true}
@@ -1068,7 +1068,7 @@ function init(){
     reviewRow("নিবন্ধনের ধরন",ROLE_BN[regRole()])+
     reviewRow("নাম",regField("name").value.trim())+
     reviewRow("মোবাইল নম্বর",cleanPhone(regField("phone").value))+
-    reviewRow("লিঙ্গ",regField("gender").value==="female"?"নারী":"পুরুষ")+
+    reviewRow("লিঙ্গ",regField("gender").value==="female"?"Female":"Male")+
     reviewRow("রক্তের গ্রুপ",regField("group").value)+
     (receiver?"":reviewRow("সর্বশেষ রক্তদান",regField("last").value?fmtDate(regField("last").value):"আগে দেননি / জানা নেই")+
     reviewRow("বর্তমান অবস্থা",avail[regField("availability").value])+
