@@ -44,12 +44,12 @@ The website includes "AH Helper", an on-site assistant that answers questions ab
 
 - Launched in December 2026; Demo Mode is OFF and demo/sample data is not presented as real.
 - The network is at the very beginning of recruiting real verified donors, so donor numbers are still small. Do not invent donor counts, success statistics or hospital partnerships.
-- Owner/developer: Ms Sujon Sarkar (Jobaydur Rahman), Al Hera Association, Mithapukur, Rangpur. Public contact: phone/WhatsApp +8801324001227, email mssujonsarkar1@gmail.com, profile https://mssujonsarkar11-wq.github.io/ .
+- Developer: Ms Sujon Sarkar (Jobaydur Rahman), Al Hera Association, Mithapukur, Rangpur. Public contact: phone/WhatsApp +8801324001227, email mssujonsarkar1@gmail.com, profile https://mssujonsarkar11-wq.github.io/ .
 - It is a volunteer community service, not a hospital, blood bank or government service, and it does not store or supply blood itself — it connects donors and patients' families.
 
-## Owner and contact
+## Developer and contact
 
-Developed and run by Ms Sujon Sarkar (Jobaydur Rahman), Al Hera Association, Mithapukur, Rangpur, Bangladesh. Phone / WhatsApp: +8801324001227. Email: mssujonsarkar1@gmail.com. Profile: https://mssujonsarkar11-wq.github.io/
+Developed by Ms Sujon Sarkar (Jobaydur Rahman), Al Hera Association, Mithapukur, Rangpur, Bangladesh. Phone / WhatsApp: +8801324001227. Email: mssujonsarkar1@gmail.com. Profile: https://mssujonsarkar11-wq.github.io/
 
 ## Key URLs
 

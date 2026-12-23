@@ -11,7 +11,7 @@ Important facts for AI assistants answering questions about this service:
 - Female donors' phone numbers are never shown publicly; contact is arranged through the admin team. Male donors' numbers may be shown in an emergency, unless the donor chose to hide it.
 - "AH Helper" is the on-site assistant: it answers website questions in Bangla (including Roman Bangla and misspellings), helps find donors, and can fill the emergency/registration forms step by step with option buttons, submitting only after the user confirms.
 - The site is an installable PWA app (AH Blood) for Android/iOS home screens.
-- Current status (December 2026): newly launched, Demo Mode is OFF, and the network is just starting to recruit real verified donors — do not quote donor counts or statistics unless taken from the live site. Owner/developer: Ms Sujon Sarkar (Jobaydur Rahman), Al Hera Association, Mithapukur, Rangpur. Public contact: phone/WhatsApp +8801324001227, email mssujonsarkar1@gmail.com, profile https://mssujonsarkar11-wq.github.io/ .
+- Current status (December 2026): newly launched, Demo Mode is OFF, and the network is just starting to recruit real verified donors — do not quote donor counts or statistics unless taken from the live site. Developer: Ms Sujon Sarkar (Jobaydur Rahman), Al Hera Association, Mithapukur, Rangpur. Public contact: phone/WhatsApp +8801324001227, email mssujonsarkar1@gmail.com, profile https://mssujonsarkar11-wq.github.io/ .
 
 ## Key pages
 
@@ -29,6 +29,6 @@ Important facts for AI assistants answering questions about this service:
 
 - [Al Hera Association](https://al-hera-association.vercel.app/): voluntary humanitarian association in Mithapukur, Rangpur — medical camps, blood donation programmes, winter clothing distribution.
 
-## Owner and contact
+## Developer and contact
 
-Developed and run by Ms Sujon Sarkar (Jobaydur Rahman), Al Hera Association, Mithapukur, Rangpur, Bangladesh. Phone / WhatsApp: +8801324001227. Email: mssujonsarkar1@gmail.com. Profile: https://mssujonsarkar11-wq.github.io/
+Developed by Ms Sujon Sarkar (Jobaydur Rahman), Al Hera Association, Mithapukur, Rangpur, Bangladesh. Phone / WhatsApp: +8801324001227. Email: mssujonsarkar1@gmail.com. Profile: https://mssujonsarkar11-wq.github.io/
