@@ -125,7 +125,7 @@ body{background:radial-gradient(circle at 12% 0,rgba(220,38,38,.16),transparent 
 @media(max-width:560px){.cover{height:104px}.avatar-wrap{margin-top:-46px}.group-badge{margin-top:30px}.badge-shelf .badge-img{height:76px}.who h2{font-size:1.32rem}}
 
 /* ===== profile dashboard (image-style, glass premium) ===== */
-body{display:grid;grid-template-columns:252px minmax(0,1fr);min-height:100vh}
+body{display:block;min-height:100vh}
 .top{position:sticky;top:0;height:100vh;border:0;background:radial-gradient(circle at 50% -10%,rgba(255,255,255,.22),transparent 42%),linear-gradient(180deg,#7f1d1d,#991b1b 46%,#450a0a);color:#fff;box-shadow:18px 0 44px rgba(127,29,29,.2);z-index:20}
 .top-in{max-width:none;height:100%;padding:26px 18px;flex-direction:column;align-items:stretch;gap:8px}
 .brand{color:#fff;flex-direction:column;text-align:center;gap:10px;margin:0 0 22px;font-size:1.28rem;line-height:1.25}
@@ -193,27 +193,24 @@ table.hist th{color:var(--muted);font-size:.88rem}
  .edit-top{margin-left:0}
 }
 @media(max-width:520px){.dash-stats{grid-template-columns:1fr 1fr;gap:9px}.dstat{padding:13px;gap:9px}.dstat b{font-size:1.05rem}.panel{padding:18px;border-radius:22px}.badge-item{flex-basis:128px}.badge-item img{height:88px}table.hist th:nth-child(3),table.hist td:nth-child(3){display:none}}
+[data-section].view-hide{display:none!important}
+@media(max-width:900px){.side-nav a,.side-nav button{min-height:42px}}
 </style>
+<link rel="stylesheet" href="../assets/shell.css">
 </head>
 <body>
-<header class="top"><div class="top-in">
-  <a class="brand" href="../" aria-label="AH Blood Connect Rangpur — হোম">
-    <span class="drop"><svg width="20" height="20" viewBox="0 0 24 24" fill="#ffffff" aria-hidden="true"><path d="M12 2.7s6.5 7 6.5 11.3a6.5 6.5 0 1 1-13 0C5.5 9.7 12 2.7 12 2.7z"/></svg></span>
-    <span>AH Blood Connect<small>Donate Blood • Save Lives</small></span>
-  </a>
-  <nav class="side-nav" aria-label="প্রোফাইল মেনু">
-    <a href="../"><span class="ic">⌂</span>Dashboard</a>
-    <a class="on" href="./" aria-current="page"><span class="ic">◉</span>My Profile</a>
-    <a href="#history"><span class="ic">🩸</span>Donation History</a>
-    <a href="../#emergency"><span class="ic">✚</span>Blood Request</a>
-    <a href="#badges"><span class="ic">🏆</span>My Badges</a>
-    <a href="#settings"><span class="ic">⚙</span>Settings</a>
-    <button type="button" id="sideLogout"><span class="ic">↩</span>Logout</button>
-  </nav>
-  <div class="side-slogan">Be a Donor,<br>Be a Lifesaver</div>
-</div></header>
 <main>
 <h1>আমার প্রোফাইল</h1>
+<nav class="profile-tabs" aria-label="প্রোফাইল মেনু">
+    <a class="on" href="#dashboard" data-view="dashboard" aria-current="page"><span class="ic">⌂</span>Dashboard</a>
+    <a href="#profile" data-view="profile"><span class="ic">◉</span>My Profile</a>
+    <a href="#history" data-view="history"><span class="ic">🩸</span>Donation History</a>
+    <a href="#request" data-view="request"><span class="ic">✚</span>Blood Request</a>
+    <a href="#badges" data-view="badges"><span class="ic">🏆</span>My Badges</a>
+    <a href="#settings" data-view="settings"><span class="ic">⚙</span>Settings</a>
+    <a href="../"><span class="ic">↗</span>হোমে ফিরুন</a>
+    <button type="button" id="sideLogout"><span class="ic">↩</span>Logout</button>
+  </nav>
 <div class="card" id="profileBox"><p class="loading">লোড হচ্ছে…</p></div>
 </main>
 <script src="../assets/config.js"></script>
@@ -388,9 +385,9 @@ function render(editOpen,saved){
     histHtml='<p class="empty">এখনো কোনো রক্তদানের তারিখ নথিভুক্ত নেই।</p>';
   }
   box.innerHTML=
-  '<div class="dash-top"><a class="dash-search" href="../#donors">🔍&nbsp; Search donors, blood requests…</a>'+
+  '<div class="dash-top"><a class="dash-search" href="../#donors">🔍&nbsp; রক্তদাতা বা এলাকা খুঁজুন…</a>'+
   '<img class="dash-ava" src="'+(d.photo||defaultAvatar())+'" alt="" onerror="this.onerror=null;this.src=\''+defaultAvatar()+'\'"></div>'+
-  '<section class="panel hero-panel" id="dashboard"><div class="hero-row">'+
+  '<section class="panel hero-panel" id="dashboard" data-section="dashboard profile"><div class="hero-row">'+
   '<span class="avatar-wrap"><img src="'+(d.photo||defaultAvatar())+'" alt="'+esc(d.name)+'-এর ছবি" onerror="this.onerror=null;this.src=\''+defaultAvatar()+'\'">'+
   '<span class="dot '+a[1]+'" title="'+a[0]+'"></span></span>'+
   '<div class="who"><h2>'+esc(d.name)+(d.verified?VERIFIED:"")+"</h2>"+
@@ -399,27 +396,31 @@ function render(editOpen,saved){
   '<span class="pill '+a[1]+'">'+a[0]+"</span>"+
   (d.verified?'<span class="pill green">যাচাইকৃত</span>':'<span class="pill amber">যাচাই বাকি</span>')+
   (d.platelet?'<span class="pill red">প্লাটিলেট দিতে আগ্রহী</span>':"")+"</div>"+
-  '<p class="meta">মানবতার জন্য, সবসময় পাশে আছি… ❤️</p></div>'+
+  '<p class="meta">রংপুর বিভাগের রক্তদাতা নেটওয়ার্কের সদস্য</p></div>'+
   '<button class="edit-top" type="button" id="editBtn">✎ Edit Profile</button>'+
   "</div>"+specialHtml+"</section>"+
-  (isReceiver?"":'<div class="dash-stats">'+
+  (isReceiver?"":'<div class="dash-stats" data-section="dashboard">'+
     '<div class="dstat"><span class="ic">🩸</span><span><b>'+bn(total)+'</b><small>মোট রক্তদান</small></span></div>'+
     '<div class="dstat"><span class="ic">⭐</span><span><b>'+(curBadge?curBadge.label:(d.verified?"এখনো নেই":"যাচাই বাকি"))+'</b><small>Current Badge</small></span></div>'+
     '<div class="dstat"><span class="ic">📅</span><span><b>'+nextVal+'</b><small>'+nextSub+'</small></span></div>'+
     '<div class="dstat"><span class="ic">💉</span><span><b>'+esc(d.group||"—")+'</b><small>রক্তের গ্রুপ</small></span></div></div>'+
-  '<section class="panel" id="badges"><h3>🏆 My Badges <a href="../activities/">View All →</a></h3>'+
+  '<section class="panel" id="badges" data-section="dashboard badges"><h3>🏆 My Badges <a href="../activities/">View All →</a></h3>'+
     '<div class="carousel-wrap"><button class="car-btn prev" type="button" id="carPrev" aria-label="আগের ব্যাজ">‹</button>'+
     '<div class="carousel" id="badgeCarousel">'+carousel+"</div>"+
     '<button class="car-btn next" type="button" id="carNext" aria-label="পরের ব্যাজ">›</button></div></section>'+
-  '<div class="two-col"><section class="panel"><h3>🩸 Donation Progress'+(nb?'<a>'+bn(total)+' / '+bn(total+nb.need)+"</a>":"")+"</h3>"+
+  '<div class="two-col" data-section="dashboard"><section class="panel"><h3>🩸 Donation Progress'+(nb?'<a>'+bn(total)+' / '+bn(total+nb.need)+"</a>":"")+"</h3>"+
     '<div class="big-progress" role="progressbar" aria-valuenow="'+progPct+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+progPct+'%"></i></div>'+
     (nb?'<p class="empty">🏆 আর '+bn(nb.need)+' বার রক্তদানে <b>'+nb.name+'</b> ব্যাজ পাবেন</p>'
        :'<p class="empty">🏆 সব ব্যাজ অর্জন করেছেন!</p>')+
     (d.last&&!el.ready?'<p class="progress-note">আবার রক্ত দিতে পারার সময়ের '+bn(el.pct)+'% পার হয়েছে · '+fmtDate(el.next)+'</p>':"")+
-    '</section><section class="panel love"><b>❤️ Together, We Save Lives</b>'+
-    '<p class="empty">Your kindness can make a huge difference.</p></section></div>'+
-  '<section class="panel" id="history"><h3>📅 Donation History</h3>'+histHtml+"</section>")+
-  '<section class="panel" id="settings"><h3>⚙ Settings</h3>'+
+    '</section><section class="panel love"><b>এক ব্যাগ রক্ত, একটি নতুন সুযোগ</b>'+
+    '<p class="empty">নিয়মিত রক্তদান জরুরি মুহূর্তে কারও পাশে দাঁড়াতে পারে।</p></section></div>'+
+  '<section class="panel" id="history" data-section="dashboard history"><h3>📅 Donation History</h3>'+histHtml+"</section>")+
+  '<section class="panel" id="request" data-section="request"><h3>✚ রক্তের অনুরোধ</h3>'+
+  '<p class="empty">জরুরি রক্ত লাগলে অনুরোধের ফর্মটি পূরণ করুন। অনুরোধ ৪৮ ঘণ্টা সক্রিয় থাকে।</p>'+
+  '<div class="actions"><a class="btn" href="../#emergency">রক্তের অনুরোধ করুন</a>'+
+  '<a class="btn btn-soft" href="../#donors">রক্তদাতা খুঁজুন</a></div></section>'+
+  '<section class="panel" id="settings" data-section="profile settings"><h3>⚙ Settings</h3>'+
   '<div class="info">'+
     (now?'<div class="row"><span class="k">বর্তমানে আছি</span><span class="v">'+esc(now)+"</span></div>":"")+
     (home?'<div class="row"><span class="k">স্থায়ী ঠিকানা</span><span class="v">'+esc(home)+"</span></div>":"")+
@@ -449,7 +450,8 @@ function render(editOpen,saved){
   '</div><button class="btn save" type="submit">সংরক্ষণ করুন</button></form></section>';
   var form=document.getElementById("editForm");
   document.getElementById("editBtn").addEventListener("click",function(){
-    form.classList.toggle("on");
+    showView("settings");
+    form.classList.add("on");
     if(form.classList.contains("on"))form.scrollIntoView({behavior:"smooth",block:"start"});});
   var car=document.getElementById("badgeCarousel");
   if(car){
@@ -495,8 +497,28 @@ function render(editOpen,saved){
     AH_AUTH.syncProfile(d);
     render(false,true);
   });
+  if(window.__ahViewReady)showView(location.hash.slice(1)||"dashboard");
 }
-render(false,false);
+
+function showView(view){
+  var valid=["dashboard","profile","history","request","badges","settings"];
+  if(valid.indexOf(view)<0)view="dashboard";
+  document.querySelectorAll("[data-section]").forEach(function(el){
+    el.classList.toggle("view-hide",el.getAttribute("data-section").split(" ").indexOf(view)<0);
+  });
+  document.querySelectorAll(".profile-tabs [data-view]").forEach(function(a){
+    var on=a.getAttribute("data-view")===view;
+    a.classList.toggle("on",on);
+    if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");
+  });
+  if(location.hash!=="#"+view)history.replaceState(null,"","#"+view);
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+document.querySelectorAll(".profile-tabs [data-view]").forEach(function(a){
+  a.addEventListener("click",function(ev){ev.preventDefault();showView(a.getAttribute("data-view"));});
+});
+window.addEventListener("hashchange",function(){showView(location.hash.slice(1));});
+window.__ahViewReady=true;render(false,false);showView(location.hash.slice(1)||"dashboard");
 /* backend theke verified status shoho fresh profile */
 if(window.AH_AUTH&&AH_AUTH.fetchProfile){
   AH_AUTH.fetchProfile().then(function(p){
@@ -505,5 +527,6 @@ if(window.AH_AUTH&&AH_AUTH.fetchProfile){
 }
 })();
 </script>
+<script src="../assets/shell.js"></script>
 </body>
 </html>
