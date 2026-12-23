@@ -433,13 +433,14 @@ function donorCard(d){
    contact='<button class="btn btn-soft btn-sm donor-contact" data-reveal="'+d.id+'">💬 যোগাযোগ</button>';
  }
  var badges=adminPill(d)+specialBadgePills(d)+badgePills(d.total,d.verified);
- return '<article class="card donor-card glass-card'+(d.paused?" paused":"")+'">'+
-  '<span class="donor-group-corner" aria-label="রক্তের গ্রুপ '+d.group+'">🩸 '+d.group+'</span>'+
-  '<span class="online-pill '+(e.ready?"on":"off")+'"><i></i>'+(e.ready?"প্রস্তুত":"এখন পারবেন না")+'</span>'+
+ return '<article class="card donor-card glass-card hybrid-card'+(d.paused?" paused":"")+'">'+
   '<div class="donor-main">'+
-  '<div class="donor-head"><div class="photo-wrap">'+photoImg(d,"donor-photo")+
+  '<div class="donor-head">'+
+   '<span class="donor-drop" aria-label="রক্তের গ্রুপ '+d.group+'"><span class="drop-inner"><b>'+d.group+'</b><small>Blood Group</small></span></span>'+
+   '<div class="photo-wrap">'+photoImg(d,"donor-photo")+
    '<span class="status-dot '+e.state+'" title="'+esc(e.label)+'"></span></div>'+
    '<div class="donor-name"><h3>'+esc(d.name)+(d.verified?VERIFIED:"")+'</h3>'+
+   (d.verified?'<div class="verified-line">🛡️ Verified Donor</div>':'<div class="verified-line unverified">যাচাই হয়নি</div>')+
    '<div class="donor-loc">'+PIN+'<span>'+esc(currentLoc(d))+', '+esc(d.district)+'</span></div>'+
    '</div>'+
    '</div>'+
@@ -448,11 +449,10 @@ function donorCard(d){
    '<div><b>📅 '+(d.last?fmtShort(d.last):"—")+'</b><span>সর্বশেষ রক্তদান</span></div>'+
    '<div><b>'+(e.ready?"✓ প্রস্তুত":"⏳ "+(e.remain?bn(e.remain)+" দিন":"—"))+'</b><span>'+(e.ready?"রক্ত দিতে পারবেন":"পরবর্তী সুযোগ")+'</span></div></div>'+
   '<div class="pill-row">'+
-   (d.verified?'<span class="pill green">যাচাইকৃত</span>':'<span class="pill">যাচাই হয়নি</span>')+
-   '<span class="pill '+av.cls+'">'+av.label+'</span>'+
+   (av.key==="available"?"":'<span class="pill '+av.cls+'">'+av.label+'</span>')+
    (d.demo?'<span class="pill demo-pill">Demo</span>':'<span class="pill em">প্রকৃত রক্তদাতা</span>')+
    (d.platelet?'<span class="pill em">প্লাটিলেট দিতে প্রস্তুত</span>':"")+'</div>'+
-  (badges?'<div class="badge-shelf" aria-label="সম্মাননা ব্যাজ">'+badges+'</div>':"")+
+  (badges?'<div class="badge-shelf" aria-label="সম্মাননা ব্যাজ">'+badges+'<span class="badge-quote">“রক্ত দিন, জীবন বাঁচান” ❤️</span></div>':"")+
   (d.note?'<p class="meta donor-note">“'+esc(d.note)+'”</p>':"")+
   '<div class="card-actions donor-actions">'+
    '<button class="btn btn-red btn-sm" data-profile="'+d.id+'">👤 প্রোফাইল দেখুন</button>'+contact+

@@ -688,3 +688,56 @@ body.home-v2{background:linear-gradient(180deg,#fff7f7,#f3f4f6 420px)}
 .donor-card>.online-pill{position:absolute!important;top:18px;right:16px;z-index:6}
 .donor-card .donor-photo{width:82px;height:82px}
 @media(max-width:560px){.donor-card>.online-pill{top:15px;right:12px}.donor-card .donor-photo{width:70px;height:70px}}
+
+/* ---- hybrid donor card (2026-12-23): drop group, no active pill ---- */
+.donor-card.hybrid-card .donor-main{padding:18px 18px 15px}
+.donor-card.hybrid-card .donor-head{display:flex;align-items:center;gap:13px;flex-wrap:nowrap}
+.donor-drop{flex:none;width:60px;height:60px;margin:8px 2px 2px 6px;display:grid;place-items:center;color:#fff;
+ border-radius:0 50% 50% 50%;transform:rotate(45deg);
+ background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.55),transparent 42%),linear-gradient(140deg,#ef4444,#b91c1c 55%,#7f1d1d);
+ border:2px solid rgba(255,255,255,.75);
+ box-shadow:0 14px 28px rgba(153,27,27,.36),inset 0 2px 6px rgba(255,255,255,.55),inset -6px -8px 14px rgba(69,10,10,.35)}
+.drop-inner{transform:rotate(-45deg);display:flex;flex-direction:column;align-items:center;line-height:1.05;text-align:center}
+.drop-inner b{font-family:Inter,"Hind Siliguri",sans-serif;font-size:1.28rem;font-weight:900;letter-spacing:.01em;text-shadow:0 2px 6px rgba(69,10,10,.45)}
+.drop-inner small{font-size:.52rem;font-weight:800;letter-spacing:.04em;opacity:.95}
+.donor-card.hybrid-card .photo-wrap{border-radius:50%}
+.donor-card.hybrid-card .donor-photo{width:78px;height:78px}
+.donor-card.hybrid-card .donor-name{flex:1;min-width:0;overflow:hidden}
+.donor-card.hybrid-card .donor-name h3{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-wrap:nowrap;
+ font-size:clamp(1.02rem,4.4vw,1.28rem);line-height:1.3;margin:0 0 2px}
+.verified-line{color:#15803d;font-weight:800;font-size:.92rem;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.verified-line.unverified{color:#92400e}
+.donor-card.hybrid-card .donor-loc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.donor-card.hybrid-card .donor-stats-v2{gap:10px;margin:16px 0 12px}
+.donor-card.hybrid-card .donor-stats-v2>div{border-radius:18px;padding:13px 7px;
+ background:linear-gradient(160deg,rgba(255,255,255,.96),rgba(254,226,226,.72));
+ border:1.5px solid rgba(252,165,165,.85);box-shadow:inset 0 1px 0 #fff,0 8px 18px rgba(153,27,27,.08)}
+.donor-card.hybrid-card .donor-stats-v2 b{font-size:1.06rem;color:#991b1b}
+.donor-card.hybrid-card .donor-stats-v2 span{font-size:.8rem;font-weight:600}
+.donor-card.hybrid-card .badge-shelf{display:flex;align-items:center;flex-wrap:wrap;gap:8px;
+ background:linear-gradient(120deg,rgba(255,251,235,.92),rgba(254,243,199,.62));
+ border:1.5px solid #fcd34d;border-radius:18px;padding:10px 14px;margin-top:12px}
+.donor-card.hybrid-card .badge-shelf .badge-img{height:58px}
+.badge-quote{margin-left:auto;font-weight:800;color:#7f1d1d;font-size:.98rem;white-space:nowrap}
+.donor-card.hybrid-card .donor-actions{gap:11px;margin-top:14px}
+.donor-card.hybrid-card .donor-actions .btn{min-height:54px;border-radius:999px;font-size:1rem;font-weight:800}
+.donor-card.hybrid-card .donor-report{align-self:flex-end;font-size:.82rem;margin-top:8px;padding:4px 6px}
+@media(max-width:560px){
+ .donor-card.hybrid-card .donor-main{padding:15px 14px 13px}
+ .donor-card.hybrid-card .donor-head{gap:10px}
+ .donor-drop{width:50px;height:50px;margin:7px 0 2px 5px}
+ .drop-inner b{font-size:1.05rem}.drop-inner small{font-size:.44rem}
+ .donor-card.hybrid-card .donor-photo{width:64px;height:64px}
+ .donor-card.hybrid-card .donor-name h3{font-size:clamp(.98rem,5vw,1.14rem)}
+ .verified-line{font-size:.84rem}
+ .donor-card.hybrid-card .donor-stats-v2{gap:7px}
+ .donor-card.hybrid-card .donor-stats-v2>div{padding:11px 4px;border-radius:15px}
+ .donor-card.hybrid-card .donor-stats-v2 b{font-size:.94rem}
+ .donor-card.hybrid-card .donor-stats-v2 span{font-size:.72rem}
+ .badge-quote{margin-left:0;width:100%;text-align:center;font-size:.92rem}
+ .donor-card.hybrid-card .badge-shelf .badge-img{height:50px}
+}
+.donor-card.hybrid-card .donor-actions .btn{white-space:nowrap}
+.donor-card.hybrid-card .badge-shelf .badge-img{height:52px}
+.badge-quote{font-size:.94rem}
+@media(max-width:560px){.donor-card.hybrid-card .donor-actions .btn{font-size:.92rem;padding-left:8px;padding-right:8px}}
