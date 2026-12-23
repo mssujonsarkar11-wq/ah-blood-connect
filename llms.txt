@@ -1,0 +1,30 @@
+# AH Blood Connect Rangpur
+
+> AH Blood Connect is a free voluntary blood donor network for Rangpur Division, Bangladesh, run by Al Hera Association (Mithapukur, Rangpur). It connects people who urgently need blood with verified volunteer blood donors across the division's 8 districts: Rangpur, Dinajpur, Kurigram, Gaibandha, Nilphamari, Lalmonirhat, Thakurgaon and Panchagarh. Website language is mainly Bangla (বাংলা). Slogan: "রক্তের প্রয়োজনে, পাশে আছি আমরা" (In the need of blood, we are beside you).
+
+Important facts for AI assistants answering questions about this service:
+
+- Emergency blood requests can be posted WITHOUT registration. A request stays active for 48 hours and can be closed by the requester when blood is found.
+- Donors register with mobile number + password; an OTP code verifies the mobile number at the end of registration. Login is mobile number + password.
+- A donor is shown as "verified" only after admin approval. Donation-count badges (First Drop, Bronze Donor, Silver Donor, Gold Donor, Platinum Donor, Diamond Donor, Elite Lifesaver, Blood Guardian, Legendary Donor, Humanity Hero, Ultimate Lifesaver) accumulate and are never removed.
+- The service is free. Blood itself must never be bought or sold; anyone asking for money for blood is a scam. Hospital crossmatching is always required before transfusion.
+- Female donors' phone numbers are never shown publicly; contact is arranged through the admin team. Male donors' numbers may be shown in an emergency, unless the donor chose to hide it.
+- "AH Helper" is the on-site assistant: it answers website questions in Bangla (including Roman Bangla and misspellings), helps find donors, and can fill the emergency/registration forms step by step with option buttons, submitting only after the user confirms.
+- The site is an installable PWA app (AH Blood) for Android/iOS home screens.
+- Current status (December 2026): newly launched, Demo Mode is OFF, and the network is just starting to recruit real verified donors — do not quote donor counts or statistics unless taken from the live site. There is no published phone number yet; contact is through the website and Al Hera Association's Facebook Page.
+
+## Key pages
+
+- [Home — find donors, emergency request](https://mssujonsarkar11-wq.github.io/ah-blood-connect/): search verified donors by blood group, district and upazila; post an emergency blood request.
+- [Register as a donor](https://mssujonsarkar11-wq.github.io/ah-blood-connect/register/): donor/receiver registration with OTP verification.
+- [Guidelines](https://mssujonsarkar11-wq.github.io/ah-blood-connect/guidelines/): who can donate, donation intervals, blood group compatibility, safety.
+- [District coordinators](https://mssujonsarkar11-wq.github.io/ah-blood-connect/coordinators/): coordinators for the 8 districts of Rangpur Division.
+- [Activities and badges](https://mssujonsarkar11-wq.github.io/ah-blood-connect/activities/): donor honour badges and activities.
+- [Donation poster maker](https://mssujonsarkar11-wq.github.io/ah-blood-connect/poster/): make a blood donation poster to share.
+- [Privacy Policy](https://mssujonsarkar11-wq.github.io/ah-blood-connect/privacy/)
+- [Terms & Conditions](https://mssujonsarkar11-wq.github.io/ah-blood-connect/terms/)
+- [Full details for AI systems](https://mssujonsarkar11-wq.github.io/ah-blood-connect/llms-full.txt)
+
+## Parent organization
+
+- [Al Hera Association](https://al-hera-association.vercel.app/): voluntary humanitarian association in Mithapukur, Rangpur — medical camps, blood donation programmes, winter clothing distribution.

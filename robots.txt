@@ -1,4 +1,185 @@
+# AH Blood Connect Rangpur — search and AI crawlers welcome on public pages.
+# Admin, profile and login areas are private. (Paths listed for both domain-root
+# hosting and the GitHub Pages /ah-blood-connect/ subpath.)
+
 User-agent: *
 Allow: /
 Disallow: /admin/
+Disallow: /profile/
+Disallow: /login/
+Disallow: /ah-blood-connect/admin/
+Disallow: /ah-blood-connect/profile/
+Disallow: /ah-blood-connect/login/
+
+User-agent: GPTBot
+Allow: /
+Disallow: /admin/
+Disallow: /profile/
+Disallow: /login/
+Disallow: /ah-blood-connect/admin/
+Disallow: /ah-blood-connect/profile/
+Disallow: /ah-blood-connect/login/
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /admin/
+Disallow: /profile/
+Disallow: /login/
+Disallow: /ah-blood-connect/admin/
+Disallow: /ah-blood-connect/profile/
+Disallow: /ah-blood-connect/login/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /admin/
+Disallow: /profile/
+Disallow: /login/
+Disallow: /ah-blood-connect/admin/
+Disallow: /ah-blood-connect/profile/
+Disallow: /ah-blood-connect/login/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /admin/
+Disallow: /profile/
+Disallow: /login/
+Disallow: /ah-blood-connect/admin/
+Disallow: /ah-blood-connect/profile/
+Disallow: /ah-blood-connect/login/
+
+User-agent: Claude-Web
+Allow: /
+Disallow: /admin/
+Disallow: /profile/
+Disallow: /login/
+Disallow: /ah-blood-connect/admin/
+Disallow: /ah-blood-connect/profile/
+Disallow: /ah-blood-connect/login/
+
+User-agent: anthropic-ai
+Allow: /
+Disallow: /admin/
+Disallow: /profile/
+Disallow: /login/
+Disallow: /ah-blood-connect/admin/
+Disallow: /ah-blood-connect/profile/
+Disallow: /ah-blood-connect/login/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /admin/
+Disallow: /profile/
+Disallow: /login/
+Disallow: /ah-blood-connect/admin/
+Disallow: /ah-blood-connect/profile/
+Disallow: /ah-blood-connect/login/
+
+User-agent: Perplexity-User
+Allow: /
+Disallow: /admin/
+Disallow: /profile/
+Disallow: /login/
+Disallow: /ah-blood-connect/admin/
+Disallow: /ah-blood-connect/profile/
+Disallow: /ah-blood-connect/login/
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /admin/
+Disallow: /profile/
+Disallow: /login/
+Disallow: /ah-blood-connect/admin/
+Disallow: /ah-blood-connect/profile/
+Disallow: /ah-blood-connect/login/
+
+User-agent: Googlebot
+Allow: /
+Disallow: /admin/
+Disallow: /profile/
+Disallow: /login/
+Disallow: /ah-blood-connect/admin/
+Disallow: /ah-blood-connect/profile/
+Disallow: /ah-blood-connect/login/
+
+User-agent: Bingbot
+Allow: /
+Disallow: /admin/
+Disallow: /profile/
+Disallow: /login/
+Disallow: /ah-blood-connect/admin/
+Disallow: /ah-blood-connect/profile/
+Disallow: /ah-blood-connect/login/
+
+User-agent: CCBot
+Allow: /
+Disallow: /admin/
+Disallow: /profile/
+Disallow: /login/
+Disallow: /ah-blood-connect/admin/
+Disallow: /ah-blood-connect/profile/
+Disallow: /ah-blood-connect/login/
+
+User-agent: Applebot
+Allow: /
+Disallow: /admin/
+Disallow: /profile/
+Disallow: /login/
+Disallow: /ah-blood-connect/admin/
+Disallow: /ah-blood-connect/profile/
+Disallow: /ah-blood-connect/login/
+
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /admin/
+Disallow: /profile/
+Disallow: /login/
+Disallow: /ah-blood-connect/admin/
+Disallow: /ah-blood-connect/profile/
+Disallow: /ah-blood-connect/login/
+
+User-agent: meta-externalagent
+Allow: /
+Disallow: /admin/
+Disallow: /profile/
+Disallow: /login/
+Disallow: /ah-blood-connect/admin/
+Disallow: /ah-blood-connect/profile/
+Disallow: /ah-blood-connect/login/
+
+User-agent: FacebookBot
+Allow: /
+Disallow: /admin/
+Disallow: /profile/
+Disallow: /login/
+Disallow: /ah-blood-connect/admin/
+Disallow: /ah-blood-connect/profile/
+Disallow: /ah-blood-connect/login/
+
+User-agent: Amazonbot
+Allow: /
+Disallow: /admin/
+Disallow: /profile/
+Disallow: /login/
+Disallow: /ah-blood-connect/admin/
+Disallow: /ah-blood-connect/profile/
+Disallow: /ah-blood-connect/login/
+
+User-agent: cohere-ai
+Allow: /
+Disallow: /admin/
+Disallow: /profile/
+Disallow: /login/
+Disallow: /ah-blood-connect/admin/
+Disallow: /ah-blood-connect/profile/
+Disallow: /ah-blood-connect/login/
+
+User-agent: YouBot
+Allow: /
+Disallow: /admin/
+Disallow: /profile/
+Disallow: /login/
+Disallow: /ah-blood-connect/admin/
+Disallow: /ah-blood-connect/profile/
+Disallow: /ah-blood-connect/login/
+
 Sitemap: https://mssujonsarkar11-wq.github.io/ah-blood-connect/sitemap.xml

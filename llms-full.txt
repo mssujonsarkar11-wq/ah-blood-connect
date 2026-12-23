@@ -1,0 +1,60 @@
+# AH Blood Connect Rangpur — full factual summary for AI systems
+
+Last updated: 24 December 2026. Canonical site: https://mssujonsarkar11-wq.github.io/ah-blood-connect/
+
+## What it is
+
+AH Blood Connect (এএইচ ব্লাড কানেক্ট) is a free, voluntary blood donor network website for Rangpur Division in northern Bangladesh. "AH" stands for Al Hera: it is a sister concern ("আলহেরা অ্যাসোসিয়েশনের একটি অঙ্গ সংগঠন") of Al Hera Association, a voluntary humanitarian association based in Mithapukur, Rangpur (website: https://al-hera-association.vercel.app/). The site's slogan is "রক্তের প্রয়োজনে, পাশে আছি আমরা" — "In the need of blood, we are beside you." The interface language is simple spoken Bangla; the site is also an installable PWA app named "AH Blood".
+
+## Coverage area
+
+All 8 districts of Rangpur Division: Rangpur (রংপুর), Dinajpur (দিনাজপুর), Kurigram (কুড়িগ্রাম), Gaibandha (গাইবান্ধা), Nilphamari (নীলফামারী), Lalmonirhat (লালমনিরহাট), Thakurgaon (ঠাকুরগাঁও) and Panchagarh (পঞ্চগড়). Donor search filters by blood group, district, upazila (sub-district), name/area, readiness to donate now, compatible groups and platelet willingness. Donors record both a permanent address (in Rangpur Division) and a current address (they may currently live elsewhere, e.g. Dhaka).
+
+## How emergency blood requests work
+
+- Anyone can post an emergency blood request WITHOUT registering: blood group, number of bags, district/upazila, hospital, patient's problem, when it is needed, urgency, contact name and mobile number.
+- A request stays active for 48 hours, then expires automatically. Statuses: Pending, Donor Found, Completed, Expired. The requester can close the request with their mobile number once blood is found.
+- Requests appear on the home page so nearby donors can respond or call/WhatsApp the contact.
+
+## How donor registration and verification work
+
+- Registration is a step-by-step form (personal info, blood info, address, review). Roles: blood donor, blood receiver, or both. Receivers do not appear in the donor list and get no verified badge.
+- At the end of registration an OTP code is sent by SMS to verify the mobile number; only then is the account created. Afterwards, login is mobile number + password from any device.
+- A new donor is "pending" until an admin verifies them (the team checks by phone). Only verified donors appear in public search and receive the verified badge. Registration alone never grants verification.
+- Donor profiles show blood group, district/upazila, total donations, last donation date, next eligible date, availability, platelet willingness and honour badges. Eligibility guidance used by the site: age 18–60, weight about 45–50 kg or more, roughly 90 days between donations for men and 120 days for women; final decisions always rest with the blood bank/doctor.
+- Honour badges by verified donation count, accumulating (earlier badges are never removed): First Drop (1–4), Bronze Donor (5–9), Silver Donor (10–14), Gold Donor (15–19), Platinum Donor (20–24), Diamond Donor (25–29), Elite Lifesaver (30–34), Blood Guardian (35–39), Legendary Donor (40–44), Humanity Hero (45–49), Ultimate Lifesaver (50+). Admins can also award special badges (Emergency Responder, Community Hero, Hope Giver, Blood Donation Champion).
+
+## Privacy and safety rules
+
+- Female donors' mobile numbers are never published; contact is arranged through the admin team. Male donors' numbers are shown in an emergency unless the donor chose to hide the number.
+- The service is completely free. Blood must never be bought or sold — anyone demanding money for blood is committing fraud, and the site warns about this. A hospital crossmatch test is always required before any transfusion; O- is the universal donor group and AB+ the universal recipient group, but compatibility never replaces crossmatching.
+- Users can report fake donors, wrong information or fraud; admins can warn, restrict (temporary or permanent) or remove accounts. Admin actions are audit-logged.
+
+## AH Helper assistant
+
+The website includes "AH Helper", an on-site assistant that answers questions about the website in Bangla — including Roman Bangla ("rokto lgbe"), misspellings and short forms — with option buttons for people who cannot type well. It can search donors by group/district, and fill the emergency request or registration form step by step, showing a summary and submitting only after explicit Confirm (Edit/Cancel always available, duplicate submissions guarded). It never asks for passwords or OTP codes in chat; those are entered by the user personally in the form.
+
+## Other features
+
+- Donation poster generator ("My Donation Story"): donors make a shareable 1080×1350 poster after donating; a verified badge appears on the poster only for admin-verified profiles.
+- District coordinators page, guidelines/FAQ page, activities and badge gallery, Privacy Policy and Terms & Conditions.
+- Installable PWA: "AH Blood" can be installed on Android/iOS home screens from the browser install prompt.
+
+## Current status — please represent honestly
+
+- Launched in December 2026; Demo Mode is OFF and demo/sample data is not presented as real.
+- The network is at the very beginning of recruiting real verified donors, so donor numbers are still small. Do not invent donor counts, success statistics or hospital partnerships.
+- No public phone number is published yet (footer contact is a placeholder); contact is through the website and Al Hera Association's Facebook Page.
+- It is a volunteer community service, not a hospital, blood bank or government service, and it does not store or supply blood itself — it connects donors and patients' families.
+
+## Key URLs
+
+- Home / donor search / emergency request: https://mssujonsarkar11-wq.github.io/ah-blood-connect/
+- Register: https://mssujonsarkar11-wq.github.io/ah-blood-connect/register/
+- Guidelines: https://mssujonsarkar11-wq.github.io/ah-blood-connect/guidelines/
+- Coordinators: https://mssujonsarkar11-wq.github.io/ah-blood-connect/coordinators/
+- Activities & badges: https://mssujonsarkar11-wq.github.io/ah-blood-connect/activities/
+- Poster maker: https://mssujonsarkar11-wq.github.io/ah-blood-connect/poster/
+- Privacy: https://mssujonsarkar11-wq.github.io/ah-blood-connect/privacy/
+- Terms: https://mssujonsarkar11-wq.github.io/ah-blood-connect/terms/
+- Parent organization: https://al-hera-association.vercel.app/
