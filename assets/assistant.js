@@ -99,7 +99,7 @@ fab.innerHTML='<span class="dot"></span>💬 AH Helper';
 var panel=document.createElement("section");
 panel.className="ah-asst-panel";panel.setAttribute("aria-label","AH Helper — AH Blood সহায়ক");
 panel.innerHTML=
- '<div class="ah-asst-head"><span class="ava">🩸</span><span><b>AH Helper</b><small>রক্তের প্রয়োজনে আপনার মানবিক বন্ধু</small></span>'+
+ '<div class="ah-asst-head"><span class="ava">🩸</span><span><b>AH Helper</b><small>AH Blood Connect-এর AI Assistant</small></span>'+
  '<button type="button" data-close aria-label="বন্ধ করুন">✕</button></div>'+
  '<div class="ah-asst-msgs" data-msgs></div>'+
  '<div class="ah-asst-quick">'+
@@ -170,7 +170,7 @@ function answer(p){
  var g=p.group,d=p.district;
  switch(p.intent){
   case "hello":
-   addMsg("আসসালামু আলাইকুম! আমি AH Helper — AH Blood Connect-এর মানবিক বন্ধু।\nরক্ত লাগলে গ্রুপ আর জেলা লিখুন — যেমন: “O+ রক্ত লাগবে রংপুরে”। রক্তদাতা হিসেবে যুক্ত হতে চাইলে লিখুন “রেজিস্ট্রেশন”।");
+   addMsg("আসসালামু আলাইকুম, আমি AH Helper, AH Blood Connect-এর AI Assistant। কীভাবে সাহায্য করতে পারি?\nরক্ত লাগলে গ্রুপ আর জেলা লিখুন — যেমন: “O+ রক্ত লাগবে রংপুরে”।");
    break;
   case "thanks":addMsg("আপনাকেও ধন্যবাদ। রক্তের প্রয়োজনে পাশে আছি আমরা। 🩸");break;
   case "donors":{
@@ -258,7 +258,7 @@ var greeted=false;
 function openPanel(){
  panel.classList.add("open");
  if(!greeted){greeted=true;
-  addMsg("আসসালামু আলাইকুম! আমি AH Helper, আপনার মানবিক বন্ধু। রক্ত লাগলে গ্রুপ আর জেলা লিখুন — যেমন “O+ রক্ত লাগবে রংপুরে”।");
+  addMsg("আসসালামু আলাইকুম, আমি AH Helper, AH Blood Connect-এর AI Assistant। কীভাবে সাহায্য করতে পারি?");
  }
  setTimeout(function(){input.focus();},60);
 }

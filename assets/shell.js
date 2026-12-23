@@ -18,7 +18,7 @@ var links=items.map(function(i){return '<a href="'+i[3]+'"'+(i[4]?' class="on" a
 links+='<a href="'+prefix+'register/" data-auth-register><span class="ic">✚</span>রক্তদাতা হিসেবে যুক্ত হোন</a>';
 links+='<a href="'+prefix+'login/" data-auth-login><span class="ic">↪</span>লগইন করুন</a>';
 var side=document.createElement("aside");side.className="ah-side";side.setAttribute("aria-label","প্রধান মেনু");
-side.innerHTML='<a class="ah-brand" href="'+(prefix||"./")+'"><span class="ah-drop"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M12 2.7s6.5 7 6.5 11.3a6.5 6.5 0 1 1-13 0C5.5 9.7 12 2.7 12 2.7z"/></svg></span><span>AH Blood Connect<small>আলহেরা অ্যাসোসিয়েশনের একটি অঙ্গ সংগঠন</small></span></a>'+
+side.innerHTML='<a class="ah-brand" href="'+(prefix||"./")+'" aria-label="AH Blood Connect — Al Hera Association"><img class="ah-logo" src="'+prefix+'assets/logo.svg" alt="AH Blood Connect logo" width="96" height="96"><span class="ah-brand-name">AH Blood Connect</span><span class="ah-brand-sub">Al Hera Association</span><small>আলহেরা অ্যাসোসিয়েশনের একটি অঙ্গ সংগঠন</small></a>'+
 '<label class="ah-search"><span aria-hidden="true">⌕</span><input id="topSearch" type="search" placeholder="রক্তদাতা, এলাকা খুঁজুন..." aria-label="রক্তদাতা খুঁজুন"></label>'+
 '<nav class="ah-links">'+links+'</nav>'+
 '<a class="ah-links ah-cta" href="'+prefix+'#emergency" style="display:flex;align-items:center;padding:12px 14px;border-radius:13px;text-decoration:none">🩸 রক্তের অনুরোধ করুন</a>'+

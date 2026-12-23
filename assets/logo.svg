@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="AH Blood Connect logo">
+  <defs>
+    <linearGradient id="disc" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#dc2626"/><stop offset=".55" stop-color="#991b1b"/><stop offset="1" stop-color="#450a0a"/>
+    </linearGradient>
+    <linearGradient id="drop" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#fecaca"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fde68a"/><stop offset=".5" stop-color="#f59e0b"/><stop offset="1" stop-color="#fbbf24"/>
+    </linearGradient>
+  </defs>
+  <circle cx="256" cy="256" r="242" fill="url(#disc)"/>
+  <circle cx="256" cy="256" r="242" fill="none" stroke="url(#gold)" stroke-width="12"/>
+  <circle cx="256" cy="256" r="216" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="3"/>
+  <!-- Al Hera arch -->
+  <path d="M150 402 V262 C150 188 202 152 256 104 C310 152 362 188 362 262 V402" fill="#ffffff" fill-opacity=".08" stroke="url(#gold)" stroke-width="11" stroke-linecap="round"/>
+  <!-- blood drop -->
+  <path d="M256 158 C256 158 190 236 190 294 a66 66 0 1 0 132 0 C322 236 256 158 256 158 Z" fill="url(#drop)"/>
+  <ellipse cx="228" cy="282" rx="14" ry="26" fill="#ffffff" opacity=".75" transform="rotate(-18 228 282)"/>
+  <text x="256" y="330" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="58" font-weight="900" letter-spacing="1" fill="#991b1b">AH</text>
+  <!-- heartbeat / connection line -->
+  <polyline points="166,392 218,392 236,366 256,414 274,392 346,392" fill="none" stroke="url(#gold)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- connection nodes -->
+  <g fill="#fde68a" stroke="#991b1b" stroke-width="5">
+    <circle cx="256" cy="42" r="13"/><circle cx="72" cy="350" r="11"/><circle cx="440" cy="350" r="11"/>
+  </g>
+</svg>
