@@ -82,6 +82,7 @@ footer.ah-footer::before{content:"";position:absolute;inset:0 0 auto;height:1px;
 .ah-f-links a{display:flex;align-items:center;gap:9px;min-height:44px;padding:4px 0;font-size:.99rem;line-height:1.45;transition:color .18s,transform .18s}
 .ah-f-links a::before{content:"›";color:#d4af37;font-weight:800;font-size:1.1rem;line-height:1}
 .ah-f-links a:hover,.ah-f-links a:focus-visible{color:#f5d98b;transform:translateX(3px)}
+.ah-f-contact-org{margin:-8px 0 12px;line-height:1.5}.ah-f-contact-org b{display:block;color:#fff;font-family:Inter,"Hind Siliguri",sans-serif;font-size:.98rem}.ah-f-contact-org span{display:block;color:#cfa9a9;font-size:.88rem}
 .ah-f-area-sub{margin:-8px 0 12px;color:#cfa9a9;font-size:.9rem;line-height:1.55}
 .ah-f-districts{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px}
 .ah-f-districts li{display:flex;align-items:center;gap:8px;min-height:38px;color:#ecdcdc;font-size:.98rem;line-height:1.45}
