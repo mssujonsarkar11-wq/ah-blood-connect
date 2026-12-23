@@ -51,4 +51,7 @@ if(window.AH_AUTH&&AH_AUTH.session()){
  if(log&&!document.querySelector('script[src$="site.js"]')){log.innerHTML='<span class="ic">↩</span>লগআউট করুন';log.setAttribute("href","#");
   log.addEventListener("click",function(ev){ev.preventDefault();AH_AUTH.logout();location.href=prefix||"./";});}
 }
+/* সহায়ক widget on every page */
+var acss=document.createElement("link");acss.rel="stylesheet";acss.href=prefix+"assets/assistant.css";document.head.appendChild(acss);
+var ajs=document.createElement("script");ajs.src=prefix+"assets/assistant.js";document.body.appendChild(ajs);
 })();
