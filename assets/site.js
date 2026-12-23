@@ -290,44 +290,38 @@ function currentLoc(d){
  return d.district||"";
 }
 function donorCard(d){
- var e=eligibility(d), rare=d.group.indexOf("-")>0;
+ var e=eligibility(d), av=availabilityOf(d);
  var contact="";
  if(d.gender==="female"||d.hideNumber){
-   contact='<button class="btn btn-em btn-sm" style="flex:1" data-admin-contact="'+d.id+'">সমন্বয়কের মাধ্যমে যোগাযোগ</button>';
+   contact='<button class="btn btn-soft btn-sm donor-contact" data-admin-contact="'+d.id+'">💬 যোগাযোগ</button>';
  } else if(revealed[d.id]){
-   contact='<a class="btn btn-red btn-sm" style="flex:1" href="tel:'+d.phone+'">'+CALL+' '+prettyPhone(d.phone)+'</a>'+
-     '<a class="icon-btn" target="_blank" rel="noopener" aria-label="হোয়াটসঅ্যাপে যোগাযোগ করুন" href="https://wa.me/88'+d.phone+'">'+WA+'</a>';
+   contact='<a class="btn btn-soft btn-sm donor-contact" href="tel:'+d.phone+'">'+CALL+' '+prettyPhone(d.phone)+'</a>';
  } else {
-   contact='<button class="btn btn-red btn-sm" style="flex:1" data-reveal="'+d.id+'">নম্বর দেখুন</button>';
+   contact='<button class="btn btn-soft btn-sm donor-contact" data-reveal="'+d.id+'">💬 যোগাযোগ</button>';
  }
- return '<article class="card donor-card'+(d.paused?" paused":"")+'">'+
-  '<div class="donor-cover"><span class="cover-group">'+d.group+(rare?" · দুর্লভ গ্রুপ":"")+'</span></div>'+
+ var badges=adminPill(d)+specialBadgePills(d)+badgePills(d.total,d.verified);
+ return '<article class="card donor-card glass-card'+(d.paused?" paused":"")+'">'+
   '<div class="donor-main">'+
   '<div class="donor-head"><div class="photo-wrap">'+photoImg(d,"donor-photo")+
    '<span class="status-dot '+e.state+'" title="'+esc(e.label)+'"></span></div>'+
    '<div class="donor-name"><h3>'+esc(d.name)+(d.verified?VERIFIED:"")+'</h3>'+
-   '<div class="donor-loc">'+PIN+'<span>স্থায়ী: '+esc(d.upazila)+', '+esc(d.district)+(d.area?" · "+esc(d.area):"")+'</span></div>'+
-   '<div class="donor-loc"><span style="font-weight:700;color:var(--red-dark)">বর্তমানে: '+esc(currentLoc(d))+'</span></div>'+
-   '</div></div>'+
-  '<div class="donor-stats">'+
-   '<div><b>'+d.group+'</b><span>রক্তের গ্রুপ</span></div>'+
-   '<div><b>'+(d.total?bn(d.total)+' বার':'এর আগে দেই নাই')+'</b><span>মোট রক্তদান</span></div>'+
-   '<div><b>'+(d.last?fmtShort(d.last):"—")+'</b><span>সর্বশেষ রক্তদান</span></div></div>'+
-  '<div class="elig '+e.state+'">'+e.label+
-   (!e.ready&&e.next?'<div class="progress" role="progressbar" aria-valuenow="'+e.progress+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+e.progress+'%"></i></div>'+
-     '<div style="font-weight:500;font-size:.85rem;margin-top:5px">পরবর্তী রক্তদানের তারিখ: '+fmtDate(e.next.toISOString().slice(0,10))+'</div>':"")+
-  '</div>'+
+   '<div class="donor-loc">'+PIN+'<span>'+esc(currentLoc(d))+', '+esc(d.district)+'</span></div>'+
+   '<span class="group-pill">🩸 '+d.group+'</span></div>'+
+   '<span class="online-pill '+(e.ready?"on":"off")+'"><i></i>'+(e.ready?"প্রস্তুত":"এখন পারবেন না")+'</span></div>'+
+  '<div class="donor-stats donor-stats-v2">'+
+   '<div><b>🩸 '+(d.total?bn(d.total):"০")+'</b><span>মোট রক্তদান</span></div>'+
+   '<div><b>📅 '+(d.last?fmtShort(d.last):"—")+'</b><span>সর্বশেষ রক্তদান</span></div>'+
+   '<div><b>'+(e.ready?"✓ প্রস্তুত":"⏳ "+(e.remain?bn(e.remain)+" দিন":"—"))+'</b><span>'+(e.ready?"রক্ত দিতে পারবেন":"পরবর্তী সুযোগ")+'</span></div></div>'+
   '<div class="pill-row">'+
    (d.verified?'<span class="pill green">যাচাইকৃত</span>':'<span class="pill">যাচাই হয়নি</span>')+
-   '<span class="pill '+availabilityOf(d).cls+'">'+availabilityOf(d).label+'</span>'+
-   (d.demo?'<span class="pill demo-pill">Demo</span>':"")+
+   '<span class="pill '+av.cls+'">'+av.label+'</span>'+
+   (d.demo?'<span class="pill demo-pill">Demo</span>':'<span class="pill em">প্রকৃত রক্তদাতা</span>')+
    (d.platelet?'<span class="pill em">প্লাটিলেট দিতে প্রস্তুত</span>':"")+'</div>'+
-  ((adminPill(d)+specialBadgePills(d)+badgePills(d.total,d.verified))?'<div class="badge-shelf" aria-label="সম্মাননা ব্যাজ">'+adminPill(d)+specialBadgePills(d)+badgePills(d.total,d.verified)+'</div>':"")+
-  (d.note?'<p class="meta" style="margin:0">“'+esc(d.note)+'”</p>':"")+
-  '<div class="card-actions">'+contact+
-   '<button class="btn btn-soft btn-sm" data-profile="'+d.id+'">প্রোফাইল</button>'+
-   '<button class="text-link" data-report="'+d.id+'">অভিযোগ জানান</button>'+
-  '</div></div></article>';
+  (badges?'<div class="badge-shelf" aria-label="সম্মাননা ব্যাজ">'+badges+'</div>':"")+
+  (d.note?'<p class="meta donor-note">“'+esc(d.note)+'”</p>':"")+
+  '<div class="card-actions donor-actions">'+
+   '<button class="btn btn-red btn-sm" data-profile="'+d.id+'">👤 প্রোফাইল দেখুন</button>'+contact+
+  '</div><button class="text-link donor-report" data-report="'+d.id+'">অভিযোগ জানান</button></div></article>';
 }
 function filteredDonors(){
  var ownPhone="";try{var s=JSON.parse(localStorage.getItem("ah_session_v2")||"null");if(s)ownPhone=s.phone||"";}catch(e){}
@@ -756,7 +750,8 @@ function init(){
    filters.district=this.value;filters.upazila="";
    fillUpazilas($("#fUpazila"),this.value,true);renderDonors();});
  $("#fUpazila").addEventListener("change",function(){filters.upazila=this.value;renderDonors();});
- $("#fText").addEventListener("input",function(){filters.text=this.value.trim();renderDonors();});
+ $("#fText").addEventListener("input",function(){filters.text=this.value.trim();var t=$("#topSearch");if(t)t.value=this.value;renderDonors();});
+ var topSearch=$("#topSearch");if(topSearch)topSearch.addEventListener("input",function(){filters.text=this.value.trim();$("#fText").value=this.value;renderDonors();});
  $("#fSort").addEventListener("change",function(){filters.sort=this.value;renderDonors();});
  function toggle(id,key,cls){
    $(id).addEventListener("click",function(){
