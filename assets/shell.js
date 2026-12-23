@@ -2,11 +2,11 @@
 "use strict";
 if(window.__ahShell)return;window.__ahShell=true; /* sidebar ekbar-i bosbe, duplicate profile/menu na */
 var prefix=document.body.getAttribute("data-prefix");
-if(prefix==null){prefix=/\/(profile|login|register|admin|activities|guidelines|coordinators|poster|privacy|terms)\//.test(location.pathname)?"../":"";}
+if(prefix==null){prefix=/\/(profile|login|register|admin|activities|guidelines|coordinators|poster|privacy|terms|developer)\//.test(location.pathname)?"../":"";}
 var path=location.pathname;
 function page(p){return path.indexOf("/"+p+"/")>-1;}
 var items=[
- ["home","⌂","হোম",prefix||"./",!page("profile")&&!page("activities")&&!page("guidelines")&&!page("coordinators")&&!page("poster")&&!page("privacy")&&!page("terms")&&!page("login")&&!page("register")&&!page("admin")],
+ ["home","⌂","হোম",prefix||"./",!page("profile")&&!page("activities")&&!page("guidelines")&&!page("coordinators")&&!page("poster")&&!page("privacy")&&!page("terms")&&!page("login")&&!page("register")&&!page("admin")&&!page("developer")],
  ["donors","👥","রক্তদাতা খুঁজুন",prefix+"#donors",false],
  ["urgent","🩸","রক্তের অনুরোধ",prefix+"#urgent",false],
  ["activities","🏆","সম্মাননা",prefix+"activities/",page("activities")],

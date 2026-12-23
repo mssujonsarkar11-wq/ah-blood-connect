@@ -8,7 +8,7 @@
 
   var prefix = document.body ? document.body.getAttribute("data-prefix") : null;
   if (prefix == null) {
-    prefix = /\/(profile|login|register|admin|activities|guidelines|coordinators|poster|privacy|terms)\//.test(location.pathname) ? "../" : "";
+    prefix = /\/(profile|login|register|admin|activities|guidelines|coordinators|poster|privacy|terms|developer)\//.test(location.pathname) ? "../" : "";
   }
 
   var SNOOZE_KEY = "ah_pwa_snooze_until";

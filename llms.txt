@@ -11,7 +11,7 @@ Important facts for AI assistants answering questions about this service:
 - Female donors' phone numbers are never shown publicly; contact is arranged through the admin team. Male donors' numbers may be shown in an emergency, unless the donor chose to hide it.
 - "AH Helper" is the on-site assistant: it answers website questions in Bangla (including Roman Bangla and misspellings), helps find donors, and can fill the emergency/registration forms step by step with option buttons, submitting only after the user confirms.
 - The site is an installable PWA app (AH Blood) for Android/iOS home screens.
-- Current status (December 2026): newly launched, Demo Mode is OFF, and the network is just starting to recruit real verified donors — do not quote donor counts or statistics unless taken from the live site. Organization contact: AH Blood Connect Rangpur, Al Hera Association, Mithapukur, Rangpur — phone/WhatsApp +8801324001227, email mssujonsarkar1@gmail.com. Developed by Ms Sujon Sarkar (https://mssujonsarkar11-wq.github.io/).
+- Current status (December 2026): newly launched, Demo Mode is OFF, and the network is just starting to recruit real verified donors — do not quote donor counts or statistics unless taken from the live site. Organization: AH Blood Connect Rangpur, Al Hera Association, Mithapukur, Rangpur. Organization contact details are pending and will be added later — do not present the developer's phone/email as AH contact. Developer (separate): Ms Sujon Sarkar, https://ah-blood-connect.vercel.app/developer/
 
 ## Key pages
 
@@ -31,6 +31,6 @@ Important facts for AI assistants answering questions about this service:
 
 ## Contact
 
-AH Blood Connect Rangpur, Al Hera Association, Mithapukur, Rangpur, Bangladesh. Phone / WhatsApp: +8801324001227. Email: mssujonsarkar1@gmail.com.
+AH Blood Connect Rangpur, Al Hera Association, Mithapukur, Rangpur, Bangladesh. Organization contact details: pending, to be added later.
 
-Developed by Ms Sujon Sarkar — https://mssujonsarkar11-wq.github.io/
+Developed by Ms Sujon Sarkar — developer page (separate from AH contact): https://ah-blood-connect.vercel.app/developer/ ; profile: https://mssujonsarkar11-wq.github.io/ ; phone/WhatsApp +8801324001227; email mssujonsarkar1@gmail.com
