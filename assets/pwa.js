@@ -62,7 +62,7 @@
     document.head.appendChild(st);
   }
 
-  function hideBanner() { if (banner) { banner.remove(); banner = null; } }
+  function hideBanner() { document.body.classList.remove("ah-pwa-open"); if (banner) { banner.remove(); banner = null; } }
 
   function snooze() {
     try { localStorage.setItem(SNOOZE_KEY, String(Date.now() + 7 * 24 * 60 * 60 * 1000)); } catch (e) {}
@@ -85,7 +85,7 @@
       '<div class="ah-pwa-actions">' +
       (kind === "ios" ? "" : '<button type="button" class="ah-pwa-install">ইনস্টল করুন</button>') +
       '<button type="button" class="ah-pwa-later">পরে</button></div>';
-    document.body.appendChild(banner);
+    document.body.appendChild(banner); document.body.classList.add("ah-pwa-open");
     var later = banner.querySelector(".ah-pwa-later");
     if (later) later.addEventListener("click", snooze);
     var btn = banner.querySelector(".ah-pwa-install");

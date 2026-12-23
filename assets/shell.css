@@ -61,18 +61,56 @@ nav.ah-bottom{top:auto!important}
 .profile-tabs{position:static!important;top:auto!important}
 .ah-links a:focus-visible,.ah-bottom a:focus-visible,.ah-bottom button:focus-visible{outline:3px solid #fde68a;outline-offset:2px}
 
-/* owner / Developed by footer */
-.footer-owner{margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.18);color:#fee2e2;font-family:"Hind Siliguri","Inter",sans-serif}
-.footer-owner p{margin:0}
-.footer-owner-name span{display:block;font-size:.82rem;letter-spacing:.4px;color:#fecaca}
-.footer-owner-name strong{display:block;color:#fff;font-size:1.05rem;line-height:1.45}
-.footer-owner a{color:#fff;font-weight:700;text-decoration:none}
-.footer-owner a:hover,.footer-owner a:focus-visible{text-decoration:underline;text-underline-offset:3px}
-.footer-owner-org{color:#fecaca;line-height:1.6}
-.footer-owner-links{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:6px!important}
-.footer-owner-links a{display:inline-flex;align-items:center;min-height:44px;overflow-wrap:anywhere}
-.ah-owner-footer{margin-top:54px;background:linear-gradient(180deg,#7f1d1d,#450a0a);color:#fee2e2;padding:30px 20px 38px;font-family:"Hind Siliguri","Inter",sans-serif}
-.ah-owner-footer-in{max-width:1080px;margin:0 auto}
-.ah-owner-brand{margin:0;color:#fff;font-weight:800;font-size:1.08rem}
-.ah-owner-footer .footer-owner{margin-top:12px}
-@media(max-width:560px){.footer-owner-links{flex-direction:column;gap:0}.footer-owner-links a{min-height:44px}.ah-owner-footer{padding:26px 18px 34px}}
+/* premium footer (all pages) */
+footer.ah-footer{margin-top:64px;padding:0;position:relative;color:#e9d8d8;font-family:"Hind Siliguri","Inter",system-ui,sans-serif;
+ background:radial-gradient(900px 340px at 12% -12%,rgba(185,28,28,.38),transparent 62%),radial-gradient(700px 300px at 96% 0%,rgba(212,175,55,.10),transparent 55%),linear-gradient(180deg,#2b0a0f 0%,#1a060a 55%,#120409 100%)}
+footer.ah-footer::before{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,rgba(212,175,55,.85) 18%,rgba(245,217,139,.95) 50%,rgba(212,175,55,.85) 82%,transparent)}
+.ah-footer-in{max-width:1180px;margin:0 auto;padding:54px 26px 8px}
+.ah-footer-grid{display:grid;grid-template-columns:1.55fr .85fr 1.05fr 1.25fr;gap:34px 44px;align-items:start}
+.ah-footer h3{margin:2px 0 18px;color:#fff;font-size:1.02rem;font-weight:700;letter-spacing:.2px;line-height:1.4}
+.ah-footer h3::after{content:"";display:block;width:36px;height:3px;border-radius:99px;margin-top:9px;background:linear-gradient(90deg,#d4af37,#f5d98b)}
+.ah-footer ul{list-style:none;margin:0;padding:0}
+.ah-footer nav{background:none!important;box-shadow:none!important;border:0!important;position:static!important;padding:0!important}
+.ah-footer a{color:#ecdcdc;text-decoration:none}
+.ah-f-logo{display:inline-flex;align-items:center;gap:14px;min-height:44px}
+.ah-f-logo-chip{width:64px;height:64px;flex:none;display:grid;place-items:center;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid rgba(212,175,55,.38);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 14px 28px rgba(0,0,0,.35)}
+.ah-f-logo-chip img{width:54px;height:54px;object-fit:contain;display:block}
+.ah-f-name{font-family:"Inter","Hind Siliguri",sans-serif;font-size:1.28rem;font-weight:800;color:#fff;line-height:1.2;letter-spacing:.1px}
+.ah-f-name small{display:block;font-size:.8rem;font-weight:700;letter-spacing:3.2px;text-transform:uppercase;color:#f0d48a;margin-top:3px}
+.ah-f-org{margin:18px 0 0;color:#e5bcbc;font-size:.96rem;line-height:1.65}
+.ah-f-slogan{margin:8px 0 0;color:#fff;font-size:1.06rem;font-weight:600;line-height:1.6}
+.ah-f-links a{display:flex;align-items:center;gap:9px;min-height:44px;padding:4px 0;font-size:.99rem;line-height:1.45;transition:color .18s,transform .18s}
+.ah-f-links a::before{content:"›";color:#d4af37;font-weight:800;font-size:1.1rem;line-height:1}
+.ah-f-links a:hover,.ah-f-links a:focus-visible{color:#f5d98b;transform:translateX(3px)}
+.ah-f-area-sub{margin:-8px 0 12px;color:#cfa9a9;font-size:.9rem;line-height:1.55}
+.ah-f-districts{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px}
+.ah-f-districts li{display:flex;align-items:center;gap:8px;min-height:38px;color:#ecdcdc;font-size:.98rem;line-height:1.45}
+.ah-f-districts li::before{content:"";width:6px;height:6px;flex:none;border-radius:50% 50% 50% 2px;transform:rotate(45deg);background:#c22e2e;box-shadow:0 0 0 2px rgba(212,175,55,.25)}
+.ah-f-contact li{margin-bottom:6px}
+.ah-f-contact a,.ah-f-row{display:flex;align-items:center;gap:13px;min-height:52px;padding:5px 8px;margin:0 -8px;border-radius:14px;transition:background .18s}
+.ah-f-contact a:hover,.ah-f-contact a:focus-visible{background:rgba(255,255,255,.055)}
+.ah-f-ic{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:50%;color:#f0d48a;background:rgba(255,255,255,.06);border:1px solid rgba(212,175,55,.42)}
+.ah-f-ic svg{width:19px;height:19px}
+.ah-f-c-txt{min-width:0}
+.ah-f-c-txt small{display:block;color:#cfa9a9;font-size:.76rem;font-weight:600;letter-spacing:.6px;line-height:1.35}
+.ah-f-c-txt b{display:block;color:#fff;font-size:1rem;font-weight:700;line-height:1.45}
+.ah-f-mail{font-family:"Inter",sans-serif;font-size:.92rem!important;overflow-wrap:anywhere}
+.ah-f-contact a:hover b{color:#f5d98b}
+.ah-f-bottom{margin-top:42px;border-top:1px solid rgba(255,255,255,.13);background:rgba(0,0,0,.28)}
+.ah-f-bottom-in{max-width:1180px;margin:0 auto;padding:20px 26px calc(20px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;align-items:center;gap:6px 30px}
+.ah-f-bottom p{margin:0;font-size:.92rem;line-height:1.6;color:#d9c2c2}
+.ah-f-dev a{color:#f0d48a;font-weight:800}
+.ah-f-dev a:hover,.ah-f-dev a:focus-visible{text-decoration:underline;text-underline-offset:3px}
+.ah-f-legal{margin-left:auto!important;display:flex;align-items:center;gap:10px}
+.ah-f-legal a{display:inline-flex;align-items:center;min-height:44px;color:#ecdcdc;font-weight:600}
+.ah-f-legal a:hover,.ah-f-legal a:focus-visible{color:#f5d98b}
+.ah-footer a:focus-visible{outline:3px solid #f5d98b;outline-offset:3px;border-radius:8px}
+@media(max-width:1020px){.ah-footer-grid{grid-template-columns:1fr 1fr}.ah-f-brand{grid-column:1/-1}}
+@media(max-width:620px){
+ .ah-footer-in{padding:42px 20px 4px}
+ .ah-footer-grid{grid-template-columns:1fr;gap:30px}
+ .ah-f-bottom-in{flex-direction:column;align-items:center;text-align:center;gap:2px;padding:18px 20px calc(22px + env(safe-area-inset-bottom,0px))}
+ .ah-f-legal{margin-left:0!important}
+ .ah-f-copy{order:3}
+}
+@media(prefers-reduced-motion:reduce){.ah-f-links a{transition:none}}

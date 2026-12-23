@@ -61,4 +61,5 @@ if(!document.querySelector('link[href$="assets/assistant.css"]')){
  var acss=document.createElement("link");acss.rel="stylesheet";acss.href=prefix+"assets/assistant.css";document.head.appendChild(acss);}
 if(!document.querySelector('script[src$="assets/assistant.js"]')){
  var ajs=document.createElement("script");ajs.src=prefix+"assets/assistant.js";document.body.appendChild(ajs);}
+document.querySelectorAll('[data-ah-year]').forEach(function(el){el.textContent=new Date().getFullYear();});
 })();
