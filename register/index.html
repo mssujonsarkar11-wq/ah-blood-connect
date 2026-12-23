@@ -717,17 +717,17 @@ function eligibilityCore(d){
  return{state:"grey",ready:false,label:"আর "+bn(remain)+" দিন পর রক্ত দিতে পারবেন",next:next,remain:remain,progress:progress};
 }
 var BADGE_TIERS=[
- {min:50,label:"👑 Ultimate Lifesaver",cls:"gold"},
- {min:45,label:"❤️ Humanity Hero",cls:"red"},
- {min:40,label:"🔥 Legendary Donor",cls:"amber"},
- {min:35,label:"🌟 Blood Guardian",cls:"gold"},
- {min:30,label:"👑 Elite Lifesaver",cls:"em"},
- {min:25,label:"🏆 Diamond Donor",cls:"em"},
- {min:20,label:"💎 Platinum Donor",cls:"em"},
- {min:15,label:"🥇 Gold Donor",cls:"gold"},
- {min:10,label:"🥈 Silver Donor",cls:""},
- {min:5,label:"🥉 Bronze Donor",cls:"amber"},
- {min:1,label:"🩸 First Drop",cls:"red"}
+ {min:50,label:"Ultimate Lifesaver",img:"ultimate-lifesaver",range:"50+ donations",cls:""},
+ {min:45,label:"Humanity Hero",img:"humanity-hero",range:"45–49 donations",cls:""},
+ {min:40,label:"Legendary Donor",img:"legendary-donor",range:"40–44 donations",cls:""},
+ {min:35,label:"Blood Guardian",img:"blood-guardian",range:"35–39 donations",cls:""},
+ {min:30,label:"Elite Lifesaver",img:"elite-lifesaver",range:"30–34 donations",cls:""},
+ {min:25,label:"Diamond Donor",img:"diamond-donor",range:"25–29 donations",cls:""},
+ {min:20,label:"Platinum Donor",img:"platinum-donor",range:"20–24 donations",cls:""},
+ {min:15,label:"Gold Donor",img:"gold-donor",range:"15–19 donations",cls:""},
+ {min:10,label:"Silver Donor",img:"silver-donor",range:"10–14 donations",cls:""},
+ {min:5,label:"Bronze Donor",img:"bronze-donor",range:"5–9 donations",cls:""},
+ {min:1,label:"First Drop",img:"first-drop",range:"1–4 donations",cls:""}
 ];
 function badge(total,verified){
  if(!verified)return null;
@@ -743,7 +743,7 @@ function badges(total,verified){
 }
 function badgePills(total,verified){
  return badges(total,verified).map(function(t){
-  return '<span class="pill '+t.cls+'">'+t.label+'</span>';}).join("");
+  return '<span class="badge-chip" title="'+t.label+' · '+t.range+'"><img class="badge-img" src="../assets/badges/'+t.img+'.png" alt="'+t.label+' badge" loading="lazy"></span>';}).join("");
 }
 function nextBadge(total){
  total=parseInt(total,10)||0;
