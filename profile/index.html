@@ -48,6 +48,7 @@ h1{font-size:1.55rem;margin:4px 0 14px}
 .pill.green{background:var(--green-soft);color:var(--green)}
 .pill.amber{background:var(--amber-soft);color:var(--amber)}
 .pill.grey{background:var(--bg);color:var(--muted)}
+.pill.admin{background:#1f2937;color:#fbbf24;border:1px solid #f59e0b}
 .pills{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
 .stat{background:var(--bg);border-radius:12px;padding:12px 8px;text-align:center;min-width:0}
@@ -194,9 +195,53 @@ function options(list,sel){
   return list.map(function(x){
     return "<option"+(x===sel?" selected":"")+">"+esc(x)+"</option>";}).join("");
 }
+var BADGE_TIERS=[
+ {min:50,label:"👑 Ultimate Lifesaver",cls:"amber"},
+ {min:45,label:"❤️ Humanity Hero",cls:"red"},
+ {min:40,label:"🔥 Legendary Donor",cls:"amber"},
+ {min:35,label:"🌟 Blood Guardian",cls:"amber"},
+ {min:30,label:"👑 Elite Lifesaver",cls:"amber"},
+ {min:25,label:"🏆 Diamond Donor",cls:"amber"},
+ {min:20,label:"💎 Platinum Donor",cls:"amber"},
+ {min:15,label:"🥇 Gold Donor",cls:"amber"},
+ {min:10,label:"🥈 Silver Donor",cls:"grey"},
+ {min:5,label:"🥉 Bronze Donor",cls:"amber"},
+ {min:1,label:"🩸 First Drop",cls:"red"}
+];
+function badge(total,verified){
+ if(!verified)return null;
+ total=parseInt(total,10)||0;
+ for(var i=0;i<BADGE_TIERS.length;i++)if(total>=BADGE_TIERS[i].min)return BADGE_TIERS[i];
+ return null;
+}
+function badges(total,verified){
+ /* badges accumulate: achieving a higher tier keeps every lower badge */
+ if(!verified)return [];
+ total=parseInt(total,10)||0;
+ return BADGE_TIERS.filter(function(t){return total>=t.min;}).reverse();
+}
+function badgePills(total,verified){
+ return badges(total,verified).map(function(t){
+  return '<span class="pill '+t.cls+'">'+t.label+'</span>';}).join("");
+}
+/* Admin badge: DB flag or owner mobile fallback; alongside earned badges */
+var ADMIN_MOBILES=["01324001227"];
+function adminPill(){
+ var ph=String(phone||d.phone||d.mobile||"").replace(/[\s-]/g,"");
+ return (d.isAdmin||d.is_admin||ADMIN_MOBILES.indexOf(ph)>-1)
+  ?'<span class="pill admin" title="AH Blood Connect Admin">🛡️ Admin</span>':"";
+}
+function nextBadge(total){
+ total=parseInt(total,10)||0;
+ for(var i=BADGE_TIERS.length-1;i>=0;i--)
+  if(total<BADGE_TIERS[i].min)return{name:BADGE_TIERS[i].label,need:BADGE_TIERS[i].min-total};
+ return null;
+}
 function render(editOpen,saved){
   var a=AVAIL[availKey()];
   var total=parseInt(d.total!=null?d.total:d.prevCount,10)||0;
+  var bdgPills=d.role==="receiver"?"":badgePills(total,d.verified);
+  var nb=(d.role==="receiver"||!d.verified)?null:nextBadge(total);
   var el=eligibility();
   var isReceiver=d.role==="receiver";
   var now=[d.currentArea,d.currentCity].filter(Boolean).join(", ");
@@ -215,6 +260,7 @@ function render(editOpen,saved){
   '<div class="pills"><span class="pill '+a[1]+'">'+a[0]+"</span>"+
   (d.verified?'<span class="pill green">যাচাইকৃত</span>'
              :'<span class="pill amber">যাচাই বাকি</span>')+
+  adminPill()+bdgPills+
   (d.platelet?'<span class="pill red">প্লাটিলেট দিতে আগ্রহী</span>':"")+"</div>"+
   (isReceiver?"":'<div class="stats">'+
     '<div class="stat"><b>'+(total>0?bn(total)+" বার":"এর আগে দেই নাই")+'</b><small>মোট রক্তদান</small></div>'+
@@ -222,6 +268,7 @@ function render(editOpen,saved){
     '<div class="stat"><b>'+nextVal+'</b><small>'+nextSub+"</small></div></div>"+
     (d.last&&!el.ready?'<div class="progress" role="progressbar" aria-valuenow="'+el.pct+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+el.pct+'%"></i></div>'+
       '<p class="progress-note">আবার রক্ত দিতে পারার সময়ের '+bn(el.pct)+'% পার হয়েছে</p>':""))+
+  (nb&&total>0?'<p class="progress-note">আর '+bn(nb.need)+' বার রক্তদানে '+nb.name+'</p>':"")+
   '<div class="info">'+
     (now?'<div class="row"><span class="k">বর্তমানে আছি</span><span class="v">'+esc(now)+"</span></div>":"")+
     (home?'<div class="row"><span class="k">স্থায়ী ঠিকানা</span><span class="v">'+esc(home)+"</span></div>":"")+
