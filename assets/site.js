@@ -1219,15 +1219,16 @@ function init(){
    if(weight&&(!/^\d+$/.test(weight)||+weight<2||+weight>300)){toast("রোগীর ওজন ঠিক করে দিন (কেজি)");return;}
    var neededAt=null;
    if(dateVal){
-     var todayStr=new Date();todayStr.setHours(0,0,0,0);
-     var dDate=new Date(dateVal+"T23:59:00");
-     if(isNaN(dDate)||dDate<todayStr){toast("নির্দিষ্ট তারিখ আজ বা আগামীর হতে হবে");return;}
+     var dDate=new Date(dateVal+"T23:59:00+06:00"); /* Asia/Dhaka end of day */
+     var dhakaToday=new Date(Date.now()+6*3600000).toISOString().slice(0,10);
+     if(isNaN(dDate)||dateVal<dhakaToday){toast("নির্দিষ্ট তারিখ আজ বা আগামীর হতে হবে");return;}
      neededAt=dDate.toISOString();
    }else if(f.get("when")==="আজই লাগবে"){neededAt=new Date().toISOString();}
    else if(f.get("when")==="আগামীকাল লাগবে"||f.get("when")==="২–৩ দিনের মধ্যে"){
-     var dd=new Date();dd.setDate(dd.getDate()+(f.get("when")==="আগামীকাল লাগবে"?1:3));dd.setHours(23,59,0,0);
-     neededAt=dd.toISOString();
-   }else{toast("কবে লাগবে নিজে নির্বাচন করুন");return;}
+     var baseD=new Date(Date.now()+6*3600000);baseD.setUTCDate(baseD.getUTCDate()+(f.get("when")==="আগামীকাল লাগবে"?1:3));
+     neededAt=new Date(baseD.toISOString().slice(0,10)+"T23:59:00+06:00").toISOString();
+   }else if(f.get("when")==="নির্দিষ্ট তারিখে লাগবে"){toast("নির্দিষ্ট তারিখটা দিন");return;}
+   else{toast("কবে লাগবে নিজে নির্বাচন করুন");return;}
    if(!DISTRICT_EN[f.get("district")]){toast("জেলা নিজে নির্বাচন করুন");return;}
    if(!sbConfigured()){toast("এখন অনুরোধ পাঠানো যাচ্ছে না। কিছুক্ষণ পর আবার চেষ্টা করুন।");return;}
    var enc=encodeReason(f.get("reason"),f.get("priority"),weight,f.get("bags"),f.get("note"));

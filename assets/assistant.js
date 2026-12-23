@@ -36,6 +36,11 @@ function parseDistrict(t){
  for(var i=0;i<DISTRICTS_BN.length;i++)if(t.indexOf(DISTRICTS_BN[i])>-1)return DISTRICTS_BN[i];
  var s=t.toLowerCase();
  for(var k in DISTRICTS_EN)if(s.indexOf(k)>-1)return DISTRICTS_EN[k];
+ var toks=wordTokens(t);
+ for(var j=0;j<toks.length;j++){
+  for(var k2 in DISTRICTS_EN)if(fuzzyTokenMatch(toks[j],k2))return DISTRICTS_EN[k2];
+  for(var b=0;b<DISTRICTS_BN.length;b++)if(fuzzyTokenMatch(toks[j],DISTRICTS_BN[b]))return DISTRICTS_BN[b];
+ }
  return "";
 }
 function allUpazilas(){var out=[];DISTRICTS_BN.forEach(function(d){DISTRICT_UPAZILAS[d].forEach(function(u){if(out.indexOf(u)<0)out.push(u);});});return out;}
@@ -51,6 +56,85 @@ function upazilaInDistrict(upazila,district){
  if(!upazila||!district)return true;
  return (DISTRICT_UPAZILAS[district]||[]).indexOf(upazila)>-1;}
 function has(t,words){return words.some(function(w){return t.indexOf(w)>-1;});}
+/* ---- typo tolerance: variant map + bounded edit distance ----
+   Short words (aj/kal/din/bag) are exact-token only, so "ajob"/"kalo"/
+   "bagane" never match. Longer key words allow 1 edit (2 for very long),
+   same first letter required for Latin, to avoid false positives. */
+function editDist(a,b){
+ var m=a.length,n=b.length;if(Math.abs(m-n)>2)return 99;
+ var prev=[],cur=[],i,j;
+ for(j=0;j<=n;j++)prev[j]=j;
+ for(i=1;i<=m;i++){cur[0]=i;
+  for(j=1;j<=n;j++){var cost=a[i-1]===b[j-1]?0:1;
+   cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+cost);
+   if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])cur[j]=Math.min(cur[j],prev[j-2]+1);}
+  var tmp=prev;prev=cur;cur=tmp;}
+ return prev[n];
+}
+function wordTokens(t){return bnNum(String(t||"")).toLowerCase().match(/[a-z\u0980-\u09FF]+/g)||[];}
+function fuzzyTokenMatch(tok,word){
+ if(tok===word)return true;
+ if(word.length<5)return false;
+ var latin=/^[a-z]+$/.test(word);
+ if(latin&&tok[0]!==word[0])return false;
+ var max=word.length>=9?2:1;
+ return editDist(tok,word)<=max;
+}
+var CANON={
+ rokto:["rokto","roktho","roktto","rakto","raktto","rocto","রক্ত","রকত"],
+ blood:["blood","blod","bloood","blud"],
+ lagbe:["lagbe","lagbee","lagbo","lagba","lagbey","লাগবে","লাগব"],
+ dorkar:["dorkar","dorker","darcar","দরকার"],
+ bag:["bag","bags","baag","ব্যাগ","বেগ"],
+ joruri:["joruri","jururi","jorori","joruree","urgent","argent","জরুরি","জরুরী"],
+ registration:["registration","rejistration","registation","regestration","rejistation","রেজিস্ট্রেশন","রেজিষ্ট্রেশন"],
+ donor:["donor","donar","doner","donour","রক্তদাতা"],
+ tarikh:["tarikh","taric","tarik","tarekh","তারিখ","তারিক"],
+ agamikal:["agamikal","agamikaal","agamikale","আগামীকাল","আগামিকাল","আগামিকালকে"],
+ ajke:["ajke","ajkei","ajoi","ajkey","আজকে","আজই","আজ"],
+ kalke:["kalke","কালকে"],
+ hospital:["hospital","haspatal","hospitel","হাসপাতাল"],
+ operation:["operation","oparetion","opareson","অপারেশন"],
+ sizar:["sizar","sijar","cesarean","caesarean","সিজার"],
+ platelet:["platelet","pletlet","platilet","platelate","প্লাটিলেট"],
+ profile:["profile","profaile","profil","প্রোফাইল"],
+ login:["login","logine","লগইন"],
+ password:["password","passward","pasword","পাসওয়ার্ড"],
+ district:["district","distric","জেলা"],
+ upazila:["upazila","upojila","উপজেলা"],
+ mohila:["mohila","mahila","মহিলা"],
+ purush:["purush","purus","পুরুষ"],
+ grohita:["grohita","grohitha","গ্রহীতা","রক্তগ্রহীতা"],
+ agrohi:["agrohi","agruhi","আগ্রহী"],
+ gopon:["gopon","gupon","গোপন"],
+ sadharon:["sadharon","sadharan","সাধারণ"],
+ onnanno:["onnanno","onnano","অন্যান্য"],
+ durghotona:["durghotona","durgotona","দুর্ঘটনা"],
+ thalassemia:["thalassemia","thalasemia","থ্যালাসেমিয়া","থ্যালাসেমিয়া"],
+ cancer:["cancer","canser","ক্যান্সার"],
+ volunteer:["volunteer","volentiar","স্বেচ্ছাসেবী"],
+ coordinator:["coordinator","cordinator","সমন্বয়ক"],
+ badge:["badge","bej","ব্যাজ"],
+ poster:["poster","postar","পোস্টার"],
+ otp:["otp","ওটিপি"]
+};
+var CANON_REV={};
+Object.keys(CANON).forEach(function(k){CANON[k].forEach(function(v){CANON_REV[v]=k;});});
+var CANON_STOP={diner:1,dine:1,moddhe:1,maddhe:1,donation:1,donate:1,needed:1,need:1,patient:1,rogir:1,rogi:1};
+function canonicalToken(tok){
+ if(CANON_STOP[tok])return tok;
+ if(CANON_REV[tok])return CANON_REV[tok];
+ if(tok.length<5)return tok;
+ var best="",bestD=99;
+ Object.keys(CANON).forEach(function(k){CANON[k].forEach(function(v){
+  if(fuzzyTokenMatch(tok,v)){var d=editDist(tok,v);if(d<bestD){bestD=d;best=k;}}});});
+ return best||tok;
+}
+/* Canonicalize key flow/intent words token by token; other text (names,
+   hospital names) is preserved in the original string elsewhere. */
+function canonicalize(t){
+ return bnNum(String(t||"")).toLowerCase().replace(/[a-z\u0980-\u09FF]+/g,function(tok){return canonicalToken(tok);});
+}
 
 function parseAge(low){
  var s=bnNum(low);
@@ -72,7 +156,7 @@ function parseWeight(low){
    Priority: eligibility (age/weight/"dite parbo") BEFORE blood-need,
    so "amr byos 17 rokto dite parbo?" is never read as "rokto lagbe". */
 function parse(text){
- var t=String(text||"").trim(), low=bnNum(t).toLowerCase();
+ var t=String(text||"").trim(), low=canonicalize(t);
  var group=parseGroup(t), district=parseDistrict(t), upazila=parseUpazila(t);
  var age=parseAge(low), weight=parseWeight(low);
  var intent="unknown";
@@ -133,18 +217,147 @@ function parse(text){
 function cleanVal(v){return String(v||"").replace(/^[\s:：\-–—]+|[\s,;।]+$/g,"").trim();}
 function parsePhone(t){var s=bnNum(t).replace(/[\s\-()]/g,"");var m=s.match(/(?:\+?88)?(01[3-9]\d{8})/);return m?m[1]:"";}
 function parseBags(t){
- var s=bnNum(t).toLowerCase();
+ var s=canonicalize(t);
  var m=s.match(/(\d{1,2})\s*(?:\+)?\s*(?:bag|bags|ব্যাগ)/);if(m)return +m[1]>=5?"5+":String(+m[1]);
  var words=[["এক","1"],["দুই","2"],["দু","2"],["তিন","3"],["চার","4"],["পাঁচ","5+"],["ek","1"],["dui","2"],["du","2"],["tin","3"],["char","4"],["pach","5+"],["panch","5+"]];
  for(var i=0;i<words.length;i++){var re=new RegExp("(^|[^a-z])"+words[i][0]+"\\s*(bag|ব্যাগ)");if(re.test(s))return words[i][1];}
  return "";
 }
-function parseDateAny(t){
- var s=bnNum(t),m=s.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
- if(m)return validDate(+m[1],+m[2],+m[3]);
- m=s.match(/(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})/);
- if(m)return validDate(+m[3],+m[2],+m[1]);
+function dhakaTodayStr(now){
+ now=now||new Date();
+ try{
+  var parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Dhaka",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(now);
+  var o={};parts.forEach(function(x){o[x.type]=x.value;});
+  if(o.year&&o.month&&o.day)return o.year+"-"+o.month+"-"+o.day;
+ }catch(e){}
+ var d=new Date(now.getTime()+6*3600000);
+ return d.toISOString().slice(0,10);
+}
+function addDaysStr(dateStr,n){
+ var p=dateStr.split("-"),d=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]+n));
+ return d.toISOString().slice(0,10);
+}
+function diffDaysStr(a,b){
+ var pa=a.split("-"),pb=b.split("-");
+ return Math.round((Date.UTC(+pa[0],+pa[1]-1,+pa[2])-Date.UTC(+pb[0],+pb[1]-1,+pb[2]))/86400000);
+}
+function expandYear(y,kind,now){
+ if(y>=100)return y;
+ var curY=+dhakaTodayStr(now).slice(0,4);
+ if(kind==="dob")return (2000+y>curY)?1900+y:2000+y;
+ if(kind==="last")return (2000+y>curY)?1900+y:2000+y;
+ return 2000+y; /* request/other: 26 -> 2026 */
+}
+var MONTHS={january:1,jan:1,february:2,feb:2,march:3,mar:3,april:4,apr:4,may:5,june:6,jun:6,july:7,jul:7,august:8,aug:8,september:9,sep:9,sept:9,october:10,oct:10,november:11,nov:11,december:12,dec:12,
+ "জানুয়ারি":1,"ফেব্রুয়ারি":2,"মার্চ":3,"এপ্রিল":4,"মে":5,"জুন":6,"জুলাই":7,"আগস্ট":8,"সেপ্টেম্বর":9,"অক্টোবর":10,"নভেম্বর":11,"ডিসেম্বর":12};
+/* Returns {date:"YYYY-MM-DD"} or {error:"..."} or {} when no date-like text.
+   kind: "request" (2-digit year -> 20yy, dd-mm allowed), "dob", "last". */
+function parseDateDetailed(t,kind,now){
+ var s=bnNum(String(t||"")),low=s.toLowerCase(),m;
+ m=low.match(/(?<!\d)(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})(?!\d)/);
+ if(m){var v=validDate(+m[1],+m[2],+m[3]);return v?{date:v}:{error:"তারিখটা ঠিক নয় ("+m[0]+")। দিন-মাস-বছর হিসেবে লিখুন, যেমন: 25-12-2026।"};}
+ m=low.match(/(?<!\d)(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})(?!\d)/);
+ if(m){var y=expandYear(+m[3],kind,now),v2=validDate(y,+m[2],+m[1]);
+  return v2?{date:v2}:{error:"তারিখটা ঠিক নয় ("+m[0]+")। দিন-মাস-বছর হিসেবে লিখুন, যেমন: 25-12-26 বা 25/12/2026।"};}
+ /* 25 December 2026 / December 25, 2026 / ২৫ ডিসেম্বর */
+ var monNames=Object.keys(MONTHS).join("|");
+ m=low.match(new RegExp("(?<!\\d)(\\d{1,2})\\s+("+monNames+")(?:\\s*,?\\s*(\\d{2,4}))?"));
+ if(!m){var m2=low.match(new RegExp("("+monNames+")\\s+(\\d{1,2})(?:\\s*,?\\s*(\\d{2,4}))?"));
+  if(m2)m=[m2[0],m2[2],m2[1],m2[3]];}
+ if(m){
+  var yy=m[3]?expandYear(+m[3],kind,now):+dhakaTodayStr(now).slice(0,4);
+  var v3=validDate(yy,MONTHS[m[2]],+m[1]);
+  if(!v3)return{error:"তারিখটা ঠিক নয়। যেমন লিখুন: 25 December 2026।"};
+  if(kind==="request"&&!m[3]&&diffDaysStr(v3,dhakaTodayStr(now))<0)v3=addDaysStr(v3,365),v3=validDate(+v3.slice(0,4),+v3.slice(5,7),+v3.slice(8,10))||v3;
+  return{date:v3};
+ }
+ if(kind==="request"){
+  m=low.match(/(?<!\d)(\d{1,2})[-\/.](\d{1,2})(?![-\/.\d])/);
+  if(m){
+   var today=dhakaTodayStr(now),y0=+today.slice(0,4);
+   var v4=validDate(y0,+m[2],+m[1]);
+   if(!v4)return{error:"তারিখটা ঠিক নয় ("+m[0]+")। যেমন লিখুন: 25-12 বা 25-12-26।"};
+   if(diffDaysStr(v4,today)<0)v4=validDate(y0+1,+m[2],+m[1]);
+   return{date:v4};
+  }
+ }
+ return {};
+}
+function parseDateAny(t,kind,now){
+ var r=parseDateDetailed(t,kind||"request",now);
+ return r.date||"";
+}
+function parseTimeAny(t){
+ var s=bnNum(String(t||"")).toLowerCase(),m;
+ var dp=/(bikal|bikel|বিকাল|বিকেল|sondha|shondha|সন্ধ্যা|rat|raat|রাত|dupur|দুপুর)/.test(s)?"pm":
+        /(sokal|shokal|সকাল|vor|ভোর)/.test(s)?"am":null;
+ m=s.match(/(?<!\d)(\d{1,2})(?::([0-5]\d))?\s*(?:ta|tay|টা|টায়|টার)(?![a-z\u0980-\u09FF])/);
+ if(m&&+m[1]>=1&&+m[1]<=12){
+  var th=+m[1]%12;if(dp==="pm"||(!dp&&th>=1&&th<=7))th+=12; /* bare 5ta in needed context = বিকাল ৫টা */
+  if(dp==="am")th=+m[1]%12;
+  return String(th).padStart(2,"0")+":"+(m[2]||"00");
+ }
+ m=s.match(/(?<!\d)([01]?\d|2[0-3])[:.]([0-5]\d)(?!\d)/);
+ if(m)return String(+m[1]).padStart(2,"0")+":"+m[2];
+ m=s.match(/(?<!\d)(\d{1,2})(?::([0-5]\d))?\s*(am|pm)(?![a-z])/);
+ if(m){var h=+m[1]%12;if(m[3]==="pm")h+=12;return String(h).padStart(2,"0")+":"+(m[2]||"00");}
+ var daypart=null;
+ if(/(bikal|bikel|বিকাল|বিকেল|sondha|shondha|সন্ধ্যা|rat|raat|রাত|dupur|দুপুর)/.test(s))daypart="pm";
+ else if(/(sokal|shokal|সকাল|vor|ভোর)/.test(s))daypart="am";
+ if(daypart){
+  m=s.match(/(?<!\d)(\d{1,2})(?::([0-5]\d))?\s*(?:ta|tay|টা|টায়|টার)?(?![\d])/);
+  /* only trust a bare hour when it is not part of a date/phone/bag count */
+  if(m&&+m[1]>=1&&+m[1]<=12&&!/(bag|ব্যাগ|din|দিন|kg|কেজি)/.test(s.slice(m.index,m.index+14))){
+   var hh=+m[1]%12;if(daypart==="pm")hh+=12;
+   return String(hh).padStart(2,"0")+":"+(m[2]||"00");
+  }
+ }
  return "";
+}
+function whenLabelForDiff(diff){
+ if(diff<=0)return "আজই লাগবে";
+ if(diff===1)return "আগামীকাল লাগবে";
+ if(diff<=3)return "২–৩ দিনের মধ্যে";
+ return "নির্দিষ্ট তারিখে লাগবে";
+}
+/* Emergency "when" parser. Returns {when,date?,time?} / {error} / {}.
+   "1 din" = needed within 1 day -> tomorrow's date (form needed_at is
+   end of that day, same semantics as আগামীকাল). */
+function parseNeededWhen(text,now){
+ now=now||new Date();
+ var raw=String(text||""),s=canonicalize(raw),toks=wordTokens(raw);
+ var today=dhakaTodayStr(now);
+ if(/(2|দুই|dui)\s*[-–—]\s*(3|তিন|tin)\s*(din|dein|day|days|দিন)/.test(bnNum(s))||
+    /(dui|দুই)\s+(tin|তিন)\s+(din|দিন)/.test(bnNum(s)))
+  return{when:"২–৩ দিনের মধ্যে"};
+ var det=parseDateDetailed(raw,"request",now);
+ if(det.error)return{error:det.error};
+ if(det.date){
+  var diff=diffDaysStr(det.date,today),time=parseTimeAny(raw);
+  if(diff<0)return{error:"“"+det.date+"” তারিখটা পার হয়ে গেছে। আজ ("+today+") বা পরের তারিখ লিখুন, অথবা নিচের বাটন থেকে বেছে নিন।"};
+  if(diff===0&&time){
+   var need=new Date(det.date+"T"+time+":00+06:00");
+   if(need<now)return{error:"আজ "+time+" সময়টা পার হয়ে গেছে। পরের সময় বা আগামীকালের তারিখ লিখুন, অথবা বাটন থেকে বেছে নিন।"};
+  }
+  var out={when:whenLabelForDiff(diff),date:det.date};if(time)out.time=time;return out;
+ }
+ /* N din / ek din / within 1 din / 1 diner moddhe / 2 din por */
+ var numWords={ek:1,dui:2,tin:3,char:4,pach:5,panch:5,"এক":1,"দুই":2,"তিন":3,"চার":4,"পাঁচ":5};
+ var nm=bnNum(s).match(/(?:within\s+)?(\d{1,2}|ek|dui|tin|char|pach|panch|এক|দুই|তিন|চার|পাঁচ)\s*(diner|দিনের|din|dein|deen|day|days|দিন)(?:er|এর)?(?:\s+(?:moddhe|maddhe|মধ্যে|por|পরে|পর))?/);
+ if(nm&&!/koto|কত|koy|কয়/.test(s)){
+  var n=/^\d+$/.test(nm[1])?+nm[1]:numWords[nm[1]];
+  if(n!==undefined&&n<=60){
+   var dstr=addDaysStr(today,n),o2={when:whenLabelForDiff(n),date:dstr};
+   var tm=parseTimeAny(raw);if(tm)o2.time=tm;
+   return o2;
+  }
+ }
+ function tokHas(list){return toks.some(function(tok){return list.indexOf(tok)>-1||list.some(function(w){return fuzzyTokenMatch(tok,w);});});}
+ if(tokHas(["ajke","ajkei","ajoi","aj","আজকে","আজই","আজ","ekhon","ekhoni","এখনই","today"])||s.indexOf("ajke")>-1)
+  {var o3={when:"আজই লাগবে",date:today};var t3=parseTimeAny(raw);if(t3)o3.time=t3;return o3;}
+ if(tokHas(["agamikal","kalke","kal","tomorrow","tmrw","আগামীকাল","আগামিকাল","কালকে","কাল"])||s.indexOf("agamikal")>-1||s.indexOf("kalke")>-1)
+  {var o4={when:"আগামীকাল লাগবে",date:addDaysStr(today,1)};var t4=parseTimeAny(raw);if(t4)o4.time=t4;return o4;}
+ return {};
 }
 function validDate(y,mo,d){var dt=new Date(y,mo-1,d);if(dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==d)return "";return y+"-"+String(mo).padStart(2,"0")+"-"+String(d).padStart(2,"0");}
 function labeled(t,labels){
@@ -162,7 +375,7 @@ function labeled(t,labels){
  return "";
 }
 function extractDetails(text,type){
- var t=String(text||""),low=bnNum(t).toLowerCase(),d={};
+ var t=String(text||""),low=canonicalize(t),d={};
  var group=parseGroup(t),district=parseDistrict(t),upazila=parseUpazila(t),phone=parsePhone(t);
  if(group)d.group=group;if(district)d.district=district;if(upazila)d.upazila=upazila;if(phone)d.phone=phone;
  if(type==="request"){
@@ -175,10 +388,8 @@ function extractDetails(text,type){
   else if(has(low,["থ্যালাসেমিয়া","thalassemia","থ্যালাসেমিয়া"]))d.reason="থ্যালাসেমিয়া";
   else if(has(low,["ক্যান্সার","cancer","কেমো","chemo"]))d.reason="ক্যান্সার / কেমোথেরাপি";
   else if(has(low,["অন্যান্য","onnanno","other"]))d.reason="অন্যান্য";
-  if(has(low,["আজই লাগবে","ajkei lagbe","আজকে লাগবে","ajke lagbe","today","এখনই লাগবে","ekhoni lagbe","আজই","ajkei"]))d.when="আজই লাগবে";
-  else if(has(low,["আগামীকাল","agamikal","কালকে","kalke","tomorrow"]))d.when="আগামীকাল লাগবে";
-  else if(has(low,["২–৩ দিন","2-3 din","২-৩ দিন","দুই তিন দিন","dui tin din"]))d.when="২–৩ দিনের মধ্যে";
-  var date=parseDateAny(t);if(date)d.date=date;
+  var nw=parseNeededWhen(t);
+  if(nw.when){d.when=nw.when;if(nw.date)d.date=nw.date;if(nw.time)d.time=nw.time;}
   var w=parseWeight(low);if(w)d.patientWeight=w;
   d.hospital=labeled(t,["হাসপাতালের নাম","হাসপাতাল","hospital er nam","hospital name","hospital","haspatal"]);
   if(!d.hospital){
@@ -203,9 +414,9 @@ function extractDetails(text,type){
   if(!d.name){var nm=t.match(/(?:ami|আমি)\s+([A-Za-z\u0980-\u09FF. ]{2,40}?)(?:,|;|।| phone| mobile| number| নম্বর| মোবাইল|$)/i);if(nm&&!/rokto|রক্ত|donor|দাতা/i.test(nm[1]))d.name=cleanVal(nm[1]);}
   var dobLab=labeled(t,["জন্ম তারিখ","জন্মতারিখ","dob","date of birth","jonmo tarikh"]);
   var lastLab=labeled(t,["সর্বশেষ রক্তদান","শেষ রক্তদান","last donation","shesh rokto","last"]);
-  if(dobLab)d.dob=parseDateAny(dobLab);
-  if(lastLab)d.last=parseDateAny(lastLab);
-  if(!d.dob&&!d.last){var dt=parseDateAny(t);if(dt)d.dob=dt;}
+  if(dobLab)d.dob=parseDateAny(dobLab,"dob");
+  if(lastLab)d.last=parseDateAny(lastLab,"last");
+  if(!d.dob&&!d.last){var dt=parseDateAny(t,"dob");if(dt)d.dob=dt;}
   if(has(low,["এর আগে দেই নাই","age dei nai","kokhono dei nai","কখনো দেইনি","never donated","first time","প্রথমবার"]))d.neverDonated=true;
   var pc=low.match(/(?:আগে|age|mot|মোট)\D{0,16}?(\d{1,3})\s*(?:বার|bar|times?)/)||low.match(/(\d{1,3})\s*(?:বার|bar)\s*(?:রক্ত|rokto|blood)?\s*(?:দিয়েছি|diyechi|dici|disi|donate)/);
   if(pc)d.prevCount=pc[1];
@@ -233,7 +444,7 @@ var FLOW_FIELDS={
   {k:"hospital",label:"হাসপাতাল",ask:"হাসপাতালের নাম কী?"},
   {k:"reason",label:"রোগীর সমস্যা/কারণ",ask:"রোগীর সমস্যা কী? সিজার/প্রসব, অপারেশন, দুর্ঘটনা, থ্যালাসেমিয়া, ক্যান্সার/কেমোথেরাপি নাকি অন্যান্য?"},
   {k:"patientWeight",label:"রোগীর ওজন",ask:"রোগীর ওজন জানা থাকলে কেজিতে লিখুন। না জানলে “বাদ দিন” লিখুন।",optional:true},
-  {k:"when",label:"কবে লাগবে",ask:"কবে লাগবে? আজই, আগামীকাল, নাকি ২–৩ দিনের মধ্যে? নির্দিষ্ট তারিখ থাকলে তারিখও লিখতে পারেন।"},
+  {k:"when",label:"কবে লাগবে",ask:"কবে লাগবে? নিচের বাটন থেকে বেছে নিন, অথবা লিখুন — আজকে / আগামীকাল / 1 din / তারিখ যেমন 25-12-26 (সময় থাকলে বিকাল 5টাও লিখতে পারেন)।"},
   {k:"priority",label:"কতটা জরুরি",ask:"কতটা জরুরি? “খুব জরুরি” নাকি “সাধারণ”?"},
   {k:"contactName",label:"কার সাথে কথা বলবেন",ask:"কার সাথে কথা বলবেন? রোগীর স্বজনের নাম লিখুন।"},
   {k:"phone",label:"মোবাইল নম্বর",ask:"যোগাযোগের মোবাইল নম্বর দিন (01 দিয়ে শুরু, ১১ সংখ্যা)।"},
@@ -243,7 +454,7 @@ var FLOW_FIELDS={
   {k:"role",label:"নিবন্ধনের ধরন",ask:"আপনি কী হিসেবে যুক্ত হতে চান? রক্তদাতা, রক্তগ্রহীতা, নাকি উভয়ই?"},
   {k:"name",label:"নাম",ask:"আপনার পূর্ণ নাম লিখুন।"},
   {k:"phone",label:"মোবাইল নম্বর",ask:"আপনার মোবাইল নম্বর দিন (01 দিয়ে শুরু, ১১ সংখ্যা)। OTP এই নম্বরেই যাবে, OTP কোড আপনি নিজে ফর্মে দেবেন।"},
-  {k:"gender",label:"লিঙ্গ",ask:"লিঙ্গ লিখুন: পুরুষ নাকি নারী?"},
+  {k:"gender",label:"লিঙ্গ",ask:"লিঙ্গ বেছে নিন: Male নাকি Female? লিখলেও হবে — male / female / পুরুষ / মহিলা।"},
   {k:"dob",label:"জন্ম তারিখ",ask:"জন্ম তারিখ লিখুন, যেমন: 25/05/2004। শুধু বয়স দিলে হবে না, সঠিক তারিখ লাগবে।"},
   {k:"group",label:"রক্তের গ্রুপ",ask:"আপনার রক্তের গ্রুপ কী? যেমন: O+, B-।"},
   {k:"district",label:"স্থায়ী জেলা",ask:"স্থায়ী জেলা কোনটি? রংপুর বিভাগের ৮ জেলার একটি লিখুন।"},
@@ -271,7 +482,7 @@ function missingFields(type,data,skipped){
  });
 }
 function flowSummary(type,data){
- var labels={role:{donor:"রক্তদাতা",receiver:"রক্তগ্রহীতা",both:"উভয়ই"},gender:{male:"পুরুষ",female:"নারী"},
+ var labels={role:{donor:"রক্তদাতা",receiver:"রক্তগ্রহীতা",both:"উভয়ই"},gender:{male:"Male",female:"Female"},
   priority:{urgent:"খুব জরুরি",normal:"সাধারণ"},availability:{available:"রক্ত দিতে আগ্রহী",unavailable:"এখন দিতে পারবেন না",not_confirmed:"নিশ্চিত নই"},
   platelet:{yes:"হ্যাঁ, প্রস্তুত",no:"না / নিশ্চিত নই"},privacy:{need:"প্রয়োজনের সময় দেখতে পাবেন",hidden:"গোপন থাকুক"}};
  var lines=FLOW_FIELDS[type].filter(function(f){return data[f.k]!==undefined&&data[f.k]!=="";}).map(function(f){
@@ -279,7 +490,7 @@ function flowSummary(type,data){
   if(f.k==="patientWeight")v=v+" কেজি";
   return "• "+f.label+": "+v;
  });
- if(type==="request"&&data.date)lines.push("• নির্দিষ্ট তারিখ: "+data.date);
+ if(type==="request"&&data.date)lines.push("• নির্দিষ্ট তারিখ: "+data.date+(data.time?" · সময়: "+data.time:""));
  if(type==="register"&&data.neverDonated)lines.push("• আগে রক্তদান: এর আগে দেই নাই");
  if(type==="register"&&data.sameCurrent)lines.push("• বর্তমানে: স্থায়ী ঠিকানাতেই আছি");
  if(type==="register"&&data.currentArea)lines.push("• বর্তমান এলাকা: "+data.currentArea);
@@ -294,6 +505,7 @@ function isConfirmText(text){
 }
 function requestNoteText(data){
  var bits=[];
+ if(data.time)bits.push("সময়: "+data.time);
  if(data.area&&data.area!==data.upazila)bits.push("এলাকা: "+data.area);
  if(data.note)bits.push(data.note);
  return bits.join(" · ");
@@ -315,13 +527,13 @@ function encodeReasonAsst(reason,priority,weight,bags,note){
 function requestNeededAt(data,now){
  now=now||new Date();
  if(data.date){
-  var d=new Date(data.date+"T23:59:00");
+  var d=new Date(data.date+"T"+(data.time||"23:59")+":00+06:00"); /* Asia/Dhaka */
   return isNaN(d)?"":d.toISOString();
  }
  if(data.when==="আজই লাগবে")return now.toISOString();
  if(data.when==="আগামীকাল লাগবে"||data.when==="২–৩ দিনের মধ্যে"){
-  var dd=new Date(now);dd.setDate(dd.getDate()+(data.when==="আগামীকাল লাগবে"?1:3));dd.setHours(23,59,0,0);
-  return dd.toISOString();
+  var ds=addDaysStr(dhakaTodayStr(now),data.when==="আগামীকাল লাগবে"?1:3);
+  return new Date(ds+"T23:59:00+06:00").toISOString();
  }
  return "";
 }
@@ -333,9 +545,11 @@ function validateRequestData(data,now){
  if(String(data.contactName||"").trim().length<2||String(data.contactName||"").trim().length>80)return "কার সাথে কথা বলবেন, তাঁর নাম ঠিক করে লিখুন।";
  if(data.patientWeight&&(+data.patientWeight<2||+data.patientWeight>300))return "রোগীর ওজন ঠিক করে দিন (কেজি)।";
  var needed=requestNeededAt(data,now);
- if(!needed)return "কবে লাগবে ঠিকমতো পাইনি।";
- var today=new Date(now||new Date());today.setHours(0,0,0,0);
- if(new Date(needed)<today)return "নির্দিষ্ট তারিখ আজ বা আগামীর হতে হবে।";
+ if(!needed)return "কবে লাগবে ঠিকমতো পাইনি — আজই, আগামীকাল, ২–৩ দিনের মধ্যে, অথবা নির্দিষ্ট তারিখ (যেমন 25-12-26) লিখুন।";
+ if(data.date&&diffDaysStr(data.date,dhakaTodayStr(now||new Date()))<0)
+  return "“"+data.date+"” তারিখটা পার হয়ে গেছে। আজ বা পরের তারিখ দিন।";
+ if(new Date(needed)<(now||new Date())&&data.time)
+  return "দেওয়া সময়টা পার হয়ে গেছে। পরের সময় বা পরের তারিখ দিন।";
  return "";
 }
 function buildRequestPayload(data,now){
@@ -352,7 +566,7 @@ function buildRequestPayload(data,now){
 function requestFingerprint(data){
  var canon=[data.group||"",String(data.bags||""),data.district||"",data.upazila||"",
   String(data.hospital||"").trim().toLowerCase(),data.reason||"",data.priority||"",
-  String(data.patientWeight||""),data.when||"",data.date||"",
+  String(data.patientWeight||""),data.when||"",data.date||"",data.time||"",
   String(data.contactName||"").trim().toLowerCase(),
   String(data.phone||"").replace(/[\s-]/g,""),requestNoteText(data).trim().toLowerCase()].join("|");
  var h1=5381,h2=52711;
@@ -512,7 +726,7 @@ function kbMatch(low){
  return bestScore>=4?best:null;
 }
 
-if(typeof module!=="undefined"&&module.exports){module.exports={parse:parse,parseGroup:parseGroup,parseDistrict:parseDistrict,parseUpazila:parseUpazila,parseAge:parseAge,parseWeight:parseWeight,extractDetails:extractDetails,missingFields:missingFields,flowSummary:flowSummary,parseBags:parseBags,parsePhone:parsePhone,kbMatch:kbMatch,KB:KB,FLOW_FIELDS:FLOW_FIELDS,DISTRICT_UPAZILAS:DISTRICT_UPAZILAS,upazilaInDistrict:upazilaInDistrict,isConfirmText:isConfirmText,validateRequestData:validateRequestData,buildRequestPayload:buildRequestPayload,requestFingerprint:requestFingerprint,createEmergencySubmitter:createEmergencySubmitter,registerSecretState:registerSecretState,registerOtpState:registerOtpState};return;}
+if(typeof module!=="undefined"&&module.exports){module.exports={parse:parse,parseGroup:parseGroup,parseDistrict:parseDistrict,parseUpazila:parseUpazila,parseAge:parseAge,parseWeight:parseWeight,extractDetails:extractDetails,missingFields:missingFields,flowSummary:flowSummary,parseBags:parseBags,parsePhone:parsePhone,kbMatch:kbMatch,KB:KB,FLOW_FIELDS:FLOW_FIELDS,DISTRICT_UPAZILAS:DISTRICT_UPAZILAS,upazilaInDistrict:upazilaInDistrict,isConfirmText:isConfirmText,validateRequestData:validateRequestData,buildRequestPayload:buildRequestPayload,requestFingerprint:requestFingerprint,createEmergencySubmitter:createEmergencySubmitter,registerSecretState:registerSecretState,registerOtpState:registerOtpState,parseDateAny:parseDateAny,parseDateDetailed:parseDateDetailed,parseNeededWhen:parseNeededWhen,parseTimeAny:parseTimeAny,canonicalize:canonicalize,dhakaTodayStr:dhakaTodayStr,requestNeededAt:requestNeededAt,editDist:editDist};return;}
 
 /* ---------- browser widget ---------- */
 var prefix=document.body.getAttribute("data-prefix");
@@ -534,6 +748,8 @@ panel.innerHTML=
  '<form class="ah-asst-form"><input data-in type="text" placeholder="লিখুন: O+ রক্ত লাগবে রংপুরে" aria-label="প্রশ্ন লিখুন" autocomplete="off"><button type="submit">পাঠান</button></form>';
 document.body.appendChild(fab);document.body.appendChild(panel);
 var msgs=panel.querySelector("[data-msgs]"), input=panel.querySelector("[data-in]");
+var quickBar=panel.querySelector(".ah-asst-quick");
+function setQuickVisible(v){if(quickBar)quickBar.style.display=v?"":"none";}
 
 function addMsg(text,who){
  var d=document.createElement("div");d.className="ah-asst-msg "+(who||"bot");d.textContent=text;
@@ -663,8 +879,9 @@ function sanitizeFlow(){
    delete d.dob;
   }
  }
- if(flow.type==="request"&&d.date&&d.date<new Date().toISOString().slice(0,10)){
-  addMsg("তারিখটা পার হয়ে গেছে। আজ বা পরের তারিখ লিখুন।");delete d.date;delete d.when;
+ if(flow.type==="request"&&d.date&&diffDaysStr(d.date,dhakaTodayStr())<0){
+  addMsg("“"+d.date+"” তারিখটা পার হয়ে গেছে। আজ ("+dhakaTodayStr()+") বা পরের তারিখ লিখুন, অথবা বাটন থেকে বেছে নিন।");
+  delete d.date;delete d.when;delete d.time;
  }
 }
 function showConfirmActions(){
@@ -687,8 +904,56 @@ function editFlow(){
  addMsg("কোন তথ্য বদলাবেন? ঠিক তথ্যটা লিখুন — যেমন: “হাসপাতাল রংপুর মেডিকেল”, “জেলা দিনাজপুর”, “মোবাইল 01712345678”। বদলানোর পর আবার সারাংশ দেখিয়ে Confirm চাইবো; Confirm-এর আগে সাবমিট হবে না।");
  showConfirmActions();
 }
+function optBtn(label,value,extra){
+ return{label:label,run:function(){
+  if(!flow)return;
+  if(extra)extra();
+  else flow.data[flow.current]=value;
+  delete flow.skipped[flow.current];
+  promptNext();
+ }};
+}
+function skipBtn(k){return{label:"বাদ দিন",run:function(){flow.skipped[k]=true;promptNext();}};}
+/* Step-specific option buttons. Nothing is pre-selected: a tap is the
+   user's own choice, and typing (incl. typos) always still works. */
+function stepOptions(field){
+ var k=field.k,opts=[];
+ if(k==="group")opts=["O+","O-","A+","A-","B+","B-","AB+","AB-"].map(function(g){return optBtn(g,g);});
+ else if(k==="bags")opts=["1","2","3","4","5+"].map(function(b){return optBtn(b+" ব্যাগ",b);});
+ else if(k==="district")opts=DISTRICTS_BN.map(function(d){return optBtn(d,d);});
+ else if(k==="upazila"){
+  var list=flow.data.district?(DISTRICT_UPAZILAS[flow.data.district]||[]):[];
+  opts=list.map(function(u){return optBtn(u,u);});
+ }
+ else if(k==="reason")opts=["সিজার / প্রসব","অপারেশন","দুর্ঘটনা","থ্যালাসেমিয়া","ক্যান্সার / কেমোথেরাপি","অন্যান্য"].map(function(r){return optBtn(r,r);});
+ else if(k==="when")opts=[
+  optBtn("আজই","আজই লাগবে",function(){var nw=parseNeededWhen("আজই");flow.data.when=nw.when;flow.data.date=nw.date;delete flow.data.time;}),
+  optBtn("আগামীকাল","আগামীকাল লাগবে",function(){var nw=parseNeededWhen("আগামীকাল");flow.data.when=nw.when;flow.data.date=nw.date;delete flow.data.time;}),
+  optBtn("২–৩ দিনের মধ্যে","২–৩ দিনের মধ্যে",function(){flow.data.when="২–৩ দিনের মধ্যে";delete flow.data.date;delete flow.data.time;}),
+  {label:"তারিখ লিখবো",run:function(){
+    addMsg("তারিখ লিখুন — যেমন: 25-12-26, 25/12/2026, ২৫-১২-২৬। সময় থাকলে লিখুন বিকাল 5টা। ভুল হলে আমি বুঝিয়ে আবার বাটন দেখাবো।");
+    showWhenOptions();input.focus();
+  }}];
+ else if(k==="priority")opts=[optBtn("খুব জরুরি","urgent"),optBtn("সাধারণ","normal")];
+ else if(k==="role")opts=[optBtn("রক্তদাতা","donor"),optBtn("রক্তগ্রহীতা","receiver"),optBtn("উভয়ই","both")];
+ else if(k==="gender")opts=[optBtn("Male","male"),optBtn("Female","female")];
+ else if(k==="prevCount")opts=[
+  optBtn("এর আগে দেই নাই","",function(){flow.data.neverDonated=true;delete flow.data.prevCount;}),
+  optBtn("১ বার","1"),optBtn("২ বার","2"),optBtn("৩ বার","3"),optBtn("৪ বার","4"),optBtn("৫ বার","5")];
+ else if(k==="availability")opts=[optBtn("রক্ত দিতে আগ্রহী","available"),optBtn("এখন দিতে পারব না","unavailable"),optBtn("নিশ্চিত নই","not_confirmed")];
+ else if(k==="platelet")opts=[optBtn("প্লাটিলেট হ্যাঁ","yes"),optBtn("প্লাটিলেট না","no")];
+ else if(k==="privacy")opts=[optBtn("প্রয়োজনের সময় দেখতে পাবেন","need"),optBtn("নম্বর গোপন থাকুক","hidden")];
+ else if(k==="currentCity")opts=[optBtn("স্থায়ী ঠিকানাতেই আছি","",function(){flow.data.sameCurrent=true;delete flow.data.currentCity;})];
+ if(field.optional)opts.push(skipBtn(k));
+ return opts;
+}
+function showWhenOptions(){
+ var f=FLOW_FIELDS.request.filter(function(x){return x.k==="when";})[0];
+ addActions(stepOptions(f));
+}
 function promptNext(){
  if(!flow)return;
+ setQuickVisible(false);
  sanitizeFlow();
  var miss=missingFields(flow.type,flow.data,flow.skipped);
  if(!miss.length){flow.stage="confirm";
@@ -703,11 +968,12 @@ function promptNext(){
   return;
  }
  flow.current=miss[0].k;
- addMsg(miss[0].ask+"\n(একসাথে অনেক তথ্যও লিখতে পারেন। বাতিল করতে “বাতিল” লিখুন।)");
- if(miss[0].optional)addActions([{label:"বাদ দিন",run:function(){flow.skipped[miss[0].k]=true;promptNext();}}]);
+ addMsg(miss[0].ask+"\n(বাটনে চাপ দিলেও হবে, লিখলেও হবে — একসাথে অনেক তথ্যও লিখতে পারেন। বাতিল করতে “বাতিল” লিখুন।)");
+ var opts=stepOptions(miss[0]);
+ if(opts.length)addActions(opts);
 }
 function startFlow(type,text){
- flow={type:type,data:extractDetails(text||"",type),skipped:{},stage:"collect",current:null};
+ flow={type:type,data:extractDetails(text||"",type),skipped:{},stage:"collect",current:null,attempts:{}};setQuickVisible(false);
  if(type==="request")addMsg("ঠিক আছে, তথ্য ধাপে ধাপে নিচ্ছি। সব তথ্য নেওয়ার পর সারাংশ দেখিয়ে জিজ্ঞেস করবো সাবমিট করবো কিনা — Confirm করলেই ফর্ম পূরণ করে সাবমিট করবো, আগে নয়। রেজিস্ট্রেশন লাগবে না, অনুরোধ ৪৮ ঘণ্টা সক্রিয় থাকে।\n⚠ রক্তের জন্য কেউ টাকা চাইলে দেবেন না।");
  else addMsg("ঠিক আছে, রেজিস্ট্রেশনের তথ্য ধাপে ধাপে নিচ্ছি। সব তথ্য নেওয়ার পর সারাংশ দেখিয়ে Confirm চাইবো। পাসওয়ার্ড, সম্মতি আর OTP আপনি নিজে ফর্মে দেবেন — চ্যাটে কখনো পাসওয়ার্ড/OTP দেবেন না।");
  promptNext();
@@ -716,7 +982,7 @@ function cancelFlow(){
  if(flow&&(flow.stage==="submitting"||flow.stage==="submittingOtp"||flow.stage==="submittingFinal")){
   addMsg("সাবমিট চলছে — শেষ হওয়া পর্যন্ত অপেক্ষা করুন, যাতে duplicate না হয়।");return;
  }
- flow=null;
+ flow=null;setQuickVisible(true);
  try{sessionStorage.removeItem("ahAsstRegisterData");sessionStorage.removeItem("ahAsstRegisterStage");
      sessionStorage.removeItem("ahAsstRequestSubmitData");}catch(e){}
  addMsg("বাতিল করা হয়েছে। আমি সাবমিট করিনি। আর কিছু লাগলে লিখুন।");
@@ -745,7 +1011,7 @@ function submitRequestFlow(){
  emergencySubmitter.submit(data).then(function(result){
   if(!flow||flow.data!==data)return;
   if(result.ok){
-   flow=null;
+   flow=null;setQuickVisible(true);
    var form=document.getElementById("emergency");
    if(form){form.reset();}
    try{document.dispatchEvent(new CustomEvent("ah:request-submitted",{detail:{row:result.row||null,data:data}}));}catch(e){}
@@ -911,7 +1177,7 @@ function confirmRegisterFinal(){
   return null;
  },30000).then(function(out){
   if(out==="success"){
-   flow=null;
+   flow=null;setQuickVisible(true);
    try{sessionStorage.removeItem("ahAsstRegisterData");sessionStorage.removeItem("ahAsstRegisterStage");}catch(e){}
    addMsg("✓ রেজিস্ট্রেশন সাবমিট হয়েছে, অ্যাকাউন্ট তৈরি হয়েছে। আপনার প্রোফাইলে নিয়ে যাওয়া হচ্ছে। অ্যাডমিন যাচাইয়ের পর verified ব্যাজ মিলবে।");
    return;
@@ -953,12 +1219,12 @@ function validFlowValue(type,key,data,text){
  }
  if(key==="bags"&&!data.bags)return "কয় ব্যাগ লাগবে সংখ্যায় লিখুন: ১, ২, ৩, ৪ বা ৫+।";
  if(key==="role"&&!data.role)return "রক্তদাতা, রক্তগ্রহীতা, নাকি উভয়ই — একটি লিখুন।";
- if(key==="gender"&&!data.gender)return "পুরুষ নাকি নারী — লিখুন।";
+ if(key==="gender"&&!data.gender)return "Male নাকি Female — বাটন থেকে বেছে নিন বা লিখুন (male/female/পুরুষ/মহিলা)।";
  if(key==="name"&&!data.name)return "আপনার পূর্ণ নাম লিখুন।";
  if(key==="hospital"&&!data.hospital)return "হাসপাতালের নাম লিখুন।";
  if(key==="contactName"&&!data.contactName)return "কার সাথে কথা বলবেন, তাঁর নাম লিখুন।";
  if(key==="reason"&&!data.reason)return "রোগীর সমস্যা লিখুন: সিজার/প্রসব, অপারেশন, দুর্ঘটনা, থ্যালাসেমিয়া, ক্যান্সার/কেমোথেরাপি, নাকি অন্যান্য?";
- if(key==="when"&&!data.when)return "কবে লাগবে লিখুন: আজই, আগামীকাল, নাকি ২–৩ দিনের মধ্যে? নির্দিষ্ট তারিখও লিখতে পারেন।";
+ if(key==="when"&&!data.when)return "কবে লাগবে বুঝিনি — বাটন থেকে বেছে নিন, অথবা লিখুন: আজকে / আগামীকাল / 1 din / 25-12-26।";
  if(key==="priority"&&!data.priority)return "কতটা জরুরি লিখুন: “খুব জরুরি” নাকি “সাধারণ”?";
  if(key==="availability"&&!data.availability)return "বর্তমান অবস্থা লিখুন: রক্ত দিতে আগ্রহী, এখন দিতে পারব না, নাকি নিশ্চিত নই?";
  if(key==="platelet"&&!data.platelet)return "“প্লাটিলেট হ্যাঁ” অথবা “প্লাটিলেট না” লিখুন।";
@@ -993,6 +1259,20 @@ function handleFlow(text){
  if(flow.stage==="failed"&&isConfirmText(text)){confirmFlow();return true;}
  var details=extractDetails(text,flow.type);
  var cur=flow.current;
+ /* date step: invalid/past/unclear -> explain + choice buttons, never
+    repeat the identical question */
+ if(flow.type==="request"&&cur==="when"&&!details.when){
+  var nwErr=parseNeededWhen(text);
+  flow.attempts=flow.attempts||{};flow.attempts.when=(flow.attempts.when||0)+1;
+  if(nwErr.error)addMsg(nwErr.error);
+  else if(flow.attempts.when===1)addMsg("“"+cleanVal(text)+"” — কবে লাগবে ঠিক বুঝিনি। বাটন থেকে বেছে নিন, অথবা লিখুন: আজকে, আগামীকাল, 1 din, কিংবা তারিখ 25-12-26।");
+  else addMsg("আবার একই প্রশ্ন করবো না — নিচের যেকোনো বাটনে চাপ দিন, তাহলেই হবে। তারিখ লিখতে চাইলে “তারিখ লিখবো” চাপুন।");
+  showWhenOptions();return true;
+ }
+ if(flow.type==="request"&&flow.stage==="confirm"){
+  var nwC=parseNeededWhen(text);
+  if(nwC.error&&!details.when){addMsg(nwC.error);showConfirmActions();return true;}
+ }
  var skipWord=["বাদ দিন","bad din","skip","জানি না","jani na","na jani"].indexOf(bare)>-1;
  if(cur&&details[cur]===undefined&&!skipWord){
   var v=cleanVal(text);
@@ -1008,12 +1288,7 @@ function handleFlow(text){
    if(has(low,["খুব জরুরি","khub joruri","জরুরি","joruri","urgent","emergency"]))details.priority="urgent";
    if(has(low,["সাধারণ","sadharon","normal","জরুরি না","joruri na"]))details.priority="normal";
   }
-  if(cur==="when"&&details.date&&!details.when){
-   var diff=Math.round((new Date(details.date+"T00:00:00")-new Date(new Date().toISOString().slice(0,10)+"T00:00:00"))/86400000);
-   if(diff<=0)details.when="আজই লাগবে";
-   else if(diff===1)details.when="আগামীকাল লাগবে";
-   else if(diff<=3)details.when="২–৩ দিনের মধ্যে";
-  }
+  if(cur==="dob"&&details.dob){/* handled below */}
   if(cur==="reason"&&v.length>=2){details.reason="অন্যান্য";details.note=(flow.data.note?flow.data.note+" · ":"")+v;}
   if(cur==="platelet"){
    if(["হ্যাঁ","ha","yes","hya","প্রস্তুত","prostut"].indexOf(bare)>-1)details.platelet="yes";
@@ -1038,7 +1313,7 @@ function handleFlow(text){
    else if(has(low,["পুরুষ","ছেলে","male","purush","chele"]))details.gender="male";
   }
   if(cur==="last"&&details.dob&&!details.last){details.last=details.dob;delete details.dob;}
-  if(cur==="dob"&&!details.dob){var dd=parseDateAny(text);if(dd)details.dob=dd;}
+  if(cur==="dob"&&!details.dob){var dd=parseDateAny(text,"dob");if(dd)details.dob=dd;}
  }
  if(cur&&skipWord){
   var field=FLOW_FIELDS[flow.type].filter(function(f){return f.k===cur;})[0];

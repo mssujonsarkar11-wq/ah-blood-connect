@@ -491,8 +491,8 @@ body{padding-bottom:24px}
               <label class="f full"><span>লিঙ্গ <span class="req">*</span></span>
                 <select name="gender" required>
                   <option value="">লিঙ্গ নির্বাচন করুন</option>
-                  <option value="male">পুরুষ</option>
-                  <option value="female">নারী</option>
+                  <option value="male">Male</option>
+                  <option value="female">Female</option>
                 </select>
                 <small class="ferr" data-err="gender" role="alert"></small></label>
             <label class="f"><span>জন্ম তারিখ <span class="req">*</span></span>
@@ -914,7 +914,7 @@ function initRegister(){
     reviewRow("নিবন্ধনের ধরন",ROLE_BN[regRole()])+
     reviewRow("নাম",regField("name").value.trim())+
     reviewRow("মোবাইল নম্বর",cleanPhone(regField("phone").value))+
-    reviewRow("লিঙ্গ",regField("gender").value==="female"?"নারী":regField("gender").value==="male"?"পুরুষ":"")+
+    reviewRow("লিঙ্গ",regField("gender").value==="female"?"Female":regField("gender").value==="male"?"Male":"")+
     reviewRow("জন্ম তারিখ",regField("dob").value?fmtDate(regField("dob").value)+" (বয়স "+bn(Math.floor((Date.now()-new Date(regField("dob").value+"T00:00:00"))/(365.25*86400000)))+" বছর)":"")+
 
     reviewRow("রক্তের গ্রুপ",regField("group").value)+
