@@ -123,15 +123,94 @@ body{background:radial-gradient(circle at 12% 0,rgba(220,38,38,.16),transparent 
 .btn{border-radius:14px;background:linear-gradient(135deg,#b91c1c,#7f1d1d);box-shadow:0 12px 24px rgba(153,27,27,.26),inset 0 1px 0 rgba(255,255,255,.35)}
 .btn-soft{background:rgba(255,255,255,.7);backdrop-filter:blur(12px)}
 @media(max-width:560px){.cover{height:104px}.avatar-wrap{margin-top:-46px}.group-badge{margin-top:30px}.badge-shelf .badge-img{height:76px}.who h2{font-size:1.32rem}}
+
+/* ===== profile dashboard (image-style, glass premium) ===== */
+body{display:grid;grid-template-columns:252px minmax(0,1fr);min-height:100vh}
+.top{position:sticky;top:0;height:100vh;border:0;background:radial-gradient(circle at 50% -10%,rgba(255,255,255,.22),transparent 42%),linear-gradient(180deg,#7f1d1d,#991b1b 46%,#450a0a);color:#fff;box-shadow:18px 0 44px rgba(127,29,29,.2);z-index:20}
+.top-in{max-width:none;height:100%;padding:26px 18px;flex-direction:column;align-items:stretch;gap:8px}
+.brand{color:#fff;flex-direction:column;text-align:center;gap:10px;margin:0 0 22px;font-size:1.28rem;line-height:1.25}
+.brand small{color:rgba(255,255,255,.82);font-size:.8rem}
+.drop{width:62px;height:62px;border-radius:50% 50% 50% 8px;transform:rotate(45deg);background:linear-gradient(145deg,#ef4444,#7f1d1d);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 16px 30px rgba(0,0,0,.25)}
+.drop svg{transform:rotate(-45deg);width:28px;height:28px}
+.side-nav{display:flex;flex-direction:column;gap:5px}
+.side-nav a,.side-nav button{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:13px;color:rgba(255,255,255,.92);text-decoration:none;font:inherit;font-weight:600;background:transparent;border:0;cursor:pointer;text-align:left;width:100%}
+.side-nav a:hover,.side-nav button:hover{background:rgba(255,255,255,.12)}
+.side-nav a.on{background:linear-gradient(135deg,#dc2626,#991b1b);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 12px 24px rgba(0,0,0,.2);color:#fff}
+.side-nav .ic{width:22px;text-align:center;flex:none}
+.side-slogan{margin-top:auto;text-align:center;color:rgba(255,255,255,.88);font-family:Inter,sans-serif;font-style:italic;line-height:1.5;padding-top:18px;border-top:1px solid rgba(255,255,255,.18)}
+.back{display:none}
+main{max-width:1180px;width:100%;margin:0 auto;padding:22px 28px 44px}
+main>h1{display:none}
+.card{overflow:visible;background:transparent;border:0;box-shadow:none;backdrop-filter:none}
+.dash-top{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.dash-search{flex:1;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.9);border-radius:999px;padding:11px 18px;box-shadow:inset 0 1px 0 #fff,0 12px 28px rgba(127,29,29,.08);backdrop-filter:blur(16px);color:var(--muted);text-decoration:none;font-weight:500}
+.dash-ava{width:48px;height:48px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 10px 22px rgba(127,29,29,.2)}
+.panel{border-radius:26px;border:1px solid rgba(255,255,255,.85);background:linear-gradient(150deg,rgba(255,255,255,.94),rgba(255,241,242,.72));backdrop-filter:blur(20px) saturate(1.35);-webkit-backdrop-filter:blur(20px) saturate(1.35);box-shadow:0 24px 54px rgba(127,29,29,.14),inset 0 1px 0 #fff;padding:24px;margin-bottom:18px}
+.hero-panel{position:relative;overflow:hidden;background:radial-gradient(circle at 88% 20%,rgba(220,38,38,.2),transparent 34%),linear-gradient(120deg,rgba(255,255,255,.96),rgba(254,226,226,.78))}
+.hero-panel::after{content:"";position:absolute;right:34px;top:50%;width:118px;height:118px;transform:translateY(-50%);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23dc2626' fill-opacity='.16' d='M12 2.7s6.5 7 6.5 11.3a6.5 6.5 0 1 1-13 0C5.5 9.7 12 2.7 12 2.7z'/%3E%3C/svg%3E") center/contain no-repeat;pointer-events:none}
+.hero-row{position:relative;z-index:1;display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.hero-row .avatar-wrap{margin:0}.hero-row .avatar-wrap img{width:116px;height:116px;border-radius:50%;object-fit:cover;display:block;border:4px solid rgba(255,255,255,.95)}@media(max-width:520px){.hero-row .avatar-wrap img{width:88px;height:88px}}
+.hero-row .who{flex:1;min-width:220px;margin:0}
+.edit-top{position:relative;z-index:1;margin-left:auto;background:rgba(255,255,255,.82);border:1px solid rgba(153,27,27,.18);color:var(--red-dark);border-radius:999px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer;box-shadow:inset 0 1px 0 #fff,0 10px 22px rgba(127,29,29,.12)}
+.dash-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.dstat{display:flex;gap:14px;align-items:center;border-radius:20px;padding:18px;border:1px solid rgba(255,255,255,.88);background:linear-gradient(145deg,rgba(255,255,255,.92),rgba(255,241,242,.62));box-shadow:inset 0 1px 0 #fff,0 16px 34px rgba(127,29,29,.09);backdrop-filter:blur(16px);min-width:0}
+.dstat .ic{font-size:1.7rem;flex:none}.dstat b{display:block;font-size:1.28rem;line-height:1.25;color:#7f1d1d;overflow-wrap:anywhere}.dstat small{color:var(--muted);font-weight:600}
+.panel h3{margin:0 0 14px;font-size:1.18rem;display:flex;align-items:center;gap:9px}
+.panel h3 a{margin-left:auto;font-size:.92rem;color:var(--red);text-decoration:none}
+.carousel-wrap{position:relative}
+.carousel{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 4px 14px;scrollbar-width:thin}
+.badge-item{flex:0 0 148px;scroll-snap-align:start;text-align:center;border-radius:20px;padding:14px 8px 10px;background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.9);box-shadow:inset 0 1px 0 #fff}
+.badge-item img{height:104px;width:auto;max-width:100%;object-fit:contain;filter:drop-shadow(0 10px 14px rgba(127,29,29,.2))}
+.badge-item b{display:block;font-size:.92rem;line-height:1.3}.badge-item small{color:var(--muted);font-weight:600}
+.badge-item.locked img{filter:grayscale(1);opacity:.42}
+.badge-item.current{outline:2px solid #f59e0b;background:radial-gradient(circle at 50% 0,rgba(251,191,36,.34),transparent 55%),rgba(255,255,255,.8)}
+.badge-tag{display:inline-block;margin-top:6px;background:var(--red);color:#fff;border-radius:999px;padding:2px 12px;font-size:.78rem;font-weight:700}
+.badge-tag.lock{background:#e5e7eb;color:#6b7280}
+.car-btn{position:absolute;top:42%;z-index:2;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.92);box-shadow:0 10px 22px rgba(0,0,0,.14);cursor:pointer;font-size:1.1rem}
+.car-btn.prev{left:-8px}.car-btn.next{right:-8px}
+.two-col{display:grid;grid-template-columns:1.25fr .9fr;gap:18px}
+.big-progress{height:16px;background:#e5e7eb;border-radius:999px;overflow:hidden;margin:14px 0}
+.big-progress i{display:block;height:100%;background:linear-gradient(90deg,#dc2626,#991b1b);border-radius:999px}
+.love{background:radial-gradient(circle at 90% 10%,rgba(220,38,38,.18),transparent 42%),linear-gradient(140deg,rgba(255,241,242,.95),rgba(254,226,226,.72))}
+.love b{color:var(--red-dark);font-size:1.2rem}
+table.hist{width:100%;border-collapse:collapse}
+table.hist th,table.hist td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--line)}
+table.hist th{color:var(--muted);font-size:.88rem}
+.empty{color:var(--muted);margin:0}
+@media(max-width:900px){
+ body{display:block}
+ .top{position:sticky;height:auto}
+ .top-in{padding:12px 14px;flex-direction:row;align-items:center;flex-wrap:wrap}
+ .brand{flex-direction:row;text-align:left;margin:0 auto 0 0;font-size:1.05rem}
+ .brand small{display:none}.drop{width:42px;height:42px}.drop svg{width:20px;height:20px}
+ .side-nav{order:3;width:100%;flex-direction:row;overflow-x:auto;padding-bottom:4px}
+ .side-nav a,.side-nav button{width:auto;white-space:nowrap;padding:9px 12px}
+ .side-slogan{display:none}
+ main{padding:16px 14px 36px}
+ .dash-stats{grid-template-columns:repeat(2,1fr)}
+ .two-col{grid-template-columns:1fr}
+ .hero-panel::after{display:none}
+ .edit-top{margin-left:0}
+}
+@media(max-width:520px){.dash-stats{grid-template-columns:1fr 1fr;gap:9px}.dstat{padding:13px;gap:9px}.dstat b{font-size:1.05rem}.panel{padding:18px;border-radius:22px}.badge-item{flex-basis:128px}.badge-item img{height:88px}table.hist th:nth-child(3),table.hist td:nth-child(3){display:none}}
 </style>
 </head>
 <body>
 <header class="top"><div class="top-in">
   <a class="brand" href="../" aria-label="AH Blood Connect Rangpur — হোম">
     <span class="drop"><svg width="20" height="20" viewBox="0 0 24 24" fill="#ffffff" aria-hidden="true"><path d="M12 2.7s6.5 7 6.5 11.3a6.5 6.5 0 1 1-13 0C5.5 9.7 12 2.7 12 2.7z"/></svg></span>
-    <span>AH Blood Connect<small>আলহেরা অ্যাসোসিয়েশনের একটি অঙ্গ সংগঠন</small></span>
+    <span>AH Blood Connect<small>Donate Blood • Save Lives</small></span>
   </a>
-  <a class="back" href="../">← হোম</a>
+  <nav class="side-nav" aria-label="প্রোফাইল মেনু">
+    <a href="../"><span class="ic">⌂</span>Dashboard</a>
+    <a class="on" href="./" aria-current="page"><span class="ic">◉</span>My Profile</a>
+    <a href="#history"><span class="ic">🩸</span>Donation History</a>
+    <a href="../#emergency"><span class="ic">✚</span>Blood Request</a>
+    <a href="#badges"><span class="ic">🏆</span>My Badges</a>
+    <a href="#settings"><span class="ic">⚙</span>Settings</a>
+    <button type="button" id="sideLogout"><span class="ic">↩</span>Logout</button>
+  </nav>
+  <div class="side-slogan">Be a Donor,<br>Be a Lifesaver</div>
 </div></header>
 <main>
 <h1>আমার প্রোফাইল</h1>
@@ -163,6 +242,8 @@ function fmtDate(iso){
   if(p.length!==3)return esc(iso);
   return bn(parseInt(p[2],10))+" "+MONTHS[parseInt(p[1],10)-1]+" "+bn(p[0]);
 }
+var sideLogout=document.getElementById("sideLogout");
+if(sideLogout)sideLogout.addEventListener("click",function(){if(window.AH_AUTH)AH_AUTH.logout();location.href="../";});
 var s=window.AH_AUTH&&AH_AUTH.session();
 var acc=s&&AH_AUTH.account(s.phone);
 if(!s||!acc||!acc.profile){
@@ -203,7 +284,6 @@ function privacyText(){
   return "জরুরি প্রয়োজনে নম্বর দেখানো হবে";
 }
 function eligibility(){
-  /* gap: purush 90 din, mohila 120 din — shesh siddhanto blood bank doctor-er */
   var gap=d.gender==="female"?120:90;
   if(!d.last)return{ready:true,pct:100,note:""};
   var last=new Date(String(d.last).slice(0,10)+"T00:00:00");
@@ -219,17 +299,17 @@ function options(list,sel){
     return "<option"+(x===sel?" selected":"")+">"+esc(x)+"</option>";}).join("");
 }
 var BADGE_TIERS=[
- {min:50,label:"Ultimate Lifesaver",img:"ultimate-lifesaver",range:"50+ donations",cls:""},
- {min:45,label:"Humanity Hero",img:"humanity-hero",range:"45–49 donations",cls:""},
- {min:40,label:"Legendary Donor",img:"legendary-donor",range:"40–44 donations",cls:""},
- {min:35,label:"Blood Guardian",img:"blood-guardian",range:"35–39 donations",cls:""},
- {min:30,label:"Elite Lifesaver",img:"elite-lifesaver",range:"30–34 donations",cls:""},
- {min:25,label:"Diamond Donor",img:"diamond-donor",range:"25–29 donations",cls:""},
- {min:20,label:"Platinum Donor",img:"platinum-donor",range:"20–24 donations",cls:""},
- {min:15,label:"Gold Donor",img:"gold-donor",range:"15–19 donations",cls:""},
- {min:10,label:"Silver Donor",img:"silver-donor",range:"10–14 donations",cls:""},
- {min:5,label:"Bronze Donor",img:"bronze-donor",range:"5–9 donations",cls:""},
- {min:1,label:"First Drop",img:"first-drop",range:"1–4 donations",cls:""}
+ {min:50,label:"Ultimate Lifesaver",img:"ultimate-lifesaver",range:"50+ donations"},
+ {min:45,label:"Humanity Hero",img:"humanity-hero",range:"45–49 donations"},
+ {min:40,label:"Legendary Donor",img:"legendary-donor",range:"40–44 donations"},
+ {min:35,label:"Blood Guardian",img:"blood-guardian",range:"35–39 donations"},
+ {min:30,label:"Elite Lifesaver",img:"elite-lifesaver",range:"30–34 donations"},
+ {min:25,label:"Diamond Donor",img:"diamond-donor",range:"25–29 donations"},
+ {min:20,label:"Platinum Donor",img:"platinum-donor",range:"20–24 donations"},
+ {min:15,label:"Gold Donor",img:"gold-donor",range:"15–19 donations"},
+ {min:10,label:"Silver Donor",img:"silver-donor",range:"10–14 donations"},
+ {min:5,label:"Bronze Donor",img:"bronze-donor",range:"5–9 donations"},
+ {min:1,label:"First Drop",img:"first-drop",range:"1–4 donations"}
 ];
 function badge(total,verified){
  if(!verified)return null;
@@ -238,7 +318,6 @@ function badge(total,verified){
  return null;
 }
 function badges(total,verified){
- /* badges accumulate: achieving a higher tier keeps every lower badge */
  if(!verified)return [];
  total=parseInt(total,10)||0;
  return BADGE_TIERS.filter(function(t){return total>=t.min;}).reverse();
@@ -262,7 +341,6 @@ function specialBadgePills(){
  return list.map(function(k){k=String(k).trim();var b=SPECIAL_BADGES[k];
   return b?badgeImg(b.img,b.label,"Special Badge"):"";}).join("");
 }
-/* Admin badge: DB flag or owner mobile fallback; alongside earned badges */
 var ADMIN_MOBILES=["01324001227"];
 function adminPill(){
  var ph=String(phone||d.phone||d.mobile||"").replace(/[\s-]/g,"");
@@ -278,7 +356,6 @@ function nextBadge(total){
 function render(editOpen,saved){
   var a=AVAIL[availKey()];
   var total=parseInt(d.total!=null?d.total:d.prevCount,10)||0;
-  var bdgPills=d.role==="receiver"?"":badgePills(total,d.verified);
   var nb=(d.role==="receiver"||!d.verified)?null:nextBadge(total);
   var el=eligibility();
   var isReceiver=d.role==="receiver";
@@ -286,27 +363,63 @@ function render(editOpen,saved){
   var home=[d.area,d.upazila,d.district].filter(Boolean).join(", ");
   var nextVal=el.ready?"এখনই পারবেন":fmtDate(el.next);
   var nextSub=el.ready?"পরবর্তী রক্তদান":"পরবর্তী রক্তদান · "+bn(el.left)+" দিন বাকি";
+  var curBadge=isReceiver?null:badge(total,d.verified);
+  var asc=BADGE_TIERS.slice().reverse();
+  var carousel=asc.map(function(t){
+    var earned=!!d.verified&&total>=t.min;
+    var isCur=curBadge&&curBadge.img===t.img;
+    return '<div class="badge-item'+(earned?"":" locked")+(isCur?" current":"")+'">'+
+      '<img src="../assets/badges/'+t.img+'.png" alt="'+t.label+' badge" loading="lazy">'+
+      '<b>'+t.label+'</b><small>'+t.range+'</small><br>'+
+      (isCur?'<span class="badge-tag">Current Badge</span>':earned?'<span class="badge-tag">Earned</span>':'<span class="badge-tag lock">🔒 Locked</span>')+"</div>";
+  }).join("");
+  var specialHtml=(adminPill()||specialBadgePills())?
+    '<div class="badge-shelf" aria-label="Special badges">'+adminPill()+specialBadgePills()+"</div>":"";
+  var progPct=nb?Math.min(100,Math.round(total/(total+nb.need)*100)):100;
+  var histHtml="";
+  if(isReceiver){
+    histHtml='<p class="empty">রক্তগ্রহীতা হিসেবে রক্তদানের ইতিহাস নেই।</p>';
+  }else if(d.last){
+    histHtml='<table class="hist"><thead><tr><th>#</th><th>তারিখ</th><th>রক্তের গ্রুপ</th><th>অবস্থা</th></tr></thead><tbody>'+
+      '<tr><td>'+bn(1)+'</td><td>'+fmtDate(d.last)+'</td><td>'+esc(d.group||"—")+'</td>'+
+      '<td><span class="pill green">সর্বশেষ রক্তদান</span></td></tr></tbody></table>'+
+      (total>1?'<p class="progress-note">মোট '+bn(total)+' বার রক্তদান নথিভুক্ত আছে; আগের তারিখগুলো এখনো সিস্টেমে নেই।</p>':"");
+  }else{
+    histHtml='<p class="empty">এখনো কোনো রক্তদানের তারিখ নথিভুক্ত নেই।</p>';
+  }
   box.innerHTML=
-  '<div class="cover"><span class="cov-brand">AH Blood Connect Rangpur<small>রক্ত দিন কিংবা রক্ত নিন, সংযোগ হোক মানবতার বন্ধনে</small></span>'+
-  '<svg width="72" height="72" viewBox="0 0 24 24" fill="#ffffff" aria-hidden="true"><path d="M12 2.7s6.5 7 6.5 11.3a6.5 6.5 0 1 1-13 0C5.5 9.7 12 2.7 12 2.7z"/></svg></div>'+
-  '<div class="body">'+
-  '<div class="hero"><span class="avatar-wrap"><img src="'+(d.photo||defaultAvatar())+'" alt="'+esc(d.name)+'-এর ছবি" onerror="this.onerror=null;this.src=\''+defaultAvatar()+'\'">'+
+  '<div class="dash-top"><a class="dash-search" href="../#donors">🔍&nbsp; Search donors, blood requests…</a>'+
+  '<img class="dash-ava" src="'+(d.photo||defaultAvatar())+'" alt="" onerror="this.onerror=null;this.src=\''+defaultAvatar()+'\'"></div>'+
+  '<section class="panel hero-panel" id="dashboard"><div class="hero-row">'+
+  '<span class="avatar-wrap"><img src="'+(d.photo||defaultAvatar())+'" alt="'+esc(d.name)+'-এর ছবি" onerror="this.onerror=null;this.src=\''+defaultAvatar()+'\'">'+
   '<span class="dot '+a[1]+'" title="'+a[0]+'"></span></span>'+
-  (d.group?'<span class="group-badge"><b>'+esc(d.group)+'</b><small>রক্তের গ্রুপ</small></span>':"")+"</div>"+
   '<div class="who"><h2>'+esc(d.name)+(d.verified?VERIFIED:"")+"</h2>"+
-  '<p class="meta">'+roleText()+(now?" · বর্তমানে: "+esc(now):"")+"</p></div>"+
-  '<div class="pills"><span class="pill '+a[1]+'">'+a[0]+"</span>"+
-  (d.verified?'<span class="pill green">যাচাইকৃত</span>'
-             :'<span class="pill amber">যাচাই বাকি</span>')+
+  '<p class="meta">📍 '+esc(now||home||"বাংলাদেশ")+"</p>"+
+  '<div class="pills"><span class="pill red">🩸 '+roleText()+'</span>'+
+  '<span class="pill '+a[1]+'">'+a[0]+"</span>"+
+  (d.verified?'<span class="pill green">যাচাইকৃত</span>':'<span class="pill amber">যাচাই বাকি</span>')+
   (d.platelet?'<span class="pill red">প্লাটিলেট দিতে আগ্রহী</span>':"")+"</div>"+
-  ((adminPill()+specialBadgePills()+bdgPills)?'<div class="badge-shelf" aria-label="সম্মাননা ব্যাজ">'+adminPill()+specialBadgePills()+bdgPills+"</div>":"")+
-  (isReceiver?"":'<div class="stats">'+
-    '<div class="stat"><b>'+(total>0?bn(total)+" বার":"এর আগে দেই নাই")+'</b><small>মোট রক্তদান</small></div>'+
-    '<div class="stat"><b>'+(d.last?fmtDate(d.last):"—")+'</b><small>সর্বশেষ রক্তদান</small></div>'+
-    '<div class="stat"><b>'+nextVal+'</b><small>'+nextSub+"</small></div></div>"+
-    (d.last&&!el.ready?'<div class="progress" role="progressbar" aria-valuenow="'+el.pct+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+el.pct+'%"></i></div>'+
-      '<p class="progress-note">আবার রক্ত দিতে পারার সময়ের '+bn(el.pct)+'% পার হয়েছে</p>':""))+
-  (nb&&total>0?'<p class="progress-note">আর '+bn(nb.need)+' বার রক্তদানে '+nb.name+'</p>':"")+
+  '<p class="meta">মানবতার জন্য, সবসময় পাশে আছি… ❤️</p></div>'+
+  '<button class="edit-top" type="button" id="editBtn">✎ Edit Profile</button>'+
+  "</div>"+specialHtml+"</section>"+
+  (isReceiver?"":'<div class="dash-stats">'+
+    '<div class="dstat"><span class="ic">🩸</span><span><b>'+bn(total)+'</b><small>মোট রক্তদান</small></span></div>'+
+    '<div class="dstat"><span class="ic">⭐</span><span><b>'+(curBadge?curBadge.label:(d.verified?"এখনো নেই":"যাচাই বাকি"))+'</b><small>Current Badge</small></span></div>'+
+    '<div class="dstat"><span class="ic">📅</span><span><b>'+nextVal+'</b><small>'+nextSub+'</small></span></div>'+
+    '<div class="dstat"><span class="ic">💉</span><span><b>'+esc(d.group||"—")+'</b><small>রক্তের গ্রুপ</small></span></div></div>'+
+  '<section class="panel" id="badges"><h3>🏆 My Badges <a href="../activities/">View All →</a></h3>'+
+    '<div class="carousel-wrap"><button class="car-btn prev" type="button" id="carPrev" aria-label="আগের ব্যাজ">‹</button>'+
+    '<div class="carousel" id="badgeCarousel">'+carousel+"</div>"+
+    '<button class="car-btn next" type="button" id="carNext" aria-label="পরের ব্যাজ">›</button></div></section>'+
+  '<div class="two-col"><section class="panel"><h3>🩸 Donation Progress'+(nb?'<a>'+bn(total)+' / '+bn(total+nb.need)+"</a>":"")+"</h3>"+
+    '<div class="big-progress" role="progressbar" aria-valuenow="'+progPct+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+progPct+'%"></i></div>'+
+    (nb?'<p class="empty">🏆 আর '+bn(nb.need)+' বার রক্তদানে <b>'+nb.name+'</b> ব্যাজ পাবেন</p>'
+       :'<p class="empty">🏆 সব ব্যাজ অর্জন করেছেন!</p>')+
+    (d.last&&!el.ready?'<p class="progress-note">আবার রক্ত দিতে পারার সময়ের '+bn(el.pct)+'% পার হয়েছে · '+fmtDate(el.next)+'</p>':"")+
+    '</section><section class="panel love"><b>❤️ Together, We Save Lives</b>'+
+    '<p class="empty">Your kindness can make a huge difference.</p></section></div>'+
+  '<section class="panel" id="history"><h3>📅 Donation History</h3>'+histHtml+"</section>")+
+  '<section class="panel" id="settings"><h3>⚙ Settings</h3>'+
   '<div class="info">'+
     (now?'<div class="row"><span class="k">বর্তমানে আছি</span><span class="v">'+esc(now)+"</span></div>":"")+
     (home?'<div class="row"><span class="k">স্থায়ী ঠিকানা</span><span class="v">'+esc(home)+"</span></div>":"")+
@@ -318,8 +431,7 @@ function render(editOpen,saved){
     '<button type="button" data-av="unavailable" class="'+(availKey()==="unavailable"?"on":"")+'">এখন পারব না</button>'+
     '<button type="button" data-av="not_confirmed" class="'+(availKey()==="not_confirmed"?"on":"")+'">নিশ্চিত নই</button>'+
   "</div></div>")+
-  '<div class="actions"><button class="btn" type="button" id="editBtn">প্রোফাইল এডিট</button>'+
-  '<button class="btn btn-soft" type="button" id="logoutBtn">লগআউট</button></div>'+
+  '<div class="actions"><button class="btn btn-soft" type="button" id="logoutBtn">লগআউট</button></div>'+
   '<div class="ok'+(saved?" on":"")+'" role="status">পরিবর্তন সংরক্ষণ করা হয়েছে।</div>'+
   '<form class="edit'+(editOpen?" on":"")+'" id="editForm"><div class="grid">'+
   '<label class="f"><span>ছবি</span><input id="photoInput" type="file" accept="image/*"></label>'+
@@ -334,11 +446,18 @@ function render(editOpen,saved){
     :'<label class="f"><span>নম্বরের গোপনীয়তা</span><select name="privacy">'+
       '<option value="public"'+(d.hideNumber?"":" selected")+'>জরুরি প্রয়োজনে নম্বর দেখানো হবে</option>'+
       '<option value="hidden"'+(d.hideNumber?" selected":"")+'>নম্বর গোপন রাখুন</option></select></label>')+
-  '</div><button class="btn save" type="submit">সংরক্ষণ করুন</button></form>'+
-  "</div>";
+  '</div><button class="btn save" type="submit">সংরক্ষণ করুন</button></form></section>';
   var form=document.getElementById("editForm");
   document.getElementById("editBtn").addEventListener("click",function(){
-    form.classList.toggle("on");});
+    form.classList.toggle("on");
+    if(form.classList.contains("on"))form.scrollIntoView({behavior:"smooth",block:"start"});});
+  var car=document.getElementById("badgeCarousel");
+  if(car){
+    document.getElementById("carPrev").addEventListener("click",function(){car.scrollBy({left:-340,behavior:"smooth"});});
+    document.getElementById("carNext").addEventListener("click",function(){car.scrollBy({left:340,behavior:"smooth"});});
+    var cur=car.querySelector(".badge-item.current");
+    if(cur)car.scrollLeft=Math.max(0,cur.offsetLeft-170);
+  }
   document.getElementById("logoutBtn").addEventListener("click",function(){
     AH_AUTH.logout();location.href="../";});
   box.querySelectorAll(".seg button").forEach(function(btn){
