@@ -105,9 +105,10 @@ window.AH_AUTH={
         var prof=meta.profile||null;
         saveSession(j,prof);
         /* profile metadata na thakle donor row theke anar chesta */
-        if(!prof)return window.AH_AUTH.fetchProfile().then(function(p){
-          return {ok:true,account:{phone:phone,profile:p}};});
-        return {ok:true,account:{phone:phone,profile:prof}};
+        /* metadata/cache purono hote pare (verified/total/badge) —
+           login-er por backend theke fresh profile ano */
+        return window.AH_AUTH.fetchProfile().then(function(p){
+          return {ok:true,account:{phone:phone,profile:p||prof}};});
       }
       var msg=String((j&&(j.error_description||j.msg||j.message))||"");
       if(/invalid login credentials/i.test(msg))
@@ -138,6 +139,36 @@ window.AH_AUTH={
   fetchProfile:function(){
     var s=session();
     if(!s||!s.userId||!configured())return Promise.resolve(profileCache());
+    function mapRow(row,publicRow){
+      var cache=profileCache()||{};
+      var EN2BN={};Object.keys(BN2EN).forEach(function(k){EN2BN[BN2EN[k]]=k;});
+      var special=row.special_badges||row.specialBadges||cache.specialBadges||cache.special_badges||[];
+      if(typeof special==="string")special=special.split(",");
+      special=special.map(function(x){return String(x).trim();}).filter(Boolean)
+        .filter(function(x,i,a){return a.indexOf(x)===i;});
+      var isAdmin=!!(row.is_admin||row.isAdmin);
+      var p=Object.assign({},cache,{
+        name:row.name,group:row.blood_group||row.group,gender:row.gender,
+        phone:row.mobile||row.phone||s.phone,district:EN2BN[row.district]||row.district,
+        upazila:row.upazila,area:row.area||"",
+        last:row.last_donation_date||null,
+        total:(row.total_donations!=null?row.total_donations:row.total),
+        verified:publicRow?true:row.status==="verified",
+        status:row.status||(publicRow?"verified":cache.status||null),
+        isAdmin:isAdmin,is_admin:isAdmin,
+        specialBadges:special,special_badges:special,
+        platelet:!!row.platelet_willing,
+        availState:row.available===false?"unavailable":"available",
+        paused:row.available===false,
+        hideNumber:!!(row.hide_number||row.contact_via_admin),
+        photo:row.photo_url||cache.photo||null,
+        currentCity:row.current_city||cache.currentCity||"",
+        currentArea:row.current_area||cache.currentArea||"",
+        dob:row.date_of_birth||cache.dob||null});
+      write(PROF_KEY,p);
+      var s2=session();if(s2){s2.name=p.name;write(SES_KEY,s2);}
+      return p;
+    }
     return freshToken().then(function(tok){
       if(!tok)return profileCache();
       var table=s.role==="receiver"?"receivers":"donors";
@@ -146,24 +177,16 @@ window.AH_AUTH={
       .then(function(r){return r.ok?r.json():[];})
       .then(function(rows){
         var row=rows&&rows[0];
-        if(!row)return profileCache();
-        var EN2BN={};Object.keys(BN2EN).forEach(function(k){EN2BN[BN2EN[k]]=k;});
-        var p=Object.assign({},profileCache()||{},{
-          name:row.name,group:row.blood_group,gender:row.gender,
-          phone:row.mobile,district:EN2BN[row.district]||row.district,
-          upazila:row.upazila,area:row.area||"",
-          last:row.last_donation_date||null,
-          total:row.total_donations,verified:row.status==="verified",
-          platelet:!!row.platelet_willing,
-          availState:row.available===false?"unavailable":"available",
-          paused:row.available===false,hideNumber:!!row.hide_number,
-          photo:row.photo_url||(profileCache()||{}).photo||null,
-          currentCity:row.current_city||(profileCache()||{}).currentCity||"",
-          currentArea:row.current_area||(profileCache()||{}).currentArea||"",
-          dob:row.date_of_birth||(profileCache()||{}).dob||null});
-        write(PROF_KEY,p);
-        var s2=session();if(s2){s2.name=p.name;write(SES_KEY,s2);}
-        return p;
+        if(row)return mapRow(row,false);
+        /* donor row na pele (RLS/user_id mismatch) public verified
+           view theke badge shoho fresh tottho ano */
+        if(table!=="donors"||!s.phone)return profileCache();
+        return authFetch("/rest/v1/donor_public?mobile=eq."+
+          encodeURIComponent(s.phone)+"&select=*",
+          {headers:{Authorization:"Bearer "+cfg().SUPABASE_ANON_KEY}})
+        .then(function(r){return r.ok?r.json():[];})
+        .then(function(pub){
+          return pub&&pub[0]?mapRow(pub[0],true):profileCache();});
       }).catch(function(){return profileCache();});
     });
   },
@@ -179,7 +202,14 @@ window.AH_AUTH={
   syncProfile:function(donor){
     var s=session();
     if(!s||!donor||cleanPhone(donor.phone)!==s.phone)return;
-    var p=Object.assign({},profileCache()||{},donor);
+    var cache=profileCache()||{};
+    var p=Object.assign({},cache,donor);
+    /* edit sync-e badge tottho muche jabe na */
+    if(donor.isAdmin==null&&donor.is_admin==null){p.isAdmin=cache.isAdmin;p.is_admin=cache.is_admin;}
+    if(donor.specialBadges==null&&donor.special_badges==null){
+      p.specialBadges=cache.specialBadges;p.special_badges=cache.special_badges;}
+    if(donor.verified==null)p.verified=cache.verified;
+    if(donor.total==null)p.total=cache.total;
     write(PROF_KEY,p);
     if(!configured()||!s.userId)return;
     freshToken().then(function(tok){

@@ -136,9 +136,14 @@ var KNOWN_BADGE_IMGS={"admin":1,"blood-donation-champion":1,"blood-guardian":1,"
 function badgeTextChip(label){
  return '<span class="pill em" title="Special Badge">'+esc(label)+'</span>';
 }
+window.__ahBadgeFallback=function(el){
+ var label=el.getAttribute("data-badge-label")||"Badge";
+ var chip=document.createElement("span");chip.className="pill em";chip.textContent=label;
+ if(el.parentNode)el.parentNode.replaceChild(chip,el);
+};
 function badgeImg(img,label,range){
  if(!KNOWN_BADGE_IMGS[img])return badgeTextChip(label);
- return '<span class="badge-chip" title="'+esc(label)+(range?" · "+esc(range):"")+'"><img class="badge-img" src="'+badgePrefix()+'assets/badges/'+img+'.png" alt="'+esc(label)+' badge" loading="lazy"></span>';
+ return '<span class="badge-chip" title="'+esc(label)+(range?" · "+esc(range):"")+'"><img class="badge-img" src="'+badgePrefix()+'assets/badges/'+img+'.png" alt="'+esc(label)+' badge" loading="lazy" data-badge-label="'+esc(label)+'" onerror="window.__ahBadgeFallback&&window.__ahBadgeFallback(this)"></span>';
 }
 function badgePills(total,verified){
  return badges(total,verified).map(function(t){return badgeImg(t.img,t.label,t.range);}).join("");
@@ -166,7 +171,9 @@ function specialBadgePills(d){
  if(!d||d.demo||!d.verified)return "";
  var list=d.specialBadges||d.special_badges||[];
  if(typeof list==="string")list=list.split(",");
- return list.map(function(k){k=String(k).trim();if(!k)return "";
+ list=list.map(function(k){return String(k).trim();}).filter(Boolean)
+  .filter(function(k,i,a){return a.indexOf(k)===i;});
+ return list.map(function(k){
   var b=SPECIAL_BADGES[k];
   if(b)return badgeImg(b.img,b.label,"Special Badge");
   /* slug assigned but def not loaded/inactive: safe text chip, never dropped */
