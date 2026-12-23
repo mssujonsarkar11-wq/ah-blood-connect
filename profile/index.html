@@ -103,6 +103,26 @@ input:focus,select:focus{outline:2px solid var(--red);outline-offset:1px}
   .stat b{font-size:.92rem}
 }
 @media(min-width:768px){main{padding-top:34px}}
+
+/* premium glass profile */
+body{background:radial-gradient(circle at 12% 0,rgba(220,38,38,.16),transparent 34%),radial-gradient(circle at 92% 18%,rgba(251,191,36,.18),transparent 30%),#f6f3f2}
+.card{border-radius:28px;border:1px solid rgba(255,255,255,.82);background:linear-gradient(150deg,rgba(255,255,255,.93),rgba(255,241,242,.74));backdrop-filter:blur(20px) saturate(1.35);-webkit-backdrop-filter:blur(20px) saturate(1.35);box-shadow:0 28px 64px rgba(127,29,29,.19),inset 0 1px 0 #fff}
+.cover{height:118px;background:radial-gradient(circle at 88% -25%,rgba(255,255,255,.58),transparent 36%),radial-gradient(circle at 6% 125%,rgba(251,191,36,.45),transparent 38%),linear-gradient(120deg,#450a0a,#991b1b 54%,#dc2626)}
+.cover::before{content:"";position:absolute;width:190px;height:190px;border-radius:50%;right:-54px;top:-118px;border:1px solid rgba(255,255,255,.35);box-shadow:0 0 0 26px rgba(255,255,255,.05),0 0 0 58px rgba(255,255,255,.035)}
+.hero{align-items:center;min-height:104px}
+.avatar-wrap{margin-top:-52px;padding:5px;border-radius:50%;background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(254,226,226,.68));box-shadow:0 18px 36px rgba(127,29,29,.26),inset 0 1px 0 #fff;backdrop-filter:blur(12px)}
+.hero img{border:3px solid rgba(255,255,255,.94)}
+.group-badge{margin-top:34px;background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.85);backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 #fff,0 12px 26px rgba(127,29,29,.12);border-radius:17px;padding:10px 17px}
+.who{margin-top:4px}.who h2{font-size:1.5rem;letter-spacing:-.015em}
+.badge-shelf{display:flex;width:fit-content;max-width:100%;align-items:flex-end;flex-wrap:wrap;gap:6px 10px;margin-top:14px;padding:13px 14px 8px;border-radius:20px;background:radial-gradient(circle at 14% 0,rgba(251,191,36,.24),transparent 44%),linear-gradient(145deg,rgba(255,255,255,.86),rgba(254,242,242,.52));border:1px solid rgba(245,158,11,.24);box-shadow:inset 0 1px 0 #fff,0 14px 30px rgba(146,64,14,.1);backdrop-filter:blur(16px)}
+.badge-shelf:empty{display:none}.badge-shelf .badge-img{height:92px;filter:drop-shadow(0 10px 15px rgba(127,29,29,.23))}
+.badge-chip{transition:transform .18s}.badge-chip:hover{transform:translateY(-3px) scale(1.04)}
+.stat{background:linear-gradient(145deg,rgba(255,255,255,.82),rgba(243,244,246,.5));border:1px solid rgba(255,255,255,.85);border-radius:17px;box-shadow:inset 0 1px 0 #fff,0 10px 24px rgba(31,41,55,.06);backdrop-filter:blur(14px);padding:14px 8px}
+.stat b{color:#7f1d1d}
+.seg{background:rgba(243,244,246,.68);border:1px solid rgba(255,255,255,.8);backdrop-filter:blur(12px)}
+.btn{border-radius:14px;background:linear-gradient(135deg,#b91c1c,#7f1d1d);box-shadow:0 12px 24px rgba(153,27,27,.26),inset 0 1px 0 rgba(255,255,255,.35)}
+.btn-soft{background:rgba(255,255,255,.7);backdrop-filter:blur(12px)}
+@media(max-width:560px){.cover{height:104px}.avatar-wrap{margin-top:-46px}.group-badge{margin-top:30px}.badge-shelf .badge-img{height:76px}.who h2{font-size:1.32rem}}
 </style>
 </head>
 <body>
@@ -278,8 +298,8 @@ function render(editOpen,saved){
   '<div class="pills"><span class="pill '+a[1]+'">'+a[0]+"</span>"+
   (d.verified?'<span class="pill green">যাচাইকৃত</span>'
              :'<span class="pill amber">যাচাই বাকি</span>')+
-  adminPill()+specialBadgePills()+bdgPills+
   (d.platelet?'<span class="pill red">প্লাটিলেট দিতে আগ্রহী</span>':"")+"</div>"+
+  ((adminPill()+specialBadgePills()+bdgPills)?'<div class="badge-shelf" aria-label="সম্মাননা ব্যাজ">'+adminPill()+specialBadgePills()+bdgPills+"</div>":"")+
   (isReceiver?"":'<div class="stats">'+
     '<div class="stat"><b>'+(total>0?bn(total)+" বার":"এর আগে দেই নাই")+'</b><small>মোট রক্তদান</small></div>'+
     '<div class="stat"><b>'+(d.last?fmtDate(d.last):"—")+'</b><small>সর্বশেষ রক্তদান</small></div>'+
