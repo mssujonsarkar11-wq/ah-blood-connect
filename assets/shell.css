@@ -60,3 +60,19 @@ nav.ah-bottom{background:rgba(255,255,255,.96)!important}
 nav.ah-bottom{top:auto!important}
 .profile-tabs{position:static!important;top:auto!important}
 .ah-links a:focus-visible,.ah-bottom a:focus-visible,.ah-bottom button:focus-visible{outline:3px solid #fde68a;outline-offset:2px}
+
+/* owner / Developed by footer */
+.footer-owner{margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.18);color:#fee2e2;font-family:"Hind Siliguri","Inter",sans-serif}
+.footer-owner p{margin:0}
+.footer-owner-name span{display:block;font-size:.82rem;letter-spacing:.4px;color:#fecaca}
+.footer-owner-name strong{display:block;color:#fff;font-size:1.05rem;line-height:1.45}
+.footer-owner a{color:#fff;font-weight:700;text-decoration:none}
+.footer-owner a:hover,.footer-owner a:focus-visible{text-decoration:underline;text-underline-offset:3px}
+.footer-owner-org{color:#fecaca;line-height:1.6}
+.footer-owner-links{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:6px!important}
+.footer-owner-links a{display:inline-flex;align-items:center;min-height:44px;overflow-wrap:anywhere}
+.ah-owner-footer{margin-top:54px;background:linear-gradient(180deg,#7f1d1d,#450a0a);color:#fee2e2;padding:30px 20px 38px;font-family:"Hind Siliguri","Inter",sans-serif}
+.ah-owner-footer-in{max-width:1080px;margin:0 auto}
+.ah-owner-brand{margin:0;color:#fff;font-weight:800;font-size:1.08rem}
+.ah-owner-footer .footer-owner{margin-top:12px}
+@media(max-width:560px){.footer-owner-links{flex-direction:column;gap:0}.footer-owner-links a{min-height:44px}.ah-owner-footer{padding:26px 18px 34px}}
