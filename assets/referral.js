@@ -164,7 +164,7 @@ function renderQuote(el){
   if(!el)return;
   el.innerHTML='<div class="quote-ic" aria-hidden="true">🩸❤️</div>'+
    '<p class="quote-text" aria-live="off"></p>'+
-   '<p class="quote-foot">রক্তদানের বন্ধনে, মানবতার জয় হোক।</p>';
+   '<p class="quote-foot">মানুষ মানুষের জন্য, রক্তের প্রয়োজনে পাশে থাকুন। ❤️ — AH Blood Connect Rangpur</p>';
   var txt=el.querySelector(".quote-text"),bag=[],last=-1;
   function next(){
     if(!bag.length){bag=QUOTES.map(function(_,i){return i;});
