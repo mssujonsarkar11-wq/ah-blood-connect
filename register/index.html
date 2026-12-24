@@ -994,7 +994,8 @@ function initRegister(){
  function cleanOtp(v){return String(v||"").replace(/[\u09E6-\u09EF]/g,function(d){return "0123456789"["\u09E6\u09E7\u09E8\u09E9\u09EA\u09EB\u09EC\u09ED\u09EE\u09EF".indexOf(d)];}).replace(/\D/g,"");}
  function otpCall(body){
    var CFG=window.AH_CONFIG||{};
-   return fetch(CFG.SUPABASE_URL+"/functions/v1/rapid-worker",{method:"POST",
+   var otpUrl=/\.vercel\.app$/.test(window.location.hostname)?"/api/otp":CFG.SUPABASE_URL+"/functions/v1/rapid-worker";
+   return fetch(otpUrl,{method:"POST",
      headers:{"Content-Type":"application/json",apikey:CFG.SUPABASE_ANON_KEY,
        Authorization:"Bearer "+CFG.SUPABASE_ANON_KEY},
      body:JSON.stringify(body)}).then(function(r){return r.json().catch(function(){return{ok:false,error:"bad_response",status:r.status};});});

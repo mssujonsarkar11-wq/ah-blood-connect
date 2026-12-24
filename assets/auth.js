@@ -46,6 +46,16 @@ function authFetch(path,opts){
   return fetch(c.SUPABASE_URL+path,opts);
 }
 function jsonOr(r){return r.json().catch(function(){return{};});}
+/* Vercel-e same-origin /api/otp rewrite diye jao (CORS nai);
+   GitHub Pages-e direct Edge Function. Headers/body ek-i thake. */
+function otpFetch(opts){
+  var c=cfg();opts=opts||{};
+  opts.headers=Object.assign({apikey:c.SUPABASE_ANON_KEY,
+    "Content-Type":"application/json"},opts.headers||{});
+  var url=/\.vercel\.app$/.test(window.location.hostname)
+    ?"/api/otp":c.SUPABASE_URL+"/functions/v1/rapid-worker";
+  return fetch(url,opts);
+}
 /* access token meyad sesh hole refresh */
 function freshToken(){
   var s=session();
@@ -75,7 +85,7 @@ window.AH_AUTH={
      Function OTP verify kore confirmed account + donor row banay. */
   register:function(profile,password,otpCode){
     if(!configured())return Promise.resolve({ok:false,reason:"not_configured"});
-    return authFetch("/functions/v1/rapid-worker",{method:"POST",
+    return otpFetch({method:"POST",
       headers:{Authorization:"Bearer "+cfg().SUPABASE_ANON_KEY},
       body:JSON.stringify({action:"register",phone:cleanPhone(profile.phone),
         code:String(otpCode||""),password:password,profile:profile})})
@@ -120,13 +130,13 @@ window.AH_AUTH={
     .catch(function(){return {ok:false,reason:"network"};});
   },
   sendOtp:function(phone){
-    return authFetch("/functions/v1/rapid-worker",{method:"POST",
+    return otpFetch({method:"POST",
       headers:{Authorization:"Bearer "+cfg().SUPABASE_ANON_KEY},
       body:JSON.stringify({action:"send",phone:cleanPhone(phone)})})
     .then(function(r){return jsonOr(r);}).catch(function(){return{ok:false,error:"network"};});
   },
   resetPassword:function(phone,code,newPassword){
-    return authFetch("/functions/v1/rapid-worker",{method:"POST",
+    return otpFetch({method:"POST",
       headers:{Authorization:"Bearer "+cfg().SUPABASE_ANON_KEY},
       body:JSON.stringify({action:"reset",phone:cleanPhone(phone),code:String(code||""),password:newPassword})})
     .then(function(r){return jsonOr(r).then(function(j){
