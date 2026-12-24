@@ -162,7 +162,10 @@ window.AH_AUTH={
         phone:row.mobile||row.phone||s.phone,district:EN2BN[row.district]||row.district,
         upazila:row.upazila,area:row.area||"",
         last:row.last_donation_date||null,
-        total:(row.total_donations!=null?row.total_donations:row.total),
+        total:Math.max(row.total_donations!=null?row.total_donations:(row.total||0),
+          (function(){var m=String(row.note||"").match(/আগে রক্তদান:\s*([0-9০-৯]+)\s*বার/);
+            return m?parseInt(m[1].replace(/[০-৯]/g,function(c){return "০১২৩৪৫৬৭৮৯".indexOf(c);}),10)||0:(cache.prevCount||0);})()),
+        note:row.note||cache.note||"",
         verified:publicRow?true:row.status==="verified",
         status:row.status||(publicRow?"verified":cache.status||null),
         isAdmin:isAdmin,is_admin:isAdmin,

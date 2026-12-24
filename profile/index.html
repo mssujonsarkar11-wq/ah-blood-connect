@@ -410,7 +410,9 @@ function nextBadge(total){
 }
 function render(editOpen,saved){
   var a=AVAIL[availKey()]||["অবস্থা দেওয়া হয়নি","grey"];
-  var total=parseInt(d.total!=null?d.total:d.prevCount,10)||0;
+  var prevM=String(d.note||"").match(/আগে রক্তদান:\s*([0-9০-৯]+)\s*বার/);
+  var prevN=prevM?parseInt(prevM[1].replace(/[০-৯]/g,function(c){return "০১২৩৪৫৬৭৮৯".indexOf(c);}),10)||0:0;
+  var total=Math.max(parseInt(d.total,10)||0,parseInt(d.prevCount,10)||0,prevN);
   var nb=(d.role==="receiver"||!d.verified)?null:nextBadge(total);
   var el=eligibility();
   var isReceiver=d.role==="receiver";

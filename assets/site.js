@@ -1454,7 +1454,13 @@ document.addEventListener("DOMContentLoaded",init);
   var notices=res[2]||[];
   var dm=notices.filter(function(n){return n.title==="__AH_DEMO_MODE__";})[0];
   if(dm)DEMO_MODE=(String(dm.body).toLowerCase()!=="off");
-  if(res[0]&&res[0].length)REAL_DONORS=res[0].map(function(d,i){return{id:i+1,dbId:d.id,name:d.name,group:d.blood_group,gender:d.gender,district:BN[d.district]||d.district,upazila:d.upazila,area:d.area||"",phone:d.mobile||"",last:d.last_donation_date,total:d.total_donations||0,verified:true,platelet:!!d.platelet_willing,paused:!d.available,availState:d.available?"available":"unavailable",hideNumber:!!d.contact_via_admin,isAdmin:!!d.is_admin,specialBadges:d.special_badges||[],note:d.note||"",currentCity:d.current_city||"",currentArea:d.current_area||"",demo:false,photo:d.photo_url||null};});
+  if(res[0]&&res[0].length)REAL_DONORS=res[0].map(function(d,i){
+    /* Registration-e "age koto bar" prevCount note-e thake, system
+       total_donations 0 thake. Card-e boro-ta dekhao (double count na);
+       badge verified donor-er ei total-ei hobe. */
+    var prevM=String(d.note||"").match(/আগে রক্তদান:\s*([0-9০-৯]+)\s*বার/);
+    var prev=prevM?parseInt(prevM[1].replace(/[০-৯]/g,function(c){return "০১২৩৪৫৬৭৮৯".indexOf(c);}),10)||0:0;
+    return{id:i+1,dbId:d.id,name:d.name,group:d.blood_group,gender:d.gender,district:BN[d.district]||d.district,upazila:d.upazila,area:d.area||"",phone:d.mobile||"",last:d.last_donation_date,total:Math.max(d.total_donations||0,prev),prevCount:prev,verified:true,platelet:!!d.platelet_willing,paused:!d.available,availState:d.available?"available":"unavailable",hideNumber:!!d.contact_via_admin,isAdmin:!!d.is_admin,specialBadges:d.special_badges||[],note:d.note||"",currentCity:d.current_city||"",currentArea:d.current_area||"",demo:false,photo:d.photo_url||null};});
   if(res[1]&&res[1].length)REAL_REQUESTS=res[1].map(function(r,i){
     var createdH=Math.max(0,(Date.now()-new Date(r.created_at).getTime())/3600000);
     var parsed=parseReason(r.reason);
