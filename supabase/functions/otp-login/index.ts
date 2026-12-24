@@ -134,6 +134,7 @@ Deno.serve(async(req)=>{
     const note=(role==="both"?"রক্তদাতা ও রক্তগ্রহীতা (Donor + Receiver) · ":"")+
       "জন্ম তারিখ: "+(prof.dob||"")+" · আগে রক্তদান: "+
       (prof.prevCount?prof.prevCount+" বার (নিজের দেওয়া, যাচাই হয়নি)":"এর আগে দেই নাই")+
+      (prof.lastUnknown?" · শেষ রক্তদান: সঠিক মনে নেই":"")+
       " · বর্তমানে: "+(prof.currentCity||"")+(prof.currentArea?" · "+prof.currentArea:"");
     const row:any={name,blood_group:group,gender,mobile:p,district,upazila,
       area:String(prof.area||"").trim()||null,

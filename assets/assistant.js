@@ -492,7 +492,8 @@ function extractDetails(text,type){
   if(!d.dob&&!d.last){var dt=parseDateAny(t,"dob");if(dt)d.dob=dt;}
   if(has(low,["এর আগে দেই নাই","age dei nai","kokhono dei nai","কখনো দেইনি","never donated","first time","প্রথমবার"]))d.neverDonated=true;
   var pc=low.match(/(?:আগে|age|mot|মোট)\D{0,16}?(\d{1,3})\s*(?:বার|bar|times?)/)||low.match(/(\d{1,3})\s*(?:বার|bar)\s*(?:রক্ত|rokto|blood)?\s*(?:দিয়েছি|diyechi|dici|disi|donate)/);
-  if(pc)d.prevCount=pc[1];
+  if(pc&&+pc[1]>=1)d.prevCount=pc[1];
+  if(has(low,["সঠিক মনে নেই","sothik mone nei","তারিখ মনে নেই","tarikh mone nei","mone nai tarikh"]))d.lastUnknown=true;
   if(has(low,["রক্ত দিতে আগ্রহী","dite agrohi","available","প্রস্তুত আছি","prostut achi","agrohi achi"]))d.availability="available";
   else if(has(low,["এখন দিতে পারব না","ekhon dite parbo na","unavailable","সাময়িকভাবে পারব না","ekhon parbo na","এখন পারব না"]))d.availability="unavailable";
   else if(has(low,["নিশ্চিত নই","nishchit noi","not confirmed","sure na","nishchit na"]))d.availability="not_confirmed";
@@ -533,8 +534,8 @@ var FLOW_FIELDS={
   {k:"district",label:"স্থায়ী জেলা",ask:"স্থায়ী জেলা কোনটি? রংপুর বিভাগের ৮ জেলার একটি লিখুন।"},
   {k:"upazila",label:"স্থায়ী উপজেলা",ask:"স্থায়ী উপজেলা কোনটি?"},
   {k:"area",label:"স্থায়ী এলাকা/গ্রাম",ask:"স্থায়ী এলাকা বা গ্রামের নাম থাকলে লিখুন। না চাইলে “বাদ দিন” লিখুন।",optional:true},
-  {k:"prevCount",label:"আগে কতবার রক্তদান",ask:"আগে কতবার রক্ত দিয়েছেন? সংখ্যা লিখুন, কখনো না দিয়ে থাকলে “এর আগে দেই নাই” লিখুন। বাদ দিতে “বাদ দিন” লিখুন।",optional:true},
-  {k:"last",label:"সর্বশেষ রক্তদানের তারিখ",ask:"সর্বশেষ রক্তদানের তারিখ জানা থাকলে লিখুন (যেমন: 08/07/2026)। না থাকলে “বাদ দিন” লিখুন।",optional:true},
+  {k:"prevCount",label:"আগে কতবার রক্তদান",ask:"আগে কতবার রক্ত দিয়েছেন? সংখ্যা লিখুন। না দিয়ে থাকলে “এর আগে দেই নাই” বেছে নিন।"},
+  {k:"last",label:"সর্বশেষ রক্তদানের তারিখ",ask:"সর্বশেষ রক্তদানের তারিখ লিখুন (যেমন: 08/07/2026)। সঠিক মনে না থাকলে “সঠিক মনে নেই” বেছে নিন।"},
   {k:"availability",label:"বর্তমান অবস্থা",ask:"বর্তমান অবস্থা বেছে লিখুন: রক্ত দিতে আগ্রহী, এখন দিতে পারব না, নাকি নিশ্চিত নই?"},
   {k:"platelet",label:"প্লাটিলেট",ask:"প্লাটিলেট দিতে প্রস্তুত? “প্লাটিলেট হ্যাঁ” অথবা “প্লাটিলেট না” লিখুন।"},
   {k:"currentCity",label:"বর্তমানে আছি",ask:"বর্তমানে কোথায় আছেন? স্থায়ী ঠিকানাতেই থাকলে “স্থায়ী ঠিকানাতেই আছি” লিখুন, অন্য শহরে থাকলে শহরের নাম লিখুন।"},
@@ -548,7 +549,7 @@ function missingFields(type,data,skipped){
   if(skipped[f.k])return false;
   if(type==="register"&&data.role==="receiver"&&["prevCount","last","availability","platelet"].indexOf(f.k)>-1)return false;
   if(f.k==="prevCount"&&data.neverDonated)return false;
-  if(f.k==="last"&&data.neverDonated)return false;
+  if(f.k==="last"&&(data.neverDonated||data.lastUnknown))return false;
   if(f.k==="currentCity"&&data.sameCurrent)return false;
   if(f.k==="currentArea"&&data.sameCurrent)return false;
   return data[f.k]===undefined||data[f.k]==="";
@@ -565,6 +566,7 @@ function flowSummary(type,data){
  });
  if(type==="request"&&data.date)lines.push("• নির্দিষ্ট তারিখ: "+data.date+(data.time?" · সময়: "+data.time:""));
  if(type==="register"&&data.neverDonated)lines.push("• আগে রক্তদান: এর আগে দেই নাই");
+ if(type==="register"&&data.lastUnknown&&!data.neverDonated)lines.push("• সর্বশেষ রক্তদান: সঠিক মনে নেই");
  if(type==="register"&&data.sameCurrent)lines.push("• বর্তমানে: স্থায়ী ঠিকানাতেই আছি");
  if(type==="register"&&data.currentArea)lines.push("• বর্তমান এলাকা: "+data.currentArea);
  return lines.join("\n");
@@ -939,6 +941,7 @@ function applyRegisterData(data){
  ["name","phone","gender","dob","group","district","area","prevCount","availability","platelet","currentCity","currentArea","privacy"].forEach(function(k){setField(form,k,data[k]);});
  if(data.last){var p=data.last.split("-");setField(form,"last",p[2]+"/"+p[1]+"/"+p[0]);}
  if(data.neverDonated)setField(form,"neverDonated",true);
+ if(data.lastUnknown&&!data.neverDonated)setField(form,"lastUnknown",true);
  if(data.sameCurrent)setField(form,"sameCurrent",true);
  else if(data.currentCity){var sc=form.querySelector('[name="sameCurrent"]');if(sc){sc.checked=false;sc.dispatchEvent(new Event("change",{bubbles:true}));setField(form,"currentCity",data.currentCity);setField(form,"currentArea",data.currentArea);}}
  setTimeout(function(){setField(form,"upazila",data.upazila);},80);
@@ -1021,6 +1024,7 @@ function stepOptions(field){
  else if(k==="prevCount")opts=[
   optBtn("এর আগে দেই নাই","",function(){flow.data.neverDonated=true;delete flow.data.prevCount;}),
   optBtn("১ বার","1"),optBtn("২ বার","2"),optBtn("৩ বার","3"),optBtn("৪ বার","4"),optBtn("৫ বার","5")];
+ else if(k==="last")opts=[{label:"সঠিক মনে নেই",run:function(){flow.data.lastUnknown=true;delete flow.data.last;promptNext();}}];
  else if(k==="availability")opts=[optBtn("রক্ত দিতে আগ্রহী","available"),optBtn("এখন দিতে পারব না","unavailable"),optBtn("নিশ্চিত নই","not_confirmed")];
  else if(k==="platelet")opts=[optBtn("প্লাটিলেট হ্যাঁ","yes"),optBtn("প্লাটিলেট না","no")];
  else if(k==="privacy")opts=[optBtn("প্রয়োজনের সময় দেখতে পাবেন","need"),optBtn("নম্বর গোপন থাকুক","hidden")];
@@ -1311,8 +1315,8 @@ function validFlowValue(type,key,data,text){
  if(key==="platelet"&&!data.platelet)return "“প্লাটিলেট হ্যাঁ” অথবা “প্লাটিলেট না” লিখুন।";
  if(key==="privacy"&&!data.privacy)return "“প্রয়োজনের সময় দেখতে পাবেন” নাকি “নম্বর গোপন থাকুক” — একটি লিখুন।";
  if(key==="currentCity"&&!data.currentCity&&!data.sameCurrent)return "বর্তমানে কোন শহর/জেলায় আছেন লিখুন, অথবা “স্থায়ী ঠিকানাতেই আছি” লিখুন।";
- if(key==="prevCount"&&data.prevCount===undefined&&!data.neverDonated)return "আগে কতবার রক্ত দিয়েছেন সংখ্যায় লিখুন, কখনো না দিয়ে থাকলে “এর আগে দেই নাই” লিখুন, অথবা “বাদ দিন” লিখুন।";
- if(key==="last"&&!data.last)return "সর্বশেষ রক্তদানের তারিখ দিন/মাস/বছর হিসেবে লিখুন, অথবা “বাদ দিন” লিখুন।";
+ if(key==="prevCount"&&data.prevCount===undefined&&!data.neverDonated)return "আগে কতবার রক্ত দিয়েছেন সংখ্যায় লিখুন। না দিয়ে থাকলে “এর আগে দেই নাই” বেছে নিন।";
+ if(key==="last"&&!data.last&&!data.lastUnknown&&!data.neverDonated)return "শেষ রক্তদানের তারিখ দিন/মাস/বছর হিসেবে লিখুন, সঠিক মনে না থাকলে “সঠিক মনে নেই” বেছে নিন।";
  return "";
 }
 function repromptFlow(){
@@ -1363,7 +1367,7 @@ function handleFlow(text){
    else details.upazila=v;
   }
   if(cur==="patientWeight"){var w=parseWeight(low)||parseInt(bnNum(text),10);if(w>=2&&w<=300)details.patientWeight=w;}
-  if(cur==="prevCount"){var n=parseInt(bnNum(text),10);if(!isNaN(n)&&n>=0&&n<=200&&/^\d+$/.test(bnNum(text).trim()))details.prevCount=String(n);}
+  if(cur==="prevCount"){var n=parseInt(bnNum(text),10);if(!isNaN(n)&&n>=1&&n<=200&&/^\d+$/.test(bnNum(text).trim()))details.prevCount=String(n);}
   if(cur==="bags"){var bm=bnNum(text).trim().match(/^([1-9]\d?)\+?$/);if(bm)details.bags=+bm[1]>=5?"5+":bm[1];}
   if(cur==="priority"){
    if(has(low,["খুব জরুরি","khub joruri","জরুরি","joruri","urgent","emergency"]))details.priority="urgent";

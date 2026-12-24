@@ -305,7 +305,10 @@ function privacyText(){
 }
 function eligibility(){
   var gap=d.gender==="female"?120:90;
-  if(!d.last)return{ready:true,pct:100,note:""};
+  if(!d.last){var pm=String(d.note||"").match(/আগে রক্তদান:\s*([0-9০-৯]+)\s*বার/);
+    var tot=Math.max(parseInt(d.total,10)||0,parseInt(d.prevCount,10)||0,pm?parseInt(pm[1].replace(/[০-৯]/g,function(c){return "০১২৩৪৫৬৭৮৯".indexOf(c);}),10)||0:0);
+    if(tot>0||d.lastUnknown)return{ready:false,pct:0,note:"শেষ রক্তদানের তারিখ জানা নেই",unknown:true};
+    return{ready:true,pct:100,note:""};}
   var last=new Date(String(d.last).slice(0,10)+"T00:00:00");
   if(isNaN(last))return{ready:true,pct:100,note:""};
   var next=new Date(last.getTime()+gap*864e5);
@@ -418,8 +421,8 @@ function render(editOpen,saved){
   var isReceiver=d.role==="receiver";
   var now=[d.currentArea,d.currentCity].filter(Boolean).join(", ");
   var home=[d.area,d.upazila,d.district].filter(Boolean).join(", ");
-  var nextVal=el.ready?"এখনই পারবেন":fmtDate(el.next);
-  var nextSub=el.ready?"পরবর্তী রক্তদান":"পরবর্তী রক্তদান · "+bn(el.left)+" দিন বাকি";
+  var nextVal=el.ready?"এখনই পারবেন":(el.unknown?"তারিখ জানা নেই":fmtDate(el.next));
+  var nextSub=el.ready?"পরবর্তী রক্তদান":(el.unknown?"শেষ রক্তদান: সঠিক মনে নেই":"পরবর্তী রক্তদান · "+bn(el.left)+" দিন বাকি");
   var curBadge=isReceiver?null:badge(total,d.verified);
   var asc=BADGE_TIERS.slice().reverse();
   var carousel=asc.map(function(t){
@@ -443,7 +446,7 @@ function render(editOpen,saved){
       '<td><span class="pill green">সর্বশেষ রক্তদান</span></td></tr></tbody></table>'+
       (total>1?'<p class="progress-note">মোট '+bn(total)+' বার রক্তদান নথিভুক্ত আছে; আগের তারিখগুলো এখনো সিস্টেমে নেই।</p>':"");
   }else{
-    histHtml='<p class="empty">এখনো কোনো রক্তদানের তারিখ নথিভুক্ত নেই।</p>';
+    histHtml='<p class="empty">'+(total>0?"মোট "+bn(total)+" বার রক্তদান করেছেন; শেষ তারিখ সঠিক মনে নেই।":"এর আগে রক্ত দেননি।")+'</p>';
   }
   box.innerHTML=
   '<div class="dash-top"><a class="dash-search" href="../#donors">🔍&nbsp; রক্তদাতা বা এলাকা খুঁজুন…</a>'+

@@ -528,10 +528,11 @@ body{padding-bottom:24px}
               <label class="f"><span>রক্তের গ্রুপ <span class="req">*</span></span>
                 <select name="group" required><option value="">রক্তের গ্রুপ নির্বাচন করুন</option></select>
                 <small class="ferr" data-err="group" role="alert"></small></label>
-              <label class="f donor-only"><span>সর্বশেষ রক্তদানের তারিখ</span>
+              <label class="f donor-only"><span>সর্বশেষ রক্তদানের তারিখ <span class="req">*</span></span>
                 <input name="last" type="text" inputmode="numeric" autocomplete="off" placeholder="দিন/মাস/বছর (যেমন: 05/11/2026)" maxlength="10">
+                <label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-weight:600"><input type="checkbox" name="lastUnknown" style="width:20px;height:20px">সঠিক মনে নেই</label>
                 <small class="ferr" data-err="last" role="alert"></small></label>
-              <label class="f donor-only"><span>আগে কতবার রক্ত দিয়েছেন?</span>
+              <label class="f donor-only"><span>আগে কতবার রক্ত দিয়েছেন? <span class="req">*</span></span>
                 <input name="prevCount" type="number" min="0" max="200" step="1" inputmode="numeric" placeholder="যেমন: 3, 10">
                 <label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-weight:600"><input type="checkbox" name="neverDonated" style="width:20px;height:20px">এর আগে দেই নাই</label>
                 <small class="ferr" data-err="prevCount" role="alert"></small></label>
@@ -876,8 +877,16 @@ function initRegister(){
    });
  })();
  var neverBox=reg.querySelector('[name="neverDonated"]');
- function syncNever(){var pc=regField("prevCount");pc.disabled=neverBox.checked;if(neverBox.checked)pc.value="0";setErr("prevCount","");}
+ var lastUnknownBox=reg.querySelector('[name="lastUnknown"]');
+ function syncNever(){var pc=regField("prevCount");pc.disabled=neverBox.checked;if(neverBox.checked)pc.value="0";else if(pc.value==="0")pc.value="";setErr("prevCount","");
+   regField("last").disabled=neverBox.checked||lastUnknownBox.checked;
+   lastUnknownBox.disabled=neverBox.checked;
+   if(neverBox.checked){regField("last").value="";lastUnknownBox.checked=false;}
+   setErr("last","");}
+ function syncLastUnknown(){regField("last").disabled=lastUnknownBox.checked||neverBox.checked;
+   if(lastUnknownBox.checked)regField("last").value="";setErr("last","");}
  neverBox.addEventListener("change",syncNever);
+ lastUnknownBox.addEventListener("change",syncLastUnknown);
  function setErr(n,msg){
    var el=reg.querySelector('[data-err="'+n+'"]'),f=regField(n);
    if(el){el.textContent=msg||"";el.classList.toggle("on",!!msg);}
@@ -902,11 +911,16 @@ function initRegister(){
      chk("password2",regField("password2").value===regField("password").value&&regField("password2").value.length>=6,"দুইবার দেওয়া পাসওয়ার্ড এক নয়।");
    }else if(n===2){
      chk("group",GROUPS.indexOf(regField("group").value)>-1,"রক্তের গ্রুপ নির্বাচন করুন।");
-     var last=lastISO();
-     chk("last",last===""||(last&&last<=new Date().toISOString().slice(0,10)),
-       last===null?"তারিখটা দিন/মাস/বছর হিসেবে লিখুন (যেমন: 05/11/2026)।":"সর্বশেষ রক্তদানের তারিখ ভবিষ্যতের হতে পারে না।");
      var pc=regField("prevCount").value;
-     chk("prevCount",pc===""||(/^\d+$/.test(pc)&&+pc<=200),"আগে কতবার রক্ত দিয়েছেন সঠিক সংখ্যায় লিখুন (0–200)।");
+     if(regRole()!=="receiver"){
+       chk("prevCount",neverBox.checked||(/^\d+$/.test(pc)&&+pc>=1&&+pc<=200),
+         "আগে কতবার রক্ত দিয়েছেন লিখুন। না দিয়ে থাকলে “এর আগে দেই নাই” বেছে নিন।");
+       var last=lastISO();
+       chk("last",neverBox.checked||lastUnknownBox.checked||(!!last&&last<=new Date().toISOString().slice(0,10)),
+         last===null?"তারিখটা দিন/মাস/বছর হিসেবে লিখুন (যেমন: 05/11/2026)।":
+         (last&&last>new Date().toISOString().slice(0,10)?"সর্বশেষ রক্তদানের তারিখ ভবিষ্যতের হতে পারে না।":
+         "শেষ রক্তদানের তারিখ দিন, মনে না থাকলে “সঠিক মনে নেই” বেছে নিন।"));
+     }
      if(regRole()!=="receiver"){chk("availability",!!regField("availability").value,"বর্তমান অবস্থা নিজে নির্বাচন করুন।");chk("platelet",!!regField("platelet").value,"প্লাটিলেটের অবস্থা নিজে নির্বাচন করুন।");}
    }else if(n===3){
      chk("district",!!regField("district").value,"স্থায়ী জেলা নির্বাচন করুন।");
@@ -934,8 +948,8 @@ function initRegister(){
     reviewRow("জন্ম তারিখ",regField("dob").value?fmtDate(regField("dob").value)+" (বয়স "+bn(Math.floor((Date.now()-new Date(regField("dob").value+"T00:00:00"))/(365.25*86400000)))+" বছর)":"")+
 
     reviewRow("রক্তের গ্রুপ",regField("group").value)+
-    (receiver?"":reviewRow("সর্বশেষ রক্তদান",lastISO()?fmtDate(lastISO()):"আগে দেননি / জানা নেই")+
-    reviewRow("আগে রক্তদান",reg.querySelector('[name="neverDonated"]').checked?"এর আগে দেই নাই":regField("prevCount").value===""?"দেওয়া হয়নি":bn(regField("prevCount").value)+" বার (নিজের দেওয়া তথ্য, যাচাই হয়নি)")+
+    (receiver?"":reviewRow("সর্বশেষ রক্তদান",reg.querySelector('[name="neverDonated"]').checked?"এর আগে দেই নাই":reg.querySelector('[name="lastUnknown"]').checked?"সঠিক মনে নেই":fmtDate(lastISO()))+
+    reviewRow("আগে রক্তদান",reg.querySelector('[name="neverDonated"]').checked?"এর আগে দেই নাই":bn(regField("prevCount").value)+" বার")+
     reviewRow("বর্তমান অবস্থা",avail[regField("availability").value])+
     reviewRow("প্লাটিলেট",regField("platelet").value==="yes"?"দিতে প্রস্তুত":regField("platelet").value==="no"?"না / নিশ্চিত নই":""))+
     reviewRow("স্থায়ী ঠিকানা",regField("upazila").value+", "+regField("district").value+
@@ -981,7 +995,8 @@ function initRegister(){
    $("#regSuccess").classList.remove("on");
    $("#regWizard").style.display="";
    var box=document.getElementById("currentLocFields");if(box)box.style.display="";
-   regField("prevCount").disabled=false;
+   regField("prevCount").disabled=false;regField("last").disabled=false;
+   reg.querySelector('[name="lastUnknown"]').disabled=false;
    fillGroups(reg.querySelector('[name="group"]'));
    fillDistricts(reg.querySelector('[name="district"]'));
    fillUpazilas(reg.querySelector('[name="upazila"]'),"");
@@ -1070,9 +1085,12 @@ function initRegister(){
      sameCurrent:!!f.get("sameCurrent"),
      currentCity:f.get("sameCurrent")?f.get("district"):String(f.get("currentCity")||"").trim(),
      currentArea:f.get("sameCurrent")?(f.get("area")||""):String(f.get("currentArea")||"").trim(),
-     last:lastISO()||null,total:Math.min(200,parseInt(f.get("prevCount"),10)||0),prevCount:Math.min(200,parseInt(f.get("prevCount"),10)||0),verified:false,
+     last:(f.get("neverDonated")||f.get("lastUnknown"))?null:(lastISO()||null),
+     lastUnknown:!!f.get("lastUnknown")&&!f.get("neverDonated"),
+     neverDonated:!!f.get("neverDonated"),
+     total:Math.min(200,parseInt(f.get("prevCount"),10)||0),prevCount:Math.min(200,parseInt(f.get("prevCount"),10)||0),verified:false,
      platelet:f.get("platelet")==="yes",paused:f.get("availability")==="unavailable",availState:f.get("availability")||"",hideNumber:f.get("gender")==="female"||f.get("privacy")==="hidden",
-     note:"জন্ম তারিখ: "+(f.get("dob")||""),dob:f.get("dob")||null,demo:false,photo:regPhotoData};
+     note:"",dob:f.get("dob")||null,demo:false,photo:regPhotoData};
    var submitBtn=$("#regSubmit"),backBtn=$("#regBack");
    function setBusy(on){
      regBusy=on;submitBtn.disabled=on;backBtn.disabled=on;

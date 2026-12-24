@@ -92,6 +92,7 @@ function availabilityOf(d){
 function eligibility(d){return eligibilityCore(d);}
 function eligibilityCore(d){
  if(d.paused||d.availState==="unavailable")return{state:"grey",ready:false,label:"এখন দিতে পারবেন না",next:null,progress:0};
+ if(!d.last&&(d.total>0||d.lastUnknown))return{state:"amber",ready:false,label:"শেষ রক্তদানের তারিখ জানা নেই",next:null,progress:0};
  if(!d.last)return{state:"green",ready:true,label:"রক্ত দিতে প্রস্তুত · প্রথমবারের রক্তদাতা",next:null,progress:100};
  var gap=gapDays(d.gender);
  var next=new Date(d.last+"T00:00:00");next.setDate(next.getDate()+gap);
@@ -429,6 +430,17 @@ function currentLoc(d){
  if(m)return m[1].trim();
  return d.district||"";
 }
+function publicNote(d){
+ /* registration-er bhetorer note (DOB, age koto bar, bortomane,
+    donor+receiver) public card-e dekhano hobe na; shudhu nijer
+    lekha public barta thakbe */
+ var parts=String(d.note||"").split("·").map(function(s){return s.trim();}),out=[];
+ for(var i=0;i<parts.length;i++){
+   if(/^বর্তমানে:/.test(parts[i])){i++;continue;} /* porer segment current area */
+   if(parts[i]&&!/^(রক্তদাতা ও রক্তগ্রহীতা|জন্ম তারিখ:|আগে রক্তদান:|শেষ রক্তদান:|এর আগে দেই নাই$)/.test(parts[i]))out.push(parts[i]);
+ }
+ return out.join(" · ");
+}
 function donorCard(d){
  var e=eligibility(d), av=availabilityOf(d);
  var contact="";
@@ -453,14 +465,14 @@ function donorCard(d){
    '</div>'+
   '<div class="donor-stats donor-stats-v2">'+
    '<div><b>🩸 '+(d.total?bn(d.total):"০")+'</b><span>মোট রক্তদান</span></div>'+
-   '<div><b>📅 '+(d.last?fmtShort(d.last):"—")+'</b><span>সর্বশেষ রক্তদান</span></div>'+
+   '<div><b>📅 '+(d.last?fmtShort(d.last):(d.total>0?"মনে নেই":"—"))+'</b><span>সর্বশেষ রক্তদান</span></div>'+
    '<div><b>'+(e.ready?"✓ প্রস্তুত":"⏳ "+(e.remain?bn(e.remain)+" দিন":"—"))+'</b><span>'+(e.ready?"রক্ত দিতে পারবেন":"পরবর্তী সুযোগ")+'</span></div></div>'+
   '<div class="pill-row">'+
    (av.key==="available"?"":'<span class="pill '+av.cls+'">'+av.label+'</span>')+
    (d.demo?'<span class="pill demo-pill">Demo</span>':'<span class="pill em">প্রকৃত রক্তদাতা</span>')+
    (d.platelet?'<span class="pill em">প্লাটিলেট দিতে প্রস্তুত</span>':"")+'</div>'+
   (badges?'<div class="badge-shelf" aria-label="সম্মাননা ব্যাজ">'+badges+'<span class="badge-quote">“রক্ত দিন, জীবন বাঁচান” ❤️</span></div>':"")+
-  (d.note?'<p class="meta donor-note">“'+esc(d.note)+'”</p>':"")+
+  (publicNote(d)?'<p class="meta donor-note">“'+esc(publicNote(d))+'”</p>':"")+
   '<div class="card-actions donor-actions">'+
    '<button class="btn btn-red btn-sm" data-profile="'+d.id+'">👤 প্রোফাইল দেখুন</button>'+contact+
   '</div><button class="text-link donor-report" data-report="'+d.id+'">অভিযোগ জানান</button></div></article>';
@@ -632,10 +644,10 @@ function profileModal(id){
    (!e.ready&&e.next?'<div class="progress"><i style="width:'+e.progress+'%"></i></div>':"")+'</div>'+
   '<dl class="kv">'+
   '<dt>মোট রক্তদান</dt><dd>'+(d.total?bn(d.total)+' বার':'এর আগে দেই নাই')+(nb&&d.total?' · আর '+bn(nb.need)+' বার রক্তদানে '+nb.name+' ব্যাজ':"")+'</dd>'+
-  '<dt>সর্বশেষ রক্তদান</dt><dd>'+fmtDate(d.last)+'</dd>'+
-  '<dt>পরবর্তী রক্তদানের তারিখ</dt><dd>'+(e.ready?"বর্তমানে প্রস্তুত":fmtDate(e.next.toISOString().slice(0,10)))+'</dd>'+
+  '<dt>সর্বশেষ রক্তদান</dt><dd>'+(d.last?fmtDate(d.last):(d.total>0?"সঠিক মনে নেই":"এর আগে দেই নাই"))+'</dd>'+
+  '<dt>পরবর্তী রক্তদানের তারিখ</dt><dd>'+(e.ready?"বর্তমানে প্রস্তুত":(e.next?fmtDate(e.next.toISOString().slice(0,10)):"জানা নেই"))+'</dd>'+
   '<dt>যাচাইয়ের অবস্থা</dt><dd>'+(d.verified?"যাচাইকৃত":"যাচাই হয়নি")+'</dd>'+
-  (d.note?'<dt>রক্তদাতার বার্তা</dt><dd>'+esc(d.note)+'</dd>':"")+
+  (publicNote(d)?'<dt>রক্তদাতার বার্তা</dt><dd>'+esc(publicNote(d))+'</dd>':"")+
   '</dl>'+
   '<div style="display:flex;flex-wrap:wrap;gap:8px">'+
   (d.gender==="female"||d.hideNumber
@@ -1460,7 +1472,7 @@ document.addEventListener("DOMContentLoaded",init);
        badge verified donor-er ei total-ei hobe. */
     var prevM=String(d.note||"").match(/আগে রক্তদান:\s*([0-9০-৯]+)\s*বার/);
     var prev=prevM?parseInt(prevM[1].replace(/[০-৯]/g,function(c){return "০১২৩৪৫৬৭৮৯".indexOf(c);}),10)||0:0;
-    return{id:i+1,dbId:d.id,name:d.name,group:d.blood_group,gender:d.gender,district:BN[d.district]||d.district,upazila:d.upazila,area:d.area||"",phone:d.mobile||"",last:d.last_donation_date,total:Math.max(d.total_donations||0,prev),prevCount:prev,verified:true,platelet:!!d.platelet_willing,paused:!d.available,availState:d.available?"available":"unavailable",hideNumber:!!d.contact_via_admin,isAdmin:!!d.is_admin,specialBadges:d.special_badges||[],note:d.note||"",currentCity:d.current_city||"",currentArea:d.current_area||"",demo:false,photo:d.photo_url||null};});
+    return{id:i+1,dbId:d.id,name:d.name,group:d.blood_group,gender:d.gender,district:BN[d.district]||d.district,upazila:d.upazila,area:d.area||"",phone:d.mobile||"",last:d.last_donation_date,total:Math.max(d.total_donations||0,prev),prevCount:prev,verified:true,platelet:!!d.platelet_willing,paused:!d.available,availState:d.available?"available":"unavailable",hideNumber:!!d.contact_via_admin,isAdmin:!!d.is_admin,specialBadges:d.special_badges||[],note:d.note||"",lastUnknown:!d.last_donation_date&&Math.max(d.total_donations||0,prev)>0,currentCity:d.current_city||"",currentArea:d.current_area||"",demo:false,photo:d.photo_url||null};});
   if(res[1]&&res[1].length)REAL_REQUESTS=res[1].map(function(r,i){
     var createdH=Math.max(0,(Date.now()-new Date(r.created_at).getTime())/3600000);
     var parsed=parseReason(r.reason);
