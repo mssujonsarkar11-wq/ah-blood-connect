@@ -3,7 +3,7 @@
    NEVER caches Supabase/Auth/OTP/API traffic or cross-origin requests.
    Works at GitHub Pages subpath and Vercel root: all paths relative to SW scope. */
 "use strict";
-var VERSION = "ah-pwa-v1";
+var VERSION = "ah-pwa-v2";
 var STATIC_CACHE = VERSION + "-static";
 var PAGE_CACHE = VERSION + "-pages";
 var CORE = [
@@ -34,7 +34,7 @@ self.addEventListener("install", function (event) {
       }));
     })
   );
-  /* No skipWaiting here: update waits for the user's tap (see pwa.js toast). */
+  self.skipWaiting();
 });
 
 self.addEventListener("activate", function (event) {

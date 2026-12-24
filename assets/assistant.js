@@ -890,15 +890,14 @@ var demoModePromise=null;
 function demoMode(){
  if(demoModePromise)return demoModePromise;
  var cfg=window.AH_CONFIG||{};
- if(cfg.DEMO_MODE===false){demoModePromise=Promise.resolve(false);return demoModePromise;}
- if(!cfg.SUPABASE_URL||!cfg.SUPABASE_ANON_KEY){demoModePromise=Promise.resolve(true);return demoModePromise;}
+ if(!cfg.SUPABASE_URL||!cfg.SUPABASE_ANON_KEY){demoModePromise=Promise.resolve(false);return demoModePromise;}
  demoModePromise=fetch(cfg.SUPABASE_URL+"/rest/v1/notices?select=title,body&active=eq.true",
   {headers:{apikey:cfg.SUPABASE_ANON_KEY,Authorization:"Bearer "+cfg.SUPABASE_ANON_KEY}})
   .then(function(r){return r.ok?r.json():[];})
   .then(function(notices){
    var dm=(notices||[]).filter(function(n){return n.title==="__AH_DEMO_MODE__";})[0];
-   return dm?String(dm.body).toLowerCase()!=="off":true;
-  }).catch(function(){return true;});
+   return !!(dm&&/^(on|true|1)$/i.test(String(dm.body).trim()));
+  }).catch(function(){return false;});
  return demoModePromise;
 }
 var emergencySubmitter=createEmergencySubmitter({

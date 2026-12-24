@@ -68,8 +68,8 @@ function seed(){
  };
 }
 var DEMO_SEED=seed();
-var state=JSON.parse(JSON.stringify(DEMO_SEED));
-var DEMO_MODE=true, REAL_DONORS=null, REAL_REQUESTS=null;
+var state=JSON.parse(JSON.stringify(DEMO_SEED));state.donors=[];state.requests=[];
+var DEMO_MODE=false, REAL_DONORS=null, REAL_REQUESTS=null;
 var filters={group:"",district:"",upazila:"",text:"",compat:false,platelet:false,ready:false,verified:false,sort:""};
 var revealed={}, adminOn=false, adminTab="donors", hospDistrict="", selfDonorId=null, regPhotoData=null;
 
@@ -1461,8 +1461,8 @@ document.addEventListener("DOMContentLoaded",init);
    else if(DEMO_MODE)state.requests=JSON.parse(JSON.stringify(DEMO_SEED.requests));
    else state.requests=[];
    if(banner){
-     if(!DEMO_MODE)banner.remove();
-     else banner.textContent="Demo Mode চালু আছে · প্রদর্শিত তথ্য নমুনা (Demo) — Public Launch-এর আগে প্রকৃত তথ্য বসানো হবে";
+     if(!DEMO_MODE){banner.hidden=true;banner.style.display="none";}
+     else{banner.hidden=false;banner.style.display="";banner.textContent="Demo Mode চালু আছে · প্রদর্শিত তথ্য নমুনা (Demo) — Public Launch-এর আগে প্রকৃত তথ্য বসানো হবে";}
    }
    renderAll();
  }
@@ -1479,7 +1479,7 @@ document.addEventListener("DOMContentLoaded",init);
   mergeSpecialBadgeDefs(res[3]);
   var notices=res[2]||[];
   var dm=notices.filter(function(n){return n.title==="__AH_DEMO_MODE__";})[0];
-  if(dm)DEMO_MODE=(String(dm.body).toLowerCase()!=="off");
+  DEMO_MODE=!!(dm&&/^(on|true|1)$/i.test(String(dm.body).trim()));
   if(res[0]&&res[0].length)REAL_DONORS=res[0].map(function(d,i){
     /* Registration-e "age koto bar" prevCount note-e thake, system
        total_donations 0 thake. Card-e boro-ta dekhao (double count na);
