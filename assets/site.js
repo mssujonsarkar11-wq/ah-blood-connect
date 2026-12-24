@@ -492,9 +492,7 @@ function donorCard(d){
   '</div><button class="text-link donor-report" data-report="'+d.id+'">অভিযোগ জানান</button></div></article>';
 }
 function filteredDonors(){
- var ownPhone="";try{var s=JSON.parse(localStorage.getItem("ah_session_v2")||"null");if(s)ownPhone=s.phone||"";}catch(e){}
  var list=state.donors.filter(function(d){
-  if(document.body&&document.body.getAttribute("data-page")==="home"&&ownPhone&&d.phone===ownPhone)return false;
   if(filters.group){
     if(filters.compat){ if(COMPAT[filters.group].indexOf(d.group)<0)return false; }
     else if(d.group!==filters.group)return false;
