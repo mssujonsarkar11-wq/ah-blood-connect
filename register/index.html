@@ -1090,7 +1090,8 @@ function initRegister(){
      neverDonated:!!f.get("neverDonated"),
      total:Math.min(200,parseInt(f.get("prevCount"),10)||0),prevCount:Math.min(200,parseInt(f.get("prevCount"),10)||0),verified:false,
      platelet:f.get("platelet")==="yes",paused:f.get("availability")==="unavailable",availState:f.get("availability")||"",hideNumber:f.get("gender")==="female"||f.get("privacy")==="hidden",
-     note:"",dob:f.get("dob")||null,demo:false,photo:regPhotoData};
+     note:"",dob:f.get("dob")||null,demo:false,photo:regPhotoData,
+     refCode:(window.AH_REF?AH_REF.pendingFor(phone):"")};
    var submitBtn=$("#regSubmit"),backBtn=$("#regBack");
    function setBusy(on){
      regBusy=on;submitBtn.disabled=on;backBtn.disabled=on;
@@ -1124,7 +1125,7 @@ function initRegister(){
       public list-e asbe na. */
    var pw=f.get("password");
    AH_AUTH.register(d,pw,otpCode).then(function(r){
-     if(r&&r.ok){succeed();return;}
+     if(r&&r.ok){if(window.AH_REF)AH_REF.clear();succeed();return;}
      setBusy(false);
      var reason=r&&r.reason;
      if(reason==="wrong_code"||reason==="expired_code"){
@@ -1229,6 +1230,7 @@ document.addEventListener("DOMContentLoaded",initRegister);
     </div>
   </div>
 </footer>
+<script src="../assets/referral.js"></script>
 <script src="../assets/shell.js"></script>
 <script src="../assets/pwa.js"></script>
 </body>

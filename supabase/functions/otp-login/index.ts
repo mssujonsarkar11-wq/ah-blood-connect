@@ -131,7 +131,16 @@ Deno.serve(async(req)=>{
     }
     // donor / receiver row link (status/total chhobo na — admin verify korbe)
     const table=role==="receiver"?"receivers":"donors";
-    const note=(role==="both"?"রক্তদাতা ও রক্তগ্রহীতা (Donor + Receiver) · ":"")+
+    // referral: nijer code diye nije register korle gonona hobe na
+    const refRaw=String(prof.refCode||"").toUpperCase();
+    const ownCode=(()=>{const s="ahblood:"+p;let h1=0x811c9dc5,h2=0x01000193;
+      for(let i=0;i<s.length;i++){h1^=s.charCodeAt(i);h1=Math.imul(h1,0x01000193)>>>0;
+        h2=Math.imul(h2^s.charCodeAt(i),0x85ebca6b)>>>0;}
+      return ("AH"+(h1.toString(36)+h2.toString(36)).toUpperCase()
+        .replace(/[^A-Z0-9]/g,"")+"00000000").slice(0,10);})();
+    const refCode=(/^AH[A-Z0-9]{8}$/.test(refRaw)&&refRaw!==ownCode)?refRaw:"";
+    const note=(refCode?"[REF:"+refCode+"] ":"")+
+      (role==="both"?"রক্তদাতা ও রক্তগ্রহীতা (Donor + Receiver) · ":"")+
       "জন্ম তারিখ: "+(prof.dob||"")+" · আগে রক্তদান: "+
       (prof.prevCount?prof.prevCount+" বার (নিজের দেওয়া, যাচাই হয়নি)":"এর আগে দেই নাই")+
       (prof.lastUnknown?" · শেষ রক্তদান: সঠিক মনে নেই":"")+
@@ -141,7 +150,8 @@ Deno.serve(async(req)=>{
       hide_number:gender==="female"||!!prof.hideNumber,
       user_id:userId,current_city:prof.currentCity||null,
       current_area:prof.currentArea||null,
-      date_of_birth:prof.dob||null};
+      date_of_birth:prof.dob||null,
+      referred_by_code:refCode||null};
     if(table==="donors"){
       row.last_donation_date=prof.last||null;
       row.platelet_willing=!!prof.platelet;
@@ -153,6 +163,7 @@ Deno.serve(async(req)=>{
     if(up.error){ // user_id/current_*/date_of_birth column na thakle bad diye
       const slim={...row};delete slim.user_id;delete slim.current_city;
       delete slim.current_area;delete slim.date_of_birth;
+      delete slim.referred_by_code; // column na thakle note marker-i thakbe
       up=await db.from(table).upsert(slim,{onConflict:"mobile"});
     }
     if(up.error)return json({ok:false,error:"profile_save_failed",

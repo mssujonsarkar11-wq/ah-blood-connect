@@ -450,7 +450,7 @@ function publicNote(d){
  var parts=String(d.note||"").split("·").map(function(s){return s.trim();}),out=[];
  for(var i=0;i<parts.length;i++){
    if(/^বর্তমানে:/.test(parts[i])){i++;continue;} /* porer segment current area */
-   parts[i]=parts[i].replace(/\[VERIFIED_APPLY[^\]]*\]/g,"").trim();
+   parts[i]=parts[i].replace(/\[(VERIFIED_APPLY|REF:[A-Z0-9]+)[^\]]*\]/g,"").trim();
    if(parts[i]&&!/^(রক্তদাতা ও রক্তগ্রহীতা|জন্ম তারিখ:|আগে রক্তদান:|শেষ রক্তদান:|এর আগে দেই নাই$)/.test(parts[i]))out.push(parts[i]);
  }
  return out.join(" · ");

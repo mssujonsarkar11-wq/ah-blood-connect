@@ -216,6 +216,7 @@ table.hist th{color:var(--muted);font-size:.88rem}
 @media(max-width:560px){.profile-group-corner{top:12px;left:12px;min-height:36px;padding:6px 13px}.hero-panel .hero-row{padding-top:42px}}
 </style>
 <link rel="stylesheet" href="../assets/shell.css">
+<link rel="stylesheet" href="../assets/referral.css">
 <meta name="theme-color" content="#991b1b"><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../assets/logo.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="AH Blood">
 </head>
 <body>
@@ -232,6 +233,8 @@ table.hist th{color:var(--muted);font-size:.88rem}
     <button type="button" id="sideLogout"><span class="ic">↩</span>Logout</button>
   </nav>
 <div class="card" id="profileBox"><p class="loading">লোড হচ্ছে…</p></div>
+<div class="quote-card" data-quote-section></div>
+<section id="referral" class="ref-card" data-referral-section></section>
 </main>
 <script src="../assets/config.js"></script>
 <script src="../assets/auth.js"></script>
@@ -679,6 +682,7 @@ if(window.AH_AUTH&&AH_AUTH.fetchProfile){
     </div>
   </div>
 </footer>
+<script src="../assets/referral.js"></script>
 <script src="../assets/shell.js"></script>
 <script src="../assets/pwa.js"></script>
 </body>
