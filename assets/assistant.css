@@ -25,6 +25,6 @@
 .ah-asst-form input:focus{border-color:#dc2626;box-shadow:0 0 0 3px rgba(220,38,38,.15)}
 .ah-asst-form button{flex:none;border:0;border-radius:999px;padding:0 19px;color:#fff;font:inherit;font-weight:800;cursor:pointer;background:linear-gradient(135deg,#dc2626,#7f1d1d);min-height:46px}
 @media(max-width:900px){
- .ah-asst-fab{right:12px;bottom:calc(82px + env(safe-area-inset-bottom));padding:12px 16px 12px 12px}
+ .ah-asst-fab{right:12px;bottom:calc(80px + env(safe-area-inset-bottom));padding:10px 14px 10px 11px;font-size:.92rem}
  .ah-asst-panel{right:8px;left:8px;width:auto;bottom:calc(146px + env(safe-area-inset-bottom));height:min(520px,calc(100dvh - 170px))}
 }

@@ -169,3 +169,5 @@
  .adm-tabs button{padding:10px 13px;font-size:14px}
  .adm-editcard .btn{width:100%}
 }
+
+@media(max-width:900px){.adm-main{padding-bottom:170px}}

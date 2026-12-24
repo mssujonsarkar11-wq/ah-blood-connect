@@ -85,7 +85,9 @@ function fmtShort(iso){if(!iso)return "—";var d=new Date(iso+"T00:00:00");
 function gapDays(gender){return gender==="female"?120:90;}
 function availabilityOf(d){
  var e=eligibilityCore(d);
- if(d.paused||d.availState==="unavailable"||!e.ready)return{key:"unavailable",label:"এখন দিতে পারবেন না",cls:"amber"};
+ if(d.paused||d.availState==="unavailable")return{key:"unavailable",label:"এখন দিতে পারবেন না",cls:"amber"};
+ if(!d.last&&(d.total>0||d.lastUnknown))return{key:"unknown",label:"শেষ তারিখ জানা নেই",cls:""};
+ if(!e.ready)return{key:"unavailable",label:"এখন দিতে পারবেন না",cls:"amber"};
  if(d.availState==="available"&&d.verified&&e.ready)return{key:"available",label:"রক্ত দিতে আগ্রহী",cls:"green"};
  return{key:"not_confirmed",label:"নিশ্চিত নয়",cls:""};
 }
@@ -483,7 +485,7 @@ function donorCard(d){
    '<div><b>'+(e.ready?"✓ প্রস্তুত":"⏳ "+(e.remain?bn(e.remain)+" দিন":"—"))+'</b><span>'+(e.ready?"রক্ত দিতে পারবেন":"পরবর্তী সুযোগ")+'</span></div></div>'+
   '<div class="pill-row">'+
    (av.key==="available"?"":'<span class="pill '+av.cls+'">'+av.label+'</span>')+
-   (d.demo?'<span class="pill demo-pill">Demo</span>':'<span class="pill em">প্রকৃত রক্তদাতা</span>')+
+   (d.demo?'<span class="pill demo-pill">Demo</span>':"")+
    (d.platelet?'<span class="pill em">প্লাটিলেট দিতে প্রস্তুত</span>':"")+'</div>'+
   (badges?'<div class="badge-shelf" aria-label="সম্মাননা ব্যাজ">'+badges+'<span class="badge-quote">“রক্ত দিন, জীবন বাঁচান” ❤️</span></div>':"")+
   (publicNote(d)?'<p class="meta donor-note">“'+esc(publicNote(d))+'”</p>':"")+

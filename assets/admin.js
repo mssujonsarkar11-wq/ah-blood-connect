@@ -38,6 +38,18 @@ const TIERS = [
 const TIER_SLUGS = TIERS.map(x => x.slug);
 const hasApplied = r => !!(r && (r.verification_applied_at ||
   /\[VERIFIED_APPLY/.test(String(r.note || ""))));
+/* Internal registration segments stay in DB note but never show in the
+   editable note field; they are re-appended unchanged on save. */
+const NOTE_INTERNAL = /^(\[(REF:[A-Z0-9]+|VERIFIED_APPLY)[^\]]*\]|জন্ম তারিখ:|শেষ রক্তদান:|আগে রক্তদান:|এর আগে দেই নাই$|রক্তদাতা ও রক্তগ্রহীতা$|বর্তমানে:)/;
+function splitNote(note){
+  const parts = String(note||"").split("·").map(s=>s.trim()).filter(Boolean);
+  const internal=[], editable=[];
+  for(let i=0;i<parts.length;i++){
+    if(/^বর্তমানে:/.test(parts[i])){ internal.push(parts[i]); if(parts[i+1]) internal.push(parts[++i]); continue; }
+    (NOTE_INTERNAL.test(parts[i]) ? internal : editable).push(parts[i]);
+  }
+  return {internal:internal.join(" · "), editable:editable.join(" · ")};
+}
 const prevCountOf = r => { const m = String((r||{}).note||"")
   .match(/আগে রক্তদান:\s*([0-9০-৯]+)\s*বার/);
   return m ? parseInt(m[1].replace(/[০-৯]/g,
@@ -677,7 +689,7 @@ function userDetail(type, r) {
       ${isDonor?`<div class="wide"><label>ছবির লিংক (Photo URL)</label>
         <input name="photo_url" value="${esc(String(r.photo_url||"").startsWith("data:")?"":(r.photo_url||""))}"
           placeholder="https://… (খালি রাখলে আগের ছবি থাকবে)"></div>`:""}
-      <div class="wide"><label>নোট</label><textarea name="note" rows="2" maxlength="200">${esc(r.note||"")}</textarea></div>
+      <div class="wide"><label>নোট</label><textarea name="note" rows="2" maxlength="120" placeholder="নিজের নোট লিখুন">${esc(splitNote(r.note).editable)}</textarea></div>
     </div>
     <button class="btn">সব তথ্য সেভ করুন</button>
     <span class="hint">মোবাইল বদলালে লগইন নম্বর বদলাবে না — সাবধানে বদলান।
@@ -1334,6 +1346,9 @@ document.addEventListener("submit", async e => {
       if (r.status === "verified" && get("status") !== "verified" &&
           !confirm("Verified তুলে নিচ্ছেন — টিক ও নিজে-পাওয়া ব্যাজ চলে যাবে। ঠিক আছে?")) return;
       let note = get("note") || null;
+      const internalNote = splitNote(r.note).internal
+        .split(" · ").filter(s=>s && !/^আগে রক্তদান:/.test(s)).join(" · ");
+      if (internalNote) note = internalNote + (note ? " · " + note : "");
       if (isDonor) {
         const prev = Math.max(0, Math.min(200, parseInt(get("prev_count"),10)||0));
         let base = String(note||"")
