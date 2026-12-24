@@ -1469,7 +1469,8 @@ document.addEventListener("DOMContentLoaded",init);
  window.AH_APPLY_DATA=applyData;
  if(!CFG.SUPABASE_URL||CFG.SUPABASE_URL.indexOf("YOUR-")>-1||!CFG.SUPABASE_ANON_KEY||CFG.SUPABASE_ANON_KEY.indexOf("YOUR-")>-1){applyData();return;}
  var BN={Rangpur:"রংপুর",Dinajpur:"দিনাজপুর",Kurigram:"কুড়িগ্রাম",Gaibandha:"গাইবান্ধা",Nilphamari:"নীলফামারী",Lalmonirhat:"লালমনিরহাট",Thakurgaon:"ঠাকুরগাঁও",Panchagarh:"পঞ্চগড়"};
- function api(p){return fetch(CFG.SUPABASE_URL+"/rest/v1/"+p,{headers:{apikey:CFG.SUPABASE_ANON_KEY,Authorization:"Bearer "+CFG.SUPABASE_ANON_KEY}}).then(function(r){if(!r.ok)throw 0;return r.json();});}
+ function api(p){var c=("AbortController" in window)?new AbortController():null;var to=c?setTimeout(function(){c.abort();},8000):null;return fetch(CFG.SUPABASE_URL+"/rest/v1/"+p,{headers:{apikey:CFG.SUPABASE_ANON_KEY,Authorization:"Bearer "+CFG.SUPABASE_ANON_KEY},signal:c?c.signal:undefined}).then(function(r){if(to)clearTimeout(to);if(!r.ok)throw 0;return r.json();}).catch(function(e){if(to)clearTimeout(to);throw e;});}
+ setTimeout(function(){if(!REAL_DONORS&&!DEMO_MODE)applyData();},9000);
  Promise.all([
    api("donor_public?select=*").catch(function(){return [];}),
    api("requests?select=*&status=in.(active,donor_found)&order=created_at.desc").catch(function(){return [];}),
