@@ -9,7 +9,10 @@
 //                    user_id diye link + login session ferot.
 // Login pore number+password diye jekono device theke hobe.
 import { createClient } from "jsr:@supabase/supabase-js@2";
-const cors = {"Access-Control-Allow-Origin":"https://mssujonsarkar11-wq.github.io","Access-Control-Allow-Headers":"authorization,apikey,content-type","Access-Control-Allow-Methods":"POST,OPTIONS"};
+// Site Vercel + GitHub Pages duita thekei chole, Messenger webview-teo
+// khule — tai origin lock na kore * (cookie/credential use hoy na,
+// public anon key + rate limit diyei endpoint rokkhito).
+const cors = {"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization,apikey,content-type","Access-Control-Allow-Methods":"POST,OPTIONS"};
 const json=(b:unknown,s=200)=>new Response(JSON.stringify(b),{status:s,headers:{...cors,"Content-Type":"application/json"}});
 async function sha(t:string){const h=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return [...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,"0")).join("");}
 const BN2EN:Record<string,string>={"রংপুর":"Rangpur","দিনাজপুর":"Dinajpur","কুড়িগ্রাম":"Kurigram","গাইবান্ধা":"Gaibandha","নীলফামারী":"Nilphamari","লালমনিরহাট":"Lalmonirhat","ঠাকুরগাঁও":"Thakurgaon","পঞ্চগড়":"Panchagarh"};
@@ -27,7 +30,7 @@ Deno.serve(async(req)=>{
   const db=createClient(url,svc);
   if(action==="health"){
     const {error}=await db.from("otp_codes").select("id",{head:true}).limit(1);
-    return json({ok:true,secret_configured:!!Deno.env.get("BULKSMSDHAKA_API_KEY"),otp_table:!error,register:true,reset:true});
+    return json({ok:true,secret_configured:!!Deno.env.get("BULKSMSDHAKA_API_KEY"),otp_table:!error,register:true,reset:true,version:"2026-12-24-cors-fix"});
   }
   const p=String(phone||"").replace(/\D/g,"").replace(/^880/,"0");
   if(!/^01[3-9]\d{8}$/.test(p))return json({ok:false,error:"invalid_phone"},400);
@@ -39,7 +42,7 @@ Deno.serve(async(req)=>{
     if(countErr)return json({ok:false,error:"otp_table_missing"},503);
     if((count??0)>=3)return json({ok:false,error:"rate_limited"},429);
     const otp=String(Math.floor(100000+Math.random()*900000));
-    const r=await fetch("https://bulksmsdhaka.net/api/v2/sms/send",{method:"POST",headers:{Authorization:`Bearer ${key}`,"Content-Type":"application/json"},body:JSON.stringify({to:"880"+p.slice(1),sender_id:"1234",message:`AH Blood Connect OTP: ${otp}. 10 minute valid. Karo sathe share korben na.`})});
+    const r=await fetch("https://bulksmsdhaka.net/api/v2/sms/send",{method:"POST",headers:{Authorization:`Bearer ${key}`,"Content-Type":"application/json"},body:JSON.stringify({to:"880"+p.slice(1),sender_id:"1234",message:`Welcome to AH Blood Connect!\n\nYour verification OTP is ${otp}. Valid for 10 minutes.\n\nBe a donor, Be a lifesaver. ❤️`})});
     const prov=await r.json().catch(()=>null);
     if(!r.ok||!prov?.success)return json({ok:false,error:"sms_failed",status:r.status,provider_code:prov?.error?.code||null,provider_message:prov?.error?.message||null},502);
     const {error:insErr}=await db.from("otp_codes").insert({phone:p,code_hash:await sha(p+otp),expires_at:new Date(Date.now()+10*60e3).toISOString()});
