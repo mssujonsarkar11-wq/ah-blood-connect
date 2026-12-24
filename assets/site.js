@@ -86,7 +86,7 @@ function gapDays(gender){return gender==="female"?120:90;}
 function availabilityOf(d){
  var e=eligibilityCore(d);
  if(d.paused||d.availState==="unavailable")return{key:"unavailable",label:"এখন দিতে পারবেন না",cls:"amber"};
- if(!d.last&&(d.total>0||d.lastUnknown))return{key:"unknown",label:"শেষ তারিখ জানা নেই",cls:""};
+ if(!d.last&&(d.total>0||d.lastUnknown)&&d.availState!=="available")return{key:"unknown",label:"শেষ তারিখ জানা নেই",cls:""};
  if(!e.ready)return{key:"unavailable",label:"এখন দিতে পারবেন না",cls:"amber"};
  if(d.availState==="available"&&d.verified&&e.ready)return{key:"available",label:"রক্ত দিতে আগ্রহী",cls:"green"};
  return{key:"not_confirmed",label:"নিশ্চিত নয়",cls:""};
@@ -94,7 +94,7 @@ function availabilityOf(d){
 function eligibility(d){return eligibilityCore(d);}
 function eligibilityCore(d){
  if(d.paused||d.availState==="unavailable")return{state:"grey",ready:false,label:"এখন দিতে পারবেন না",next:null,progress:0};
- if(!d.last&&(d.total>0||d.lastUnknown))return{state:"amber",ready:false,label:"শেষ রক্তদানের তারিখ জানা নেই",next:null,progress:0};
+ if(!d.last&&(d.total>0||d.lastUnknown)){if(d.availState==="available")return{state:"green",ready:true,label:"রক্ত দিতে প্রস্তুত",next:null,progress:100};return{state:"amber",ready:false,label:"শেষ রক্তদানের তারিখ জানা নেই",next:null,progress:0};}
  if(!d.last)return{state:"green",ready:true,label:"রক্ত দিতে প্রস্তুত · প্রথমবারের রক্তদাতা",next:null,progress:100};
  var gap=gapDays(d.gender);
  var next=new Date(d.last+"T00:00:00");next.setDate(next.getDate()+gap);

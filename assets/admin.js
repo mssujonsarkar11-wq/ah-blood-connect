@@ -78,7 +78,7 @@ const gapDays = gender => gender === "female" ? 120 : 90;
 function readyInfo(d, now) {
   const today = new Date(now || Date.now()); today.setHours(0,0,0,0);
   if (!d.available) return {ready:false, label:"বিরতিতে আছেন", next:null};
-  if (!d.last_donation_date) return {ready:true, label:"প্রস্তুত (প্রথমবার)", next:null};
+  if (!d.last_donation_date) return {ready:true, label:(d.total_donations>0||prevCountOf(d)>0)?"প্রস্তুত":"প্রস্তুত (প্রথমবার)", next:null};
   const next = new Date(d.last_donation_date + "T00:00:00");
   next.setDate(next.getDate() + gapDays(d.gender));
   if (next <= today) return {ready:true, label:"প্রস্তুত", next};
