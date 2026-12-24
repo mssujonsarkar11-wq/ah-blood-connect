@@ -29,23 +29,23 @@ function seed(){
  return {
   notice:"আসন্ন রক্তদান ক্যাম্পের রেজিস্ট্রেশন চলছে। অংশগ্রহণের সময় পরিচয়পত্র সঙ্গে আনুন এবং হালকা খাবার খেয়ে আসুন।",
   donors:[
-   {id:1,name:"আরিফুল ইসলাম",group:"O+",gender:"male",district:"রংপুর",upazila:"মিঠাপুকুর",area:"কলেজ রোড",phone:"01700000001",last:daysAgoDate(140),total:12,verified:true,platelet:true,paused:false,hideNumber:false,note:"সন্ধ্যার পর যোগাযোগ করলে সুবিধা হয়",currentCity:"ঢাকা",currentArea:"মিরপুর",demo:true,photo:null},
-   {id:2,name:"ফারহানা আক্তার",group:"A+",gender:"female",district:"রংপুর",upazila:"রংপুর সদর",area:"ধাপ",phone:"01700000002",last:daysAgoDate(100),total:4,verified:true,platelet:false,paused:false,hideNumber:true,note:"",demo:true,photo:null},
-   {id:3,name:"রাকিবুল হাসান",group:"B+",gender:"male",district:"রংপুর",upazila:"বদরগঞ্জ",area:"বাজার পাড়া",phone:"01700000003",last:daysAgoDate(45),total:6,verified:true,platelet:false,paused:false,hideNumber:false,note:"",demo:true,photo:null},
-   {id:4,name:"তানভীর আহমেদ",group:"O-",gender:"male",district:"দিনাজপুর",upazila:"দিনাজপুর সদর",area:"বালুবাড়ী",phone:"01700000004",last:daysAgoDate(200),total:21,verified:true,platelet:true,paused:false,hideNumber:false,note:"এই গ্রুপের রক্ত সহজে পাওয়া যায় না। জরুরি প্রয়োজনে যেকোনো সময় যোগাযোগ করতে পারেন।",currentCity:"চট্টগ্রাম",currentArea:"আগ্রাবাদ",demo:true,photo:null},
+   {id:1,name:"আরিফুল ইসলাম",group:"O+",gender:"male",district:"রংপুর",upazila:"মিঠাপুকুর",area:"কলেজ রোড",phone:"01700000001",last:daysAgoDate(140),total:12,verified:(d.is_verified==null?true:!!d.is_verified),status:d.status||(d.is_verified==null?"verified":(d.is_verified?"verified":"approved")),platelet:true,paused:false,hideNumber:false,note:"সন্ধ্যার পর যোগাযোগ করলে সুবিধা হয়",currentCity:"ঢাকা",currentArea:"মিরপুর",demo:true,photo:null},
+   {id:2,name:"ফারহানা আক্তার",group:"A+",gender:"female",district:"রংপুর",upazila:"রংপুর সদর",area:"ধাপ",phone:"01700000002",last:daysAgoDate(100),total:4,verified:(d.is_verified==null?true:!!d.is_verified),status:d.status||(d.is_verified==null?"verified":(d.is_verified?"verified":"approved")),platelet:false,paused:false,hideNumber:true,note:"",demo:true,photo:null},
+   {id:3,name:"রাকিবুল হাসান",group:"B+",gender:"male",district:"রংপুর",upazila:"বদরগঞ্জ",area:"বাজার পাড়া",phone:"01700000003",last:daysAgoDate(45),total:6,verified:(d.is_verified==null?true:!!d.is_verified),status:d.status||(d.is_verified==null?"verified":(d.is_verified?"verified":"approved")),platelet:false,paused:false,hideNumber:false,note:"",demo:true,photo:null},
+   {id:4,name:"তানভীর আহমেদ",group:"O-",gender:"male",district:"দিনাজপুর",upazila:"দিনাজপুর সদর",area:"বালুবাড়ী",phone:"01700000004",last:daysAgoDate(200),total:21,verified:(d.is_verified==null?true:!!d.is_verified),status:d.status||(d.is_verified==null?"verified":(d.is_verified?"verified":"approved")),platelet:true,paused:false,hideNumber:false,note:"এই গ্রুপের রক্ত সহজে পাওয়া যায় না। জরুরি প্রয়োজনে যেকোনো সময় যোগাযোগ করতে পারেন।",currentCity:"চট্টগ্রাম",currentArea:"আগ্রাবাদ",demo:true,photo:null},
    {id:5,name:"শারমিন সুলতানা",group:"AB+",gender:"female",district:"দিনাজপুর",upazila:"পার্বতীপুর",area:"স্টেশন রোড",phone:"01700000005",last:daysAgoDate(160),total:3,verified:false,platelet:false,paused:false,hideNumber:true,note:"",demo:true,photo:null},
-   {id:6,name:"মেহেদী হাসান",group:"A-",gender:"male",district:"কুড়িগ্রাম",upazila:"কুড়িগ্রাম সদর",area:"পুরাতন বাজার",phone:"01700000006",last:null,total:0,verified:true,platelet:false,paused:false,hideNumber:false,note:"এবারই প্রথম রক্ত দিতে আগ্রহী।",demo:true,photo:null},
-   {id:7,name:"নুসরাত জাহান",group:"O+",gender:"female",district:"কুড়িগ্রাম",upazila:"উলিপুর",area:"থানা রোড",phone:"01700000007",last:daysAgoDate(130),total:5,verified:true,platelet:true,paused:false,hideNumber:true,note:"",demo:true,photo:null},
-   {id:8,name:"সাকিব আল হাসান",group:"B-",gender:"male",district:"গাইবান্ধা",upazila:"গাইবান্ধা সদর",area:"ডিবি রোড",phone:"01700000008",last:daysAgoDate(80),total:8,verified:true,platelet:false,paused:false,hideNumber:false,note:"",demo:true,photo:null},
+   {id:6,name:"মেহেদী হাসান",group:"A-",gender:"male",district:"কুড়িগ্রাম",upazila:"কুড়িগ্রাম সদর",area:"পুরাতন বাজার",phone:"01700000006",last:null,total:0,verified:(d.is_verified==null?true:!!d.is_verified),status:d.status||(d.is_verified==null?"verified":(d.is_verified?"verified":"approved")),platelet:false,paused:false,hideNumber:false,note:"এবারই প্রথম রক্ত দিতে আগ্রহী।",demo:true,photo:null},
+   {id:7,name:"নুসরাত জাহান",group:"O+",gender:"female",district:"কুড়িগ্রাম",upazila:"উলিপুর",area:"থানা রোড",phone:"01700000007",last:daysAgoDate(130),total:5,verified:(d.is_verified==null?true:!!d.is_verified),status:d.status||(d.is_verified==null?"verified":(d.is_verified?"verified":"approved")),platelet:true,paused:false,hideNumber:true,note:"",demo:true,photo:null},
+   {id:8,name:"সাকিব আল হাসান",group:"B-",gender:"male",district:"গাইবান্ধা",upazila:"গাইবান্ধা সদর",area:"ডিবি রোড",phone:"01700000008",last:daysAgoDate(80),total:8,verified:(d.is_verified==null?true:!!d.is_verified),status:d.status||(d.is_verified==null?"verified":(d.is_verified?"verified":"approved")),platelet:false,paused:false,hideNumber:false,note:"",demo:true,photo:null},
    {id:9,name:"রুমানা পারভীন",group:"B+",gender:"female",district:"গাইবান্ধা",upazila:"পলাশবাড়ী",area:"হাসপাতাল রোড",phone:"01700000009",last:daysAgoDate(115),total:2,verified:false,platelet:false,paused:false,hideNumber:true,note:"",demo:true,photo:null},
-   {id:10,name:"ইমরান হোসেন",group:"AB-",gender:"male",district:"নীলফামারী",upazila:"সৈয়দপুর",area:"নতুন বাবুপাড়া",phone:"01700000010",last:daysAgoDate(300),total:10,verified:true,platelet:true,paused:false,hideNumber:false,note:"",demo:true,photo:null},
-   {id:11,name:"আফরিনা খাতুন",group:"O-",gender:"female",district:"নীলফামারী",upazila:"নীলফামারী সদর",area:"চৌরঙ্গী মোড়",phone:"01700000011",last:daysAgoDate(90),total:7,verified:true,platelet:false,paused:false,hideNumber:true,note:"",demo:true,photo:null},
-   {id:12,name:"হাসানুজ্জামান",group:"A+",gender:"male",district:"লালমনিরহাট",upazila:"লালমনিরহাট সদর",area:"মিশন মোড়",phone:"01700000012",last:daysAgoDate(95),total:15,verified:true,platelet:false,paused:false,hideNumber:false,note:"",demo:true,photo:null},
+   {id:10,name:"ইমরান হোসেন",group:"AB-",gender:"male",district:"নীলফামারী",upazila:"সৈয়দপুর",area:"নতুন বাবুপাড়া",phone:"01700000010",last:daysAgoDate(300),total:10,verified:(d.is_verified==null?true:!!d.is_verified),status:d.status||(d.is_verified==null?"verified":(d.is_verified?"verified":"approved")),platelet:true,paused:false,hideNumber:false,note:"",demo:true,photo:null},
+   {id:11,name:"আফরিনা খাতুন",group:"O-",gender:"female",district:"নীলফামারী",upazila:"নীলফামারী সদর",area:"চৌরঙ্গী মোড়",phone:"01700000011",last:daysAgoDate(90),total:7,verified:(d.is_verified==null?true:!!d.is_verified),status:d.status||(d.is_verified==null?"verified":(d.is_verified?"verified":"approved")),platelet:false,paused:false,hideNumber:true,note:"",demo:true,photo:null},
+   {id:12,name:"হাসানুজ্জামান",group:"A+",gender:"male",district:"লালমনিরহাট",upazila:"লালমনিরহাট সদর",area:"মিশন মোড়",phone:"01700000012",last:daysAgoDate(95),total:15,verified:(d.is_verified==null?true:!!d.is_verified),status:d.status||(d.is_verified==null?"verified":(d.is_verified?"verified":"approved")),platelet:false,paused:false,hideNumber:false,note:"",demo:true,photo:null},
    {id:13,name:"মৌসুমী রানী",group:"A+",gender:"female",district:"লালমনিরহাট",upazila:"পাটগ্রাম",area:"বুড়িমারী রোড",phone:"01700000013",last:daysAgoDate(20),total:1,verified:false,platelet:false,paused:false,hideNumber:true,note:"",demo:true,photo:null},
-   {id:14,name:"দীপঙ্কর রায়",group:"O+",gender:"male",district:"ঠাকুরগাঁও",upazila:"ঠাকুরগাঁও সদর",area:"আর্ট গ্যালারি রোড",phone:"01700000014",last:daysAgoDate(120),total:9,verified:true,platelet:true,paused:false,hideNumber:false,note:"",demo:true,photo:null},
+   {id:14,name:"দীপঙ্কর রায়",group:"O+",gender:"male",district:"ঠাকুরগাঁও",upazila:"ঠাকুরগাঁও সদর",area:"আর্ট গ্যালারি রোড",phone:"01700000014",last:daysAgoDate(120),total:9,verified:(d.is_verified==null?true:!!d.is_verified),status:d.status||(d.is_verified==null?"verified":(d.is_verified?"verified":"approved")),platelet:true,paused:false,hideNumber:false,note:"",demo:true,photo:null},
    {id:15,name:"সুমাইয়া তাসনিম",group:"B+",gender:"female",district:"ঠাকুরগাঁও",upazila:"পীরগঞ্জ",area:"কলেজ পাড়া",phone:"01700000015",last:null,total:0,verified:false,platelet:false,paused:false,hideNumber:true,note:"",demo:true,photo:null},
-   {id:16,name:"রিয়াদ হোসেন",group:"AB+",gender:"male",district:"পঞ্চগড়",upazila:"পঞ্চগড় সদর",area:"তেঁতুলিয়া রোড",phone:"01700000016",last:daysAgoDate(65),total:5,verified:true,platelet:false,paused:false,hideNumber:false,note:"",demo:true,photo:null},
-   {id:17,name:"খাদিজা বেগম",group:"O+",gender:"female",district:"পঞ্চগড়",upazila:"দেবীগঞ্জ",area:"বাজার পাড়া",phone:"01700000017",last:daysAgoDate(210),total:11,verified:true,platelet:false,paused:false,hideNumber:true,note:"",demo:true,photo:null},
+   {id:16,name:"রিয়াদ হোসেন",group:"AB+",gender:"male",district:"পঞ্চগড়",upazila:"পঞ্চগড় সদর",area:"তেঁতুলিয়া রোড",phone:"01700000016",last:daysAgoDate(65),total:5,verified:(d.is_verified==null?true:!!d.is_verified),status:d.status||(d.is_verified==null?"verified":(d.is_verified?"verified":"approved")),platelet:false,paused:false,hideNumber:false,note:"",demo:true,photo:null},
+   {id:17,name:"খাদিজা বেগম",group:"O+",gender:"female",district:"পঞ্চগড়",upazila:"দেবীগঞ্জ",area:"বাজার পাড়া",phone:"01700000017",last:daysAgoDate(210),total:11,verified:(d.is_verified==null?true:!!d.is_verified),status:d.status||(d.is_verified==null?"verified":(d.is_verified?"verified":"approved")),platelet:false,paused:false,hideNumber:true,note:"",demo:true,photo:null},
    {id:18,name:"নাঈম ইসলাম",group:"B+",gender:"male",district:"রংপুর",upazila:"পীরগঞ্জ",area:"লালদীঘি",phone:"01700000018",last:daysAgoDate(10),total:3,verified:false,platelet:false,paused:true,hideNumber:false,note:"পরীক্ষা চলমান থাকায় সাময়িকভাবে অনুপলব্ধ।",demo:true,photo:null}
   ],
   requests:[
@@ -146,8 +146,20 @@ function badgeImg(img,label,range){
  if(!KNOWN_BADGE_IMGS[img])return badgeTextChip(label);
  return '<span class="badge-chip" title="'+esc(label)+(range?" · "+esc(range):"")+'"><img class="badge-img" src="'+badgePrefix()+'assets/badges/'+img+'.png" alt="'+esc(label)+' badge" loading="lazy" data-badge-label="'+esc(label)+'" onerror="window.__ahBadgeFallback&&window.__ahBadgeFallback(this)"></span>';
 }
-function badgePills(total,verified){
- return badges(total,verified).map(function(t){return badgeImg(t.img,t.label,t.range);}).join("");
+function badgePills(total,verified,manual){
+ var list=badges(total,verified),seen={};
+ list.forEach(function(t){seen[t.img]=1;});
+ (manual||[]).forEach(function(slug){
+  var t=BADGE_TIERS.filter(function(x){return x.img===slug;})[0];
+  if(t&&!seen[t.img]){list.push(t);seen[t.img]=1;}
+ });
+ return list.map(function(t){return badgeImg(t.img,t.label,t.range);}).join("");
+}
+function manualTierSlugs(d){
+ var list=(d&&(d.specialBadges||d.special_badges))||[];
+ if(typeof list==="string")list=list.split(",");
+ return list.map(function(k){return String(k).trim();})
+  .filter(function(k){return BADGE_TIERS.some(function(t){return t.img===k;});});
 }
 /* Special badges: awarded by admin only (donors.special_badges slugs), never auto */
 var SPECIAL_BADGES={
@@ -169,10 +181,11 @@ function prettySlug(slug){
  return slug.split("-").map(function(w){return w?w[0].toUpperCase()+w.slice(1):w;}).join(" ");
 }
 function specialBadgePills(d){
- if(!d||d.demo||!d.verified)return "";
+ if(!d||d.demo)return "";
  var list=d.specialBadges||d.special_badges||[];
  if(typeof list==="string")list=list.split(",");
  list=list.map(function(k){return String(k).trim();}).filter(Boolean)
+  .filter(function(k){return !BADGE_TIERS.some(function(t){return t.img===k;});})
   .filter(function(k,i,a){return a.indexOf(k)===i;});
  return list.map(function(k){
   var b=SPECIAL_BADGES[k];
@@ -437,6 +450,7 @@ function publicNote(d){
  var parts=String(d.note||"").split("·").map(function(s){return s.trim();}),out=[];
  for(var i=0;i<parts.length;i++){
    if(/^বর্তমানে:/.test(parts[i])){i++;continue;} /* porer segment current area */
+   parts[i]=parts[i].replace(/\[VERIFIED_APPLY[^\]]*\]/g,"").trim();
    if(parts[i]&&!/^(রক্তদাতা ও রক্তগ্রহীতা|জন্ম তারিখ:|আগে রক্তদান:|শেষ রক্তদান:|এর আগে দেই নাই$)/.test(parts[i]))out.push(parts[i]);
  }
  return out.join(" · ");
@@ -451,7 +465,7 @@ function donorCard(d){
  } else {
    contact='<button class="btn btn-soft btn-sm donor-contact" data-reveal="'+d.id+'">💬 যোগাযোগ</button>';
  }
- var badges=adminPill(d)+specialBadgePills(d)+badgePills(d.total,d.verified);
+ var badges=adminPill(d)+specialBadgePills(d)+badgePills(d.total,d.verified,manualTierSlugs(d));
  return '<article class="card donor-card glass-card hybrid-card'+(d.paused?" paused":"")+'">'+
   '<div class="donor-main">'+
   '<div class="donor-head">'+
@@ -526,7 +540,7 @@ function renderLeader(){
    '<div><h3 style="margin:0;font-size:1.1rem;display:flex;gap:6px;align-items:center;flex-wrap:wrap">'+esc(d.name)+(d.verified?VERIFIED:"")+'</h3>'+
    '<div class="donor-loc">'+PIN+'<span>'+esc(d.upazila)+', '+esc(d.district)+'</span></div></div>'+
    '<div class="pill-row">'+
-   adminPill(d)+specialBadgePills(d)+badgePills(d.total,d.verified)+'</div>'+
+   adminPill(d)+specialBadgePills(d)+badgePills(d.total,d.verified,manualTierSlugs(d))+'</div>'+
    '<p class="meta" style="margin:0">'+(d.total?'মোট <b>'+bn(d.total)+' বার</b> রক্তদান করেছেন':'<b>এর আগে দেই নাই</b>')+'</p>'+
    '<div class="card-actions"><button class="btn btn-soft btn-sm" data-profile="'+d.id+'">প্রোফাইল দেখুন</button></div></article>';
  }).join("");
@@ -637,7 +651,7 @@ function profileModal(id){
   '<div class="donor-loc">'+PIN+'<span>স্থায়ী: '+esc(d.upazila)+', '+esc(d.district)+(d.area?" · "+esc(d.area):"")+'</span></div>'+
   '<div class="donor-loc"><span style="font-weight:700;color:var(--red-dark)">বর্তমানে: '+esc(currentLoc(d))+'</span></div>'+
   '<div class="pill-row" style="margin-top:7px">'+
-  adminPill(d)+specialBadgePills(d)+badgePills(d.total,d.verified)+
+  adminPill(d)+specialBadgePills(d)+badgePills(d.total,d.verified,manualTierSlugs(d))+
   (d.platelet?'<span class="pill em">প্লাটিলেট দিতে প্রস্তুত</span>':"")+
   '</div></div></div>'+
   '<div class="elig '+e.state+'">'+e.label+
@@ -1472,7 +1486,7 @@ document.addEventListener("DOMContentLoaded",init);
        badge verified donor-er ei total-ei hobe. */
     var prevM=String(d.note||"").match(/আগে রক্তদান:\s*([0-9০-৯]+)\s*বার/);
     var prev=prevM?parseInt(prevM[1].replace(/[০-৯]/g,function(c){return "০১২৩৪৫৬৭৮৯".indexOf(c);}),10)||0:0;
-    return{id:i+1,dbId:d.id,name:d.name,group:d.blood_group,gender:d.gender,district:BN[d.district]||d.district,upazila:d.upazila,area:d.area||"",phone:d.mobile||"",last:d.last_donation_date,total:Math.max(d.total_donations||0,prev),prevCount:prev,verified:true,platelet:!!d.platelet_willing,paused:!d.available,availState:d.available?"available":"unavailable",hideNumber:!!d.contact_via_admin,isAdmin:!!d.is_admin,specialBadges:d.special_badges||[],note:d.note||"",lastUnknown:!d.last_donation_date&&Math.max(d.total_donations||0,prev)>0,currentCity:d.current_city||"",currentArea:d.current_area||"",demo:false,photo:d.photo_url||null};});
+    return{id:i+1,dbId:d.id,name:d.name,group:d.blood_group,gender:d.gender,district:BN[d.district]||d.district,upazila:d.upazila,area:d.area||"",phone:d.mobile||"",last:d.last_donation_date,total:Math.max(d.total_donations||0,prev),prevCount:prev,verified:(d.is_verified==null?true:!!d.is_verified),status:d.status||(d.is_verified==null?"verified":(d.is_verified?"verified":"approved")),platelet:!!d.platelet_willing,paused:!d.available,availState:d.available?"available":"unavailable",hideNumber:!!d.contact_via_admin,isAdmin:!!d.is_admin,specialBadges:d.special_badges||[],note:d.note||"",lastUnknown:!d.last_donation_date&&Math.max(d.total_donations||0,prev)>0,currentCity:d.current_city||"",currentArea:d.current_area||"",demo:false,photo:d.photo_url||null};});
   if(res[1]&&res[1].length)REAL_REQUESTS=res[1].map(function(r,i){
     var createdH=Math.max(0,(Date.now()-new Date(r.created_at).getTime())/3600000);
     var parsed=parseReason(r.reason);

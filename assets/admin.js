@@ -1,6 +1,8 @@
 /* AH Blood Connect Rangpur — Admin panel
-   Policies: restriction (temporary/permanent) + unban, soft delete/restore
-   (no hard delete), tier badge auto-only, special badge manual,
+   Flow: pending -> admin approve/add (listed, unverified) -> user
+   verification application -> admin verify (Verified badge).
+   Badge: tier auto (verified) + admin manual tier/special grant.
+   Admin can edit any user info. Restriction + soft delete policies.
    emergency request instant publish + admin hide/manage, real stats only,
    female number masked (reveal audited), demo data always separate. */
 "use strict";
@@ -22,12 +24,24 @@ const FALLBACK_BADGE_DEFS = [
   {slug:"hope-giver",label:"Hope Giver",img:"hope-giver",active:true},
   {slug:"blood-donation-champion",label:"Blood Donation Champion",img:"blood-donation-champion",active:true}];
 const TIERS = [
-  {min:50,label:"Ultimate Lifesaver"},{min:45,label:"Humanity Hero"},
-  {min:40,label:"Legendary Donor"},{min:35,label:"Blood Guardian"},
-  {min:30,label:"Elite Lifesaver"},{min:25,label:"Diamond Donor"},
-  {min:20,label:"Platinum Donor"},{min:15,label:"Gold Donor"},
-  {min:10,label:"Silver Donor"},{min:5,label:"Bronze Donor"},
-  {min:1,label:"First Drop"}];
+  {min:50,label:"Ultimate Lifesaver",slug:"ultimate-lifesaver"},
+  {min:45,label:"Humanity Hero",slug:"humanity-hero"},
+  {min:40,label:"Legendary Donor",slug:"legendary-donor"},
+  {min:35,label:"Blood Guardian",slug:"blood-guardian"},
+  {min:30,label:"Elite Lifesaver",slug:"elite-lifesaver"},
+  {min:25,label:"Diamond Donor",slug:"diamond-donor"},
+  {min:20,label:"Platinum Donor",slug:"platinum-donor"},
+  {min:15,label:"Gold Donor",slug:"gold-donor"},
+  {min:10,label:"Silver Donor",slug:"silver-donor"},
+  {min:5,label:"Bronze Donor",slug:"bronze-donor"},
+  {min:1,label:"First Drop",slug:"first-drop"}];
+const TIER_SLUGS = TIERS.map(x => x.slug);
+const hasApplied = r => !!(r && (r.verification_applied_at ||
+  /\[VERIFIED_APPLY/.test(String(r.note || ""))));
+const prevCountOf = r => { const m = String((r||{}).note||"")
+  .match(/আগে রক্তদান:\s*([0-9০-৯]+)\s*বার/);
+  return m ? parseInt(m[1].replace(/[০-৯]/g,
+    c => "০১২৩৪৫৬৭৮৯".indexOf(c)),10)||0 : 0; };
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g,
   c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -90,6 +104,15 @@ function computeStats(data, now) {
     pendingVerification:
       donors.filter(d => d.status === "pending").length +
       receivers.filter(r => r.status === "pending").length,
+    newRegistrations:
+      donors.filter(d => d.status === "pending").length +
+      receivers.filter(r => r.status === "pending").length,
+    approvedUnverified:
+      donors.filter(d => d.status === "approved").length +
+      receivers.filter(r => r.status === "approved").length,
+    verifyApplications:
+      donors.filter(d => d.status === "approved" && hasApplied(d)).length +
+      receivers.filter(r => r.status === "approved" && hasApplied(r)).length,
     openReports: reports.filter(r =>
       r.status === "open" || r.status === "under_review").length,
     newToday: donors.concat(receivers).filter(r =>
@@ -156,7 +179,8 @@ const slugify = s => String(s||"").trim().toLowerCase()
 
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {esc,isRestricted,restrictionKind,maskMobile,gapDays,readyInfo,
-    tierFor,earnedTiers,computeStats,monthlySeries,findDuplicates,buildCsv,slugify};
+    tierFor,earnedTiers,computeStats,monthlySeries,findDuplicates,buildCsv,slugify,
+    hasApplied,prevCountOf,TIER_SLUGS};
 }
 
 /* ---------- Browser app ---------- */
@@ -217,6 +241,8 @@ async function auditLog(action, entityType, entityId, details) {
 }
 function friendlyErr(e) {
   const m = String(e && e.message || e);
+  if (/status_check|approved|verification_applied_at|manual_badges/i.test(m))
+    return "নতুন Verification Setup বাকি — Supabase SQL Editor-এ supabase/migrations/20261224_verification_flow.sql Run করুন। (" + m.slice(0,120) + ")";
   if (/deleted_at|restricted|is_demo|column|relation|does not exist|schema cache/i.test(m))
     return "Database Setup এখনো হয়নি — উপরের নির্দেশ মতো migration Run করুন। (" + m.slice(0,120) + ")";
   if (/super admin/i.test(m)) return "এই কাজ শুধু Super Admin করতে পারবেন।";
@@ -308,22 +334,26 @@ const allUsers = () => data.donors.map(row => ({type:"donors", row}))
 function renderTabs() {
   const st = computeStats(data);
   const tabs = [
-    ["dashboard","সারাংশ", null],
-    ["users","ব্যবহারকারী", st.pendingVerification || null],
-    ["requests","জরুরি অনুরোধ", st.activeEmergency || null],
-    ["guests","দিতে চেয়েছেন", null],
-    ["reports","রিপোর্ট", feat.reports ? (st.openReports || null) : null],
-    ["badges","বিশেষ ব্যাজ", null],
-    ["admins","অ্যাডমিন", null],
-    ["audit","কাজের হিসাব", null],
-    ["notices","নোটিশ ও Demo", null]
+    ["dashboard","📊 সারাংশ", null],
+    ["newreg","🆕 নতুন রেজিস্ট্রেশন", st.newRegistrations || null],
+    ["verifyapps","🛡️ Verified আবেদন", st.verifyApplications || null],
+    ["users","👥 ব্যবহারকারী", null],
+    ["requests","🚨 জরুরি অনুরোধ", st.activeEmergency || null],
+    ["guests","🩸 দিতে চেয়েছেন", null],
+    ["reports","⚠️ রিপোর্ট", feat.reports ? (st.openReports || null) : null],
+    ["badges","🏆 ব্যাজ", null],
+    ["admins","🔐 অ্যাডমিন", null],
+    ["audit","🧾 কাজের হিসাব", null],
+    ["notices","📢 নোটিশ ও Demo", null]
   ];
   $("#tabs").innerHTML = tabs.map(([k,label,cnt]) =>
     `<button data-act="tab" data-tab="${k}" class="${tab===k?"on":""}">${label}` +
     (cnt ? `<span class="cnt">${cnt}</span>` : "") + `</button>`).join("");
 }
 function statusPill(r) {
-  const map = {pending:["যাচাই বাকি","amber"], verified:["যাচাইকৃত","green"],
+  const map = {pending:["নতুন — যোগ করা বাকি","amber"],
+    approved:["ওয়েবসাইটে আছে · যাচাই হয়নি","blue"],
+    verified:["Verified যাচাইকৃত","green"],
     paused:["বিরতি","gray"], rejected:["বাতিল","red"],
     active:["চলমান","red"], donor_found:["দাতা পাওয়া গেছে","green"],
     managed:["দাতা পাওয়া গেছে","green"], completed:["শেষ হয়েছে","green"],
@@ -359,7 +389,8 @@ function seg(name, options, current) {
 }
 function render() {
   const el = $("#tabBody");
-  ({dashboard:renderDashboard, users:renderUsers, requests:renderRequests,
+  ({dashboard:renderDashboard, newreg:renderNewReg, verifyapps:renderVerifyApps,
+    users:renderUsers, requests:renderRequests,
     guests:renderGuests, reports:renderReports, badges:renderBadges,
     admins:renderAdmins, audit:renderAudit, notices:renderNotices
   }[tab] || renderDashboard)(el);
@@ -382,7 +413,9 @@ function renderDashboard(el) {
     ${card(st.ready,"এখন দিতে প্রস্তুত","বিরতির সময় (৯০/১২০ দিন) শেষ")}
     ${card(st.totalDonations,"মোট রক্তদান","প্রকৃত দাতাদের হিসাব")}
     ${card(st.activeEmergency,"চলমান জরুরি অনুরোধ","মেয়াদ শেষ হয়নি এমন")}
-    ${card(st.pendingVerification,"যাচাই বাকি","দাতা ও গ্রহীতা মিলিয়ে")}
+    ${card(st.newRegistrations,"নতুন রেজিস্ট্রেশন","ওয়েবসাইটে যোগ করা বাকি")}
+    ${card(st.approvedUnverified,"যোগ করা, Verified নয়","আবেদন করলে যাচাই হবে")}
+    ${card(st.verifyApplications,"Verified আবেদন","সিদ্ধান্ত বাকি")}
     ${card(feat.reports ? st.openReports : "—","খোলা রিপোর্ট",
       feat.reports ? "সমাধান বাকি" : "Setup-এর পর চালু হবে")}
     ${card(st.newToday,"আজ নতুন নিবন্ধন","")}
@@ -409,7 +442,9 @@ function renderDashboard(el) {
     (${dups.length}টি সতর্কতা)।</b> নিজে দেখে সিদ্ধান্ত নিন — আপনাআপনি মেলানো হয় না।
     ${dups.slice(0,6).map(w => `<br>· ${esc(w.a.row.name)} ও ${esc(w.b.row.name)}
       — ${esc(w.why)}`).join("")}</div>` : ""}
-  <div class="adm-card"><h3>যাচাই বাকি</h3>
+  <div class="adm-card"><h3>নতুন রেজিস্ট্রেশন — ওয়েবসাইটে যোগ করা বাকি</h3>
+    <p class="meta">যোগ করলে প্রোফাইল ওয়েবসাইটে দেখা যাবে, কিন্তু Verified হবে না।
+    Verified ব্যাজ আলাদা করে দিতে হবে।</p>
     ${pending.length ? `<table class="adm-table"><tr><th>নাম</th><th>ধরন</th>
       <th>গ্রুপ</th><th>জেলা/উপজেলা</th><th>কাজ</th></tr>
       ${pending.map(u => `<tr><td>${esc(u.row.name)}${flagsPill(u.row)}</td>
@@ -417,12 +452,69 @@ function renderDashboard(el) {
         <td><span class="group">${esc(u.row.blood_group)}</span></td>
         <td>${esc(DISTRICT_BN[u.row.district]||u.row.district)} · ${esc(u.row.upazila)}</td>
         <td><div class="adm-actions">
-          <button class="btn sm green" data-act="verify" data-type="${u.type}"
-            data-id="${u.row.id}">যাচাই করুন</button>
+          <button class="btn sm green" data-act="approve" data-type="${u.type}"
+            data-id="${u.row.id}">ওয়েবসাইটে যোগ করুন</button>
           <button class="btn sm ghost" data-act="detail" data-type="${u.type}"
             data-id="${u.row.id}">বিস্তারিত</button></div></td></tr>`).join("")}
-      </table>` : `<p class="meta">যাচাই বাকি কেউ নেই।</p>`}
+      </table>` : `<p class="meta">নতুন রেজিস্ট্রেশন নেই।</p>`}
   </div>`;
+}
+
+/* ---------- Queues: new registration / verified applications ---------- */
+function queueTable(users, actions) {
+  if (!users.length) return `<div class="adm-empty">এখানে এখন কেউ নেই।</div>`;
+  return `<div class="adm-card" style="padding:6px 14px">
+  <table class="adm-table"><tr><th>নাম</th><th>গ্রুপ</th><th>মোবাইল</th>
+    <th>জেলা/উপজেলা</th><th>অবস্থা</th><th>কাজ</th></tr>
+  ${users.map(u => { const r=u.row; return `<tr>
+    <td><b>${esc(r.name)}</b>${flagsPill(r)}<br><span class="meta">
+      ${u.type==="donors"?"রক্তদাতা":"গ্রহীতা"} · ${r.gender==="female"?"Female":"Male"} ·
+      নিবন্ধন ${fmtDate(r.created_at)}</span></td>
+    <td><span class="group">${esc(r.blood_group)}</span></td>
+    <td>${mobileCell(u.type,r)}</td>
+    <td>${esc(DISTRICT_BN[r.district]||r.district)}<br><span class="meta">${esc(r.upazila)}</span></td>
+    <td>${statusPill(r)}${hasApplied(r)
+      ? `<br><span class="meta">Verified আবেদন করেছেন${
+        r.verification_applied_at ? " · " + fmtDate(r.verification_applied_at) : ""}</span>` : ""}</td>
+    <td><div class="adm-actions">${actions(u)}
+      <button class="btn sm ghost" data-act="detail" data-type="${u.type}"
+        data-id="${r.id}">বিস্তারিত / Edit</button></div></td></tr>`;}).join("")}
+  </table></div>`;
+}
+function renderNewReg(el) {
+  const users = allUsers().filter(u => !isDemo(u.row) && !isDeleted(u.row) &&
+    u.row.status === "pending");
+  el.innerHTML = `<div class="adm-hero"><h3>🆕 নতুন রেজিস্ট্রেশন</h3>
+    <p>“ওয়েবসাইটে যোগ করুন” দিলে প্রোফাইল ওয়েবসাইটে দেখা যাবে —
+    <b>Verified হবে না</b>। Verified ব্যাজ পরে আলাদা করে দিতে হবে।</p></div>` +
+    queueTable(users, u => `
+      <button class="btn sm green" data-act="approve" data-type="${u.type}"
+        data-id="${u.row.id}">ওয়েবসাইটে যোগ করুন</button>
+      <button class="btn sm danger" data-act="reject-reg" data-type="${u.type}"
+        data-id="${u.row.id}">বাতিল করুন</button>`) +
+    `<div id="detailRoot">${selected && selected.type!=="requests"
+      ? userDetail(selected.type, findRow(selected.type, selected.id)) : ""}</div>`;
+}
+function renderVerifyApps(el) {
+  const users = allUsers().filter(u => !isDemo(u.row) && !isDeleted(u.row) &&
+    u.row.status === "approved" && hasApplied(u.row));
+  const waiting = allUsers().filter(u => !isDemo(u.row) && !isDeleted(u.row) &&
+    u.row.status === "approved" && !hasApplied(u.row));
+  el.innerHTML = `<div class="adm-hero"><h3>🛡️ Verified আবেদন</h3>
+    <p>এঁরা নিজে Verified হওয়ার আবেদন করেছেন। যাচাই ঠিক থাকলে
+    “Verified করুন” — তখনই টিক ও ব্যাজ আসবে।</p></div>` +
+    queueTable(users, u => `
+      <button class="btn sm green" data-act="verify" data-type="${u.type}"
+        data-id="${u.row.id}">Verified করুন</button>
+      <button class="btn sm danger" data-act="reject-app" data-type="${u.type}"
+        data-id="${u.row.id}">আবেদন বাতিল</button>`) +
+    (waiting.length ? `<div class="adm-card"><h3>যোগ করা আছে, আবেদন করেননি (${waiting.length} জন)</h3>
+      <p class="meta">চাইলে আবেদন ছাড়াও এখান থেকে Verified করতে পারবেন।</p></div>` +
+      queueTable(waiting, u => `
+        <button class="btn sm green" data-act="verify" data-type="${u.type}"
+          data-id="${u.row.id}">Verified করুন</button>`) : "") +
+    `<div id="detailRoot">${selected && selected.type!=="requests"
+      ? userDetail(selected.type, findRow(selected.type, selected.id)) : ""}</div>`;
 }
 
 /* ---------- Users: search / filter / detail ---------- */
@@ -481,9 +573,12 @@ function renderUsers(el) {
       <td>${statusPill(r)}${u.type==="donors" && r.status==="verified"
         ? `<br><span class="meta">${esc(readyInfo(r).label)}</span>` : ""}</td>
       <td><div class="adm-actions">
-        ${r.status!=="verified" && !isDeleted(r)
+        ${!isDeleted(r) && r.status==="pending"
+          ? `<button class="btn sm green" data-act="approve" data-type="${u.type}"
+               data-id="${r.id}">ওয়েবসাইটে যোগ করুন</button>`
+          : !isDeleted(r) && r.status==="approved"
           ? `<button class="btn sm green" data-act="verify" data-type="${u.type}"
-               data-id="${r.id}">যাচাই করুন</button>` : ""}
+               data-id="${r.id}">Verified করুন</button>` : ""}
         <button class="btn sm ghost" data-act="detail" data-type="${u.type}"
           data-id="${r.id}">বিস্তারিত</button>
       </div></td></tr>`;}).join("")}</table>`
@@ -502,7 +597,8 @@ function userDetail(type, r) {
     .filter(w => w.a.row.id===r.id || w.b.row.id===r.id);
   const myDonations = data.donations.filter(d => d.donor_id===r.id && !d.deleted_at);
   const assigned = data.badgeAssign.filter(a => a.donor_id===r.id).map(a=>a.slug);
-  const assignedSlugs = [...new Set(assigned.concat(r.special_badges||[]))];
+  const assignedSlugs = [...new Set(assigned.concat(r.special_badges||[]))]
+    .filter(s => !TIER_SLUGS.includes(s));
   const defOf = slug => data.badgeDefs.find(d=>d.slug===slug);
   const availBadges = data.badgeDefs.filter(d=>d.active && !assignedSlugs.includes(d.slug));
   return `<div class="adm-detail" id="userDetail">
@@ -525,7 +621,8 @@ function userDetail(type, r) {
       fmtDate(r.last_donation_date)} · ${esc(readyInfo(r).label)}
       (বিরতি ${gapDays(r.gender)} দিন)</dd>
     <dt>সম্মাননা ব্যাজ</dt><dd>${tier ? esc(tier.label) : "এখনো হয়নি"}
-      <span class="meta">— মোট দানের হিসাবে নিজে নিজে হয়, হাতে বদলানো যায় না।${
+      <span class="meta">— Verified হলে মোট দানের হিসাবে নিজে নিজে হয়।
+      অ্যাডমিন হাতেও ব্যাজ দিতে/তুলতে পারবেন (নিচে ব্যাজ বিভাগে)।${
       earned.length>1 ? " পেয়েছেন: "+earned.map(t=>esc(t.label)).join(", ") : ""}</span></dd>`:""}
     ${r.warning_count ? `<dt>সতর্কবার্তা</dt><dd>${r.warning_count} বার${
       r.last_warning_reason?" · শেষ কারণ: "+esc(r.last_warning_reason):""}</dd>`:""}
@@ -536,10 +633,75 @@ function userDetail(type, r) {
       r.delete_reason?" · কারণ: "+esc(r.delete_reason):""}</dd>`:""}
   </dl>
 
+  <div class="adm-card adm-editcard"><h3>✏️ তথ্য Edit করুন</h3>
+  <form data-form="user-edit" data-type="${type}" data-id="${r.id}">
+    <div class="adm-filters">
+      <div><label>নাম</label><input name="name" required minlength="2" value="${esc(r.name||"")}"></div>
+      <div><label>রক্তের গ্রুপ</label><select name="blood_group" required>
+        ${GROUPS.map(g=>`<option ${r.blood_group===g?"selected":""}>${g}</option>`).join("")}</select></div>
+      <div><label>Gender</label><select name="gender" required>
+        <option value="male" ${r.gender==="male"?"selected":""}>Male</option>
+        <option value="female" ${r.gender==="female"?"selected":""}>Female</option></select></div>
+      <div><label>মোবাইল নম্বর</label><input name="mobile" required pattern="01[3-9][0-9]{8}"
+        value="${esc(r.mobile||"")}"></div>
+      ${isDonor?`<div><label>WhatsApp নম্বর</label><input name="whatsapp"
+        pattern="01[3-9][0-9]{8}" value="${esc(r.whatsapp||"")}"></div>`:""}
+      <div><label>জেলা</label><select name="district" required>
+        ${DISTRICTS.map(d=>`<option value="${d}" ${r.district===d?"selected":""}>${DISTRICT_BN[d]}</option>`).join("")}</select></div>
+      <div><label>উপজেলা</label><input name="upazila" required value="${esc(r.upazila||"")}"></div>
+      <div><label>এলাকা</label><input name="area" value="${esc(r.area||"")}"></div>
+      <div><label>বর্তমান শহর/জেলা</label><input name="current_city" value="${esc(r.current_city||"")}"></div>
+      <div><label>বর্তমান এলাকা</label><input name="current_area" value="${esc(r.current_area||"")}"></div>
+      <div><label>জন্ম তারিখ</label><input name="date_of_birth" type="date" value="${esc(r.date_of_birth||"")}"></div>
+      ${isDonor?`
+      <div><label>বয়স</label><input name="age" type="number" min="18" max="60" value="${r.age??""}"></div>
+      <div><label>ওজন (কেজি)</label><input name="weight_kg" type="number" min="40" max="200" value="${r.weight_kg??""}"></div>
+      <div><label>শেষ রক্তদানের তারিখ</label><input name="last_donation_date" type="date" value="${esc(r.last_donation_date||"")}"></div>
+      <div><label>মোট রক্তদান (সিস্টেম)</label><input name="total_donations" type="number" min="0" max="500" value="${r.total_donations||0}"></div>
+      <div><label>আগে কতবার দিয়েছেন (নিজের দেওয়া)</label><input name="prev_count" type="number" min="0" max="200" value="${prevCountOf(r)}"></div>
+      <div><label>প্লাটিলেট দিতে আগ্রহী</label><select name="platelet_willing">
+        <option value="true" ${r.platelet_willing?"selected":""}>হ্যাঁ</option>
+        <option value="false" ${!r.platelet_willing?"selected":""}>না</option></select></div>
+      <div><label>এখন রক্ত দিতে পারবেন</label><select name="available">
+        <option value="true" ${r.available?"selected":""}>হ্যাঁ</option>
+        <option value="false" ${!r.available?"selected":""}>না (বিরতি)</option></select></div>`:""}
+      <div><label>নম্বর লুকানো</label><select name="hide_number">
+        <option value="true" ${r.hide_number?"selected":""}>হ্যাঁ, লুকানো</option>
+        <option value="false" ${!r.hide_number?"selected":""}>না, জরুরিতে দেখাবে</option></select></div>
+      <div><label>অবস্থা</label><select name="status" required>
+        <option value="pending" ${r.status==="pending"?"selected":""}>নতুন — যোগ করা বাকি</option>
+        <option value="approved" ${r.status==="approved"?"selected":""}>ওয়েবসাইটে আছে · যাচাই হয়নি</option>
+        <option value="verified" ${r.status==="verified"?"selected":""}>Verified যাচাইকৃত</option>
+        <option value="paused" ${r.status==="paused"?"selected":""}>বিরতি</option>
+        <option value="rejected" ${r.status==="rejected"?"selected":""}>বাতিল</option></select></div>
+      ${isDonor?`<div class="wide"><label>ছবির লিংক (Photo URL)</label>
+        <input name="photo_url" value="${esc(String(r.photo_url||"").startsWith("data:")?"":(r.photo_url||""))}"
+          placeholder="https://… (খালি রাখলে আগের ছবি থাকবে)"></div>`:""}
+      <div class="wide"><label>নোট</label><textarea name="note" rows="2" maxlength="200">${esc(r.note||"")}</textarea></div>
+    </div>
+    <button class="btn">সব তথ্য সেভ করুন</button>
+    <span class="hint">মোবাইল বদলালে লগইন নম্বর বদলাবে না — সাবধানে বদলান।
+      Verified অবস্থা এখান থেকেও দেওয়া/তোলা যায়, হিসাব লেখা থাকবে।</span>
+  </form></div>
+
   <div class="adm-grid">
-    <div class="adm-box"><h4>যাচাই</h4>
-      ${r.status!=="verified" ? `<button class="btn green" data-act="verify"
-          data-type="${type}" data-id="${r.id}">যাচাই করুন (Verified)</button>`
+    <div class="adm-box"><h4>যোগ করা / Verified</h4>
+      ${r.status==="pending" ? `<p class="hint">যোগ করলে ওয়েবসাইটে দেখা যাবে,
+          Verified হবে না।</p>
+        <button class="btn green" data-act="approve"
+          data-type="${type}" data-id="${r.id}">ওয়েবসাইটে যোগ করুন</button>
+        <p><button class="btn danger" data-act="reject-reg"
+          data-type="${type}" data-id="${r.id}">রেজিস্ট্রেশন বাতিল করুন</button></p>`
+        : r.status==="approved" ? `<p class="hint">${hasApplied(r)
+            ? "Verified হওয়ার আবেদন করেছেন।" : "এখনো Verified আবেদন করেননি।"}</p>
+        <button class="btn green" data-act="verify"
+          data-type="${type}" data-id="${r.id}">Verified করুন</button>
+        ${hasApplied(r) ? `<p><button class="btn danger" data-act="reject-app"
+          data-type="${type}" data-id="${r.id}">আবেদন বাতিল করুন</button></p>` : ""}`
+        : r.status==="rejected" ? `<button class="btn green" data-act="approve"
+          data-type="${type}" data-id="${r.id}">আবার ওয়েবসাইটে যোগ করুন</button>`
+        : r.status!=="verified" ? `<button class="btn green" data-act="approve"
+          data-type="${type}" data-id="${r.id}">ওয়েবসাইটে যোগ করুন</button>`
         : isSuper() && feat.policies ? `
         <form data-form="unverify" data-type="${type}" data-id="${r.id}">
           <p><label>Verified তুলে নেওয়ার কারণ</label>
@@ -610,7 +772,20 @@ function userDetail(type, r) {
           </form>`}
     </div>
 
-    ${isDonor ? `<div class="adm-box"><h4>বিশেষ ব্যাজ (হাতে দেওয়া)</h4>
+    ${isDonor ? `<div class="adm-box"><h4>🏆 ব্যাজ দিন / তুলে নিন</h4>
+      <p class="hint"><b>ধাপের ব্যাজ (হাতে দেওয়া):</b> Verified না হলেও
+        অ্যাডমিন দিলে কার্ডে দেখাবে।</p>
+      <p>${TIERS.map(x => {
+          const has = (r.special_badges||[]).includes(x.slug);
+          const auto = r.status==="verified" && (r.total_donations||0) >= x.min;
+          return `<span class="adm-pill ${has||auto?"green":"gray"}">${esc(x.label)}${
+            auto?" · নিজে পেয়েছেন":has?" · হাতে দেওয়া":""}</span>
+            ${has ? `<button class="btn sm ghost" data-act="tier-badge-remove"
+                data-id="${r.id}" data-slug="${x.slug}">তুলে নিন</button>`
+              : auto ? "" : `<button class="btn sm ghost" data-act="tier-badge-give"
+                data-id="${r.id}" data-slug="${x.slug}">দিন</button>`}`;
+        }).join("<br>")}</p>
+      <p class="hint"><b>বিশেষ ব্যাজ:</b></p>
       <p>${assignedSlugs.length ? assignedSlugs.map(slug => {
           const d = defOf(slug);
           return `<span class="adm-pill blue">${esc(d?d.label:slug)}</span>
@@ -625,8 +800,7 @@ function userDetail(type, r) {
         <p><label>কারণ / নোট (ইচ্ছা হলে)</label><input name="note"></p>
         <button class="btn" ${availBadges.length?"":"disabled"}>ব্যাজ দিন</button>
       </form>
-      <p class="hint">নতুন ব্যাজ বানানো/বদলানো "বিশেষ ব্যাজ" বিভাগে।
-        ধাপের ব্যাজ (First Drop ইত্যাদি) এখান থেকে দেওয়া যায় না।</p>
+      <p class="hint">নতুন বিশেষ ব্যাজ বানানো/বদলানো "ব্যাজ" বিভাগে।</p>
     </div>`:""}
   </div>
 
@@ -800,9 +974,10 @@ function renderReports(el) {
 function renderBadges(el) {
   el.innerHTML = `
   <div class="adm-card"><h3>বিশেষ ব্যাজ</h3>
-    <p class="meta">বিশেষ ব্যাজ অ্যাডমিন হাতে দেন — ব্যবহারকারীর বিস্তারিত থেকে
-    দেওয়া/তুলে নেওয়া যায়। ধাপের ব্যাজ (First Drop থেকে Ultimate Lifesaver)
-    মোট দানের হিসাবে নিজে নিজে হয়, এখান থেকে বদলানো যায় না।</p>
+    <p class="meta">সব ব্যাজ অ্যাডমিন হাতে দিতে/তুলতে পারবেন — ব্যবহারকারীর
+    বিস্তারিত খুলে “ব্যাজ দিন / তুলে নিন” থেকে। ধাপের ব্যাজ (First Drop থেকে
+    Ultimate Lifesaver) Verified দাতার মোট দানেও নিজে নিজে হয়; হাতে দিলে
+    Verified না হলেও কার্ডে দেখাবে।</p>
     ${!feat.badges ? setupNote("নতুন ব্যাজ বানানো/বদলানো") +
       `<p class="meta">ততক্ষণ আগের ৪টি ব্যাজ ব্যবহারকারীর বিস্তারিত থেকে
        দেওয়া/তুলে নেওয়া যাবে।</p>` : `
@@ -860,7 +1035,7 @@ function renderAdmins(el) {
           ? `<span class="adm-pill gray">বন্ধ</span>`
           : `<span class="adm-pill green">চালু</span>`}</td></tr>`).join("")}
       </table>` : `<p class="meta">তালিকা আনা যায়নি।</p>`}
-    <p class="meta">Super Admin সব পারবেন। Admin যাচাই, সীমাবদ্ধ, রিপোর্টসহ
+    <p class="meta">Super Admin সব পারবেন। Admin যোগ করা, Verified, Edit, ব্যাজ, সীমাবদ্ধ, রিপোর্টসহ
       বাকি কাজ পারবেন — কিন্তু Verified তুলে নেওয়া ও ভূমিকা বদলানো পারবেন না।</p>
   </div>
   <div class="adm-card"><h3>ভূমিকা দেওয়া / বদলানো</h3>
@@ -953,11 +1128,54 @@ function renderNotices(el) {
 }
 
 /* ---------- Actions ---------- */
+async function doApprove(type, id) {
+  /* Website-e add, kintu Verified NA. */
+  const body = {status:"approved"};
+  if (feat.policies) body.status_reason = null;
+  await patch(type, id, body);
+  await auditLog("user_approved_listed", type, id, {verified:false});
+  toast("ওয়েবসাইটে যোগ করা হয়েছে — Verified হয়নি");
+}
 async function doVerify(type, id) {
   const body = {status:"verified"};
   if (feat.policies) body.status_reason = null;
+  try {
+    await patch(type, id, {...body, verification_applied_at:null});
+  } catch(e) {
+    if (!/verification_applied_at|column|schema cache/i.test(String(e.message||e))) throw e;
+    const r = findRow(type, id);
+    if (r && /\[VERIFIED_APPLY/.test(String(r.note||"")))
+      body.note = String(r.note).replace(/\s*\[VERIFIED_APPLY[^\]]*\]/g,"").trim() || null;
+    await patch(type, id, body);
+  }
+  await auditLog("user_verified", type, id, {});
+  toast("Verified করা হয়েছে — টিক ও ব্যাজ আসবে");
+}
+async function doRejectReg(type, id) {
+  if (!confirm("রেজিস্ট্রেশন বাতিল করবেন? ওয়েবসাইটে দেখা যাবে না।")) return false;
+  const body = {status:"rejected"};
+  if (feat.policies) body.status_reason = "অ্যাডমিন বাতিল করেছেন";
   await patch(type, id, body);
-  toast("যাচাই করা হয়েছে");
+  await auditLog("registration_rejected", type, id, {});
+  toast("রেজিস্ট্রেশন বাতিল করা হয়েছে");
+  return true;
+}
+async function doRejectApp(type, id) {
+  if (!confirm("Verified আবেদন বাতিল করবেন? প্রোফাইল ওয়েবসাইটে থাকবে, Verified হবে না।")) return false;
+  const r = findRow(type, id);
+  try {
+    await patch(type, id, {verification_applied_at:null,
+      ...(feat.policies ? {status_reason:"Verified আবেদন বাতিল"} : {})});
+  } catch(e) {
+    if (!/verification_applied_at|column|schema cache/i.test(String(e.message||e))) throw e;
+    const body = {note:String((r&&r.note)||"")
+      .replace(/\s*\[VERIFIED_APPLY[^\]]*\]/g,"").trim() || null};
+    if (feat.policies) body.status_reason = "Verified আবেদন বাতিল";
+    await patch(type, id, body);
+  }
+  await auditLog("verification_application_rejected", type, id, {});
+  toast("আবেদন বাতিল — পরে আবার আবেদন করতে পারবেন");
+  return true;
 }
 async function doRestrict(type, id, kind, until, reason) {
   if (!kind) throw new Error("মেয়াদ বেছে নিন");
@@ -998,7 +1216,22 @@ document.addEventListener("click", async e => {
     }
     if (act === "close-detail") { selected = null; render(); return; }
     b.disabled = true;
-    if (act === "verify") await doVerify(b.dataset.type, b.dataset.id);
+    if (act === "approve") await doApprove(b.dataset.type, b.dataset.id);
+    else if (act === "verify") await doVerify(b.dataset.type, b.dataset.id);
+    else if (act === "reject-reg") {
+      if (!await doRejectReg(b.dataset.type, b.dataset.id)) { b.disabled=false; return; } }
+    else if (act === "reject-app") {
+      if (!await doRejectApp(b.dataset.type, b.dataset.id)) { b.disabled=false; return; } }
+    else if (act === "tier-badge-give" || act === "tier-badge-remove") {
+      const r = findRow("donors", b.dataset.id), slug = b.dataset.slug;
+      const cur = r.special_badges || [];
+      const next = act === "tier-badge-give"
+        ? [...new Set(cur.concat(slug))] : cur.filter(s => s !== slug);
+      await patch("donors", r.id, {special_badges:next});
+      await auditLog(act === "tier-badge-give" ? "tier_badge_granted"
+        : "tier_badge_removed", "donors", r.id, {slug});
+      toast(act === "tier-badge-give" ? "ব্যাজ দেওয়া হয়েছে" : "ব্যাজ তুলে নেওয়া হয়েছে");
+    }
     else if (act === "toggle-avail") {
       const r = findRow("donors", b.dataset.id);
       await patch("donors", r.id, {available:!r.available});
@@ -1034,11 +1267,10 @@ document.addEventListener("click", async e => {
         await api("donor_special_badges?donor_id=eq." + donorId +
           "&slug=eq." + encodeURIComponent(slug), {method:"DELETE"});
       }
-      if (!feat.badges) {
-        const r = findRow("donors", donorId);
-        await patch("donors", donorId,
-          {special_badges:(r.special_badges||[]).filter(s => s !== slug)});
-      }
+      { const r = findRow("donors", donorId);
+        if (r && (r.special_badges||[]).includes(slug))
+          await patch("donors", donorId,
+            {special_badges:(r.special_badges||[]).filter(s => s !== slug)}); }
       toast("ব্যাজ তুলে নেওয়া হয়েছে");
     }
     else if (act === "csv") {
@@ -1096,11 +1328,54 @@ document.addEventListener("submit", async e => {
   const btn = form.querySelector("button[type=submit],button:not([type])");
   if (btn) btn.disabled = true;
   try {
-    if (kind === "unverify") {
+    if (kind === "user-edit") {
+      const type = form.dataset.type, id = form.dataset.id;
+      const r = findRow(type, id), isDonor = type === "donors";
+      if (r.status === "verified" && get("status") !== "verified" &&
+          !confirm("Verified তুলে নিচ্ছেন — টিক ও নিজে-পাওয়া ব্যাজ চলে যাবে। ঠিক আছে?")) return;
+      let note = get("note") || null;
+      if (isDonor) {
+        const prev = Math.max(0, Math.min(200, parseInt(get("prev_count"),10)||0));
+        let base = String(note||"")
+          .replace(/আগে রক্তদান:\s*[0-9০-৯]+\s*বার(\s*\(নিজের দেওয়া, যাচাই হয়নি\))?/g,"")
+          .replace(/\s*·\s*·/g," · ").replace(/^\s*·\s*|\s*·\s*$/g,"").trim();
+        if (prev > 0) base = (base ? base + " · " : "") +
+          "আগে রক্তদান: " + prev + " বার (নিজের দেওয়া, যাচাই হয়নি)";
+        note = base.slice(0,200) || null;
+      }
+      const body = {name:get("name"), blood_group:get("blood_group"),
+        gender:get("gender"), mobile:get("mobile"), district:get("district"),
+        upazila:get("upazila"), area:get("area")||null,
+        current_city:get("current_city")||null,
+        current_area:get("current_area")||null,
+        date_of_birth:get("date_of_birth")||null,
+        hide_number:get("hide_number")==="true", status:get("status"), note};
+      if (isDonor) Object.assign(body, {
+        whatsapp:get("whatsapp")||null,
+        age:get("age") ? parseInt(get("age"),10) : null,
+        weight_kg:get("weight_kg") ? parseInt(get("weight_kg"),10) : null,
+        last_donation_date:get("last_donation_date")||null,
+        total_donations:Math.max(0, parseInt(get("total_donations"),10)||0),
+        platelet_willing:get("platelet_willing")==="true",
+        available:get("available")==="true"});
+      if (isDonor && get("photo_url")) body.photo_url = get("photo_url");
+      try { await patch(type, id, body); }
+      catch(e) {
+        if (!/current_city|current_area|date_of_birth|column|schema cache/i.test(String(e.message||e))) throw e;
+        delete body.current_city; delete body.current_area; delete body.date_of_birth;
+        await patch(type, id, body);
+        toast("সেভ হয়েছে (বর্তমান ঠিকানা/জন্ম তারিখের Setup বাকি)");
+        await refresh(); return;
+      }
+      await auditLog("user_edited_by_admin", type, id,
+        {fields:Object.keys(body), status:body.status});
+      toast("তথ্য সেভ হয়েছে");
+    }
+    else if (kind === "unverify") {
       if (!confirm("Verified তুলে নেবেন?")) return;
       await rpc("admin_unverify", {p_table:form.dataset.type,
         p_id:form.dataset.id, p_reason:get("reason")});
-      toast("Verified তুলে নেওয়া হয়েছে, কারণ হিসাবে লেখা আছে");
+      toast("Verified তুলে নেওয়া হয়েছে — প্রোফাইল ওয়েবসাইটে থাকবে, কারণ হিসাবে লেখা আছে");
     }
     else if (kind === "reveal") {
       const type = form.dataset.type, id = form.dataset.id;

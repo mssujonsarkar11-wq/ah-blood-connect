@@ -166,8 +166,10 @@ window.AH_AUTH={
           (function(){var m=String(row.note||"").match(/আগে রক্তদান:\s*([0-9০-৯]+)\s*বার/);
             return m?parseInt(m[1].replace(/[০-৯]/g,function(c){return "০১২৩৪৫৬৭৮৯".indexOf(c);}),10)||0:(cache.prevCount||0);})()),
         note:row.note||cache.note||"",
-        verified:publicRow?true:row.status==="verified",
-        status:row.status||(publicRow?"verified":cache.status||null),
+        verified:row.status?row.status==="verified":(row.is_verified==null?!!publicRow:!!row.is_verified),
+        status:row.status||(row.is_verified!=null?(row.is_verified?"verified":"approved"):(publicRow?"verified":cache.status||null)),
+        verificationAppliedAt:row.verification_applied_at||cache.verificationAppliedAt||null,
+        verificationApplied:!!(row.verification_applied_at||/\[VERIFIED_APPLY/.test(String(row.note||""))),
         isAdmin:isAdmin,is_admin:isAdmin,
         specialBadges:special,special_badges:special,
         platelet:!!row.platelet_willing,
@@ -201,6 +203,30 @@ window.AH_AUTH={
         .then(function(pub){
           return pub&&pub[0]?mapRow(pub[0],true):profileCache();});
       }).catch(function(){return profileCache();});
+    });
+  },
+  /* Verified howar abedon: approved (listed, unverified) user profile
+     theke abedon kore. Column thakle seta, na thakle note marker
+     (admin queue marker dekhei bujhbe; public note-e marker dekhay na). */
+  applyVerification:function(){
+    var s=session();
+    if(!s||!s.userId||!configured())return Promise.resolve({ok:false,reason:"not_configured"});
+    var table=s.role==="receiver"?"receivers":"donors";
+    return freshToken().then(function(tok){
+      if(!tok)return{ok:false,reason:"no_session"};
+      function patch(b){return authFetch("/rest/v1/"+table+"?user_id=eq."+s.userId,
+        {method:"PATCH",headers:{Authorization:"Bearer "+tok,Prefer:"return=minimal"},
+         body:JSON.stringify(b)});}
+      return patch({verification_applied_at:new Date().toISOString()})
+      .then(function(r){
+        if(r.ok)return{ok:true};
+        var cache=profileCache()||{};
+        var note=String(cache.note||"");
+        if(note.indexOf("[VERIFIED_APPLY]")<0)
+          note=(note+" [VERIFIED_APPLY]").trim().slice(0,200);
+        return patch({note:note}).then(function(r2){
+          return r2.ok?{ok:true,fallback:true}:{ok:false,reason:"apply_failed"};});
+      }).catch(function(){return{ok:false,reason:"network"};});
     });
   },
   logout:function(){

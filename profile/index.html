@@ -362,8 +362,20 @@ function badgeImg(img,label,range){
  if(!KNOWN_BADGE_IMGS[img])return badgeTextChip(label);
  return '<span class="badge-chip" title="'+esc(label)+(range?" · "+esc(range):"")+'"><img class="badge-img" src="../assets/badges/'+img+'.png" alt="'+esc(label)+' badge" loading="lazy" data-badge-label="'+esc(label)+'" onerror="window.__ahBadgeFallback&&window.__ahBadgeFallback(this)"></span>';
 }
+function manualTierSlugs(){
+ var list=d.specialBadges||d.special_badges||[];
+ if(typeof list==="string")list=list.split(",");
+ return list.map(function(k){return String(k).trim();})
+  .filter(function(k){return BADGE_TIERS.some(function(x){return x.img===k;});});
+}
 function badgePills(total,verified){
- return badges(total,verified).map(function(t){return badgeImg(t.img,t.label,t.range);}).join("");
+ var list=badges(total,verified),seen={};
+ list.forEach(function(x){seen[x.img]=1;});
+ manualTierSlugs().forEach(function(slug){
+  var x=BADGE_TIERS.filter(function(y){return y.img===slug;})[0];
+  if(x&&!seen[x.img]){list.push(x);seen[x.img]=1;}
+ });
+ return list.map(function(x){return badgeImg(x.img,x.label,x.range);}).join("");
 }
 var SPECIAL_BADGES={
  "emergency-responder":{label:"Emergency Responder",img:"emergency-responder"},
@@ -388,10 +400,11 @@ function prettySlug(slug){
  return slug.split("-").map(function(w){return w?w[0].toUpperCase()+w.slice(1):w;}).join(" ");
 }
 function specialBadgePills(){
- if(!d.verified)return "";
+ if(d.demo)return "";
  var list=d.specialBadges||d.special_badges||[];
  if(typeof list==="string")list=list.split(",");
  list=list.map(function(k){return String(k).trim();}).filter(Boolean)
+  .filter(function(k){return !BADGE_TIERS.some(function(x){return x.img===k;});})
   .filter(function(k,i,a){return a.indexOf(k)===i;});
  return list.map(function(k){
   var b=SPECIAL_BADGES[k];
@@ -411,6 +424,15 @@ function nextBadge(total){
   if(total<BADGE_TIERS[i].min)return{name:BADGE_TIERS[i].label,need:BADGE_TIERS[i].min-total};
  return null;
 }
+function verifyBoxHtml(){
+ if(d.verified)return '<p class="meta" style="margin-top:10px">🛡️ আপনি Verified — যাচাইকৃত ব্যাজ আপনার প্রোফাইলে আছে।</p>';
+ if(d.status!=="approved")
+  return '<p class="meta" style="margin-top:10px">আপনার রেজিস্ট্রেশন দেখা হচ্ছে। অ্যাডমিন ওয়েবসাইটে যোগ করলে প্রোফাইল দেখা যাবে; Verified ব্যাজের জন্য পরে এখান থেকে আবেদন করতে পারবেন।</p>';
+ if(d.verificationApplied||d.verificationAppliedAt)
+  return '<p class="meta" style="margin-top:10px">✅ Verified হওয়ার আবেদন পাঠানো হয়েছে। অ্যাডমিন যাচাই করে সিদ্ধান্ত জানাবেন।</p>';
+ return '<div style="margin-top:12px"><p class="meta">আপনার প্রোফাইল ওয়েবসাইটে আছে, কিন্তু এখনো Verified নয়।</p>'+
+  '<button class="btn" type="button" id="applyVerifyBtn" style="margin-top:8px">Verified হওয়ার জন্য আবেদন করুন</button></div>';
+}
 function render(editOpen,saved){
   var a=AVAIL[availKey()]||["অবস্থা দেওয়া হয়নি","grey"];
   var prevM=String(d.note||"").match(/আগে রক্তদান:\s*([0-9০-৯]+)\s*বার/);
@@ -426,7 +448,7 @@ function render(editOpen,saved){
   var curBadge=isReceiver?null:badge(total,d.verified);
   var asc=BADGE_TIERS.slice().reverse();
   var carousel=asc.map(function(t){
-    var earned=!!d.verified&&total>=t.min;
+    var earned=(!!d.verified&&total>=t.min)||manualTierSlugs().indexOf(t.img)>-1;
     var isCur=curBadge&&curBadge.img===t.img;
     return '<div class="badge-item'+(earned?"":" locked")+(isCur?" current":"")+'">'+
       '<img src="../assets/badges/'+t.img+'.png" alt="'+t.label+' badge" loading="lazy" data-badge-label="'+t.label+'" onerror="window.__ahBadgeFallback&&window.__ahBadgeFallback(this)">' +
@@ -458,11 +480,11 @@ function render(editOpen,saved){
   '<p class="meta">📍 '+esc(now||home||"বাংলাদেশ")+"</p>"+
   '<div class="pills"><span class="pill red">🩸 '+roleText()+'</span>'+
   '<span class="pill '+a[1]+'">'+a[0]+"</span>"+
-  (d.verified?'<span class="pill green">যাচাইকৃত</span>':'<span class="pill amber">যাচাই বাকি</span>')+
+  (d.verified?'<span class="pill green">যাচাইকৃত</span>':(d.status==="approved"?'<span class="pill amber">যাচাই হয়নি</span>':'<span class="pill amber">যাচাই বাকি</span>'))+
   (d.platelet?'<span class="pill red">প্লাটিলেট দিতে আগ্রহী</span>':"")+"</div>"+
   '<p class="meta">রংপুর বিভাগের রক্তদাতা নেটওয়ার্কের সদস্য</p></div>'+
   '<button class="edit-top" type="button" id="editBtn">✎ Edit Profile</button>'+
-  "</div>"+specialHtml+"</section>"+
+  "</div>"+specialHtml+verifyBoxHtml()+"</section>"+
   (isReceiver?"":'<div class="dash-stats" data-section="dashboard">'+
     '<div class="dstat"><span class="ic">🩸</span><span><b>'+bn(total)+'</b><small>মোট রক্তদান</small></span></div>'+
     '<div class="dstat"><span class="ic">⭐</span><span><b>'+(curBadge?curBadge.label:(d.verified?"এখনো নেই":"যাচাই বাকি"))+'</b><small>Current Badge</small></span></div>'+
@@ -517,6 +539,15 @@ function render(editOpen,saved){
     showView("settings");
     form.classList.add("on");
     if(form.classList.contains("on"))form.scrollIntoView({behavior:"smooth",block:"start"});});
+  var avb=document.getElementById("applyVerifyBtn");
+  if(avb)avb.addEventListener("click",function(){
+    avb.disabled=true;avb.textContent="আবেদন পাঠানো হচ্ছে…";
+    AH_AUTH.applyVerification().then(function(r){
+      if(r&&r.ok){d.verificationApplied=true;render(false,true);}
+      else{avb.disabled=false;avb.textContent="Verified হওয়ার জন্য আবেদন করুন";
+        alert("আবেদন পাঠানো যায়নি, আবার চেষ্টা করুন।");}
+    });
+  });
   var car=document.getElementById("badgeCarousel");
   if(car){
     document.getElementById("carPrev").addEventListener("click",function(){car.scrollBy({left:-340,behavior:"smooth"});});
