@@ -156,19 +156,15 @@
       navigator.serviceWorker.register(prefix + "sw.js", { scope: prefix || "./" })
         .then(function (reg) {
           function offerUpdate(worker) {
-            if (!worker || !navigator.serviceWorker.controller) return;
-            injectStyle();
-            if (document.querySelector(".ah-pwa-toast")) return;
-            var toast = document.createElement("div");
-            toast.className = "ah-pwa-toast";
-            toast.innerHTML = "<span>নতুন আপডেট এসেছে।</span>" +
-              '<button type="button">আপডেট করুন</button>';
-            document.body.appendChild(toast);
-            toast.querySelector("button").addEventListener("click", function () {
-              worker.postMessage({ type: "SKIP_WAITING" });
-              toast.remove();
-            });
+            if (!worker) return;
+            /* Force update: activate new SW immediately; controllerchange
+               handler reloads once. Prevents stale JS in installed app. */
+            worker.postMessage({ type: "SKIP_WAITING" });
           }
+          if (reg.update) reg.update().catch(function () {});
+          document.addEventListener("visibilitychange", function () {
+            if (!document.hidden && reg.update) reg.update().catch(function () {});
+          });
           if (reg.waiting) offerUpdate(reg.waiting);
           reg.addEventListener("updatefound", function () {
             var worker = reg.installing;

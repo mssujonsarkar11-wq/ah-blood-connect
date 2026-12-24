@@ -1470,9 +1470,10 @@ document.addEventListener("DOMContentLoaded",init);
  if(!CFG.SUPABASE_URL||CFG.SUPABASE_URL.indexOf("YOUR-")>-1||!CFG.SUPABASE_ANON_KEY||CFG.SUPABASE_ANON_KEY.indexOf("YOUR-")>-1){applyData();return;}
  var BN={Rangpur:"রংপুর",Dinajpur:"দিনাজপুর",Kurigram:"কুড়িগ্রাম",Gaibandha:"গাইবান্ধা",Nilphamari:"নীলফামারী",Lalmonirhat:"লালমনিরহাট",Thakurgaon:"ঠাকুরগাঁও",Panchagarh:"পঞ্চগড়"};
  function api(p){var c=("AbortController" in window)?new AbortController():null;var to=c?setTimeout(function(){c.abort();},8000):null;return fetch(CFG.SUPABASE_URL+"/rest/v1/"+p,{headers:{apikey:CFG.SUPABASE_ANON_KEY,Authorization:"Bearer "+CFG.SUPABASE_ANON_KEY},signal:c?c.signal:undefined}).then(function(r){if(to)clearTimeout(to);if(!r.ok)throw 0;return r.json();}).catch(function(e){if(to)clearTimeout(to);throw e;});}
+ try{var _c=JSON.parse(localStorage.getItem("ah_data_cache_v1")||"null");if(_c&&_c.donors&&_c.donors.length){REAL_DONORS=_c.donors;REAL_REQUESTS=_c.requests||[];applyData();}}catch(e){}
  setTimeout(function(){if(!REAL_DONORS&&!DEMO_MODE)applyData();},9000);
  Promise.all([
-   api("donor_public?select=*").catch(function(){return [];}),
+   api("donor_public?select=*").catch(function(){return null;}),
    api("requests?select=*&status=in.(active,donor_found)&order=created_at.desc").catch(function(){return [];}),
    api("notices?select=*&active=eq.true").catch(function(){return [];}),
    api("special_badge_defs?select=slug,label,img&active=eq.true").catch(function(){return [];})
@@ -1492,7 +1493,13 @@ document.addEventListener("DOMContentLoaded",init);
     var createdH=Math.max(0,(Date.now()-new Date(r.created_at).getTime())/3600000);
     var parsed=parseReason(r.reason);
     return{id:1000+i,dbId:r.id,group:r.blood_group,bags:String(r.bags),district:BN[r.district]||r.district,upazila:r.upazila||"",hospital:r.hospital,reason:parsed.reason,when:neededLabel(r.needed_at),contactName:r.contact_name,phone:r.contact_mobile,note:parsed.note,createdH:createdH,status:createdH>=48?"expired":(r.status||"active"),priority:parsed.priority,demo:false};});
+  try{if(REAL_DONORS)localStorage.setItem("ah_data_cache_v1",JSON.stringify({donors:REAL_DONORS,requests:REAL_REQUESTS||[],at:Date.now()}));}catch(e){}
   applyData();
+  if(res[0]===null&&!REAL_DONORS){
+    var dg=document.getElementById("donorGrid"),st=document.getElementById("stats");
+    var err='<div class="card" style="text-align:center;padding:24px"><p>ইন্টারনেট ধীর, তথ্য আসেনি।</p><button class="btn btn-red btn-sm" onclick="location.reload()">আবার চেষ্টা করুন</button></div>';
+    if(dg)dg.innerHTML=err; if(st)st.innerHTML=err;
+  }
  }).catch(function(){applyData();});
  /* 48-hour expiry re-check every minute */
  setInterval(function(){renderRequests();renderStats();},60000);

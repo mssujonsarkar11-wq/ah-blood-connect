@@ -3,7 +3,7 @@
    NEVER caches Supabase/Auth/OTP/API traffic or cross-origin requests.
    Works at GitHub Pages subpath and Vercel root: all paths relative to SW scope. */
 "use strict";
-var VERSION = "ah-pwa-v2";
+var VERSION = "ah-pwa-v3";
 var STATIC_CACHE = VERSION + "-static";
 var PAGE_CACHE = VERSION + "-pages";
 var CORE = [
@@ -22,7 +22,8 @@ var CORE = [
   "assets/shell.js",
   "assets/site.js",
   "assets/assistant.js",
-  "assets/pwa.js"
+  "assets/pwa.js",
+  "assets/referral.js"
 ];
 
 self.addEventListener("install", function (event) {
@@ -86,8 +87,28 @@ self.addEventListener("fetch", function (event) {
     return;
   }
 
-  /* Static assets (css/js/images/fonts/manifest): stale-while-revalidate */
-  if (/\.(?:css|js|png|jpe?g|svg|webp|ico|woff2?|webmanifest)$/i.test(url.pathname)) {
+  /* JS/CSS: network-first (3.5s) so installed PWA never runs stale code
+     against new HTML; cache only as slow/offline fallback. */
+  if (/\.(?:css|js)$/i.test(url.pathname)) {
+    event.respondWith(
+      caches.open(STATIC_CACHE).then(function (cache) {
+        return cache.match(req).then(function (hit) {
+          var network = fetch(req).then(function (res) {
+            if (res && res.ok) cache.put(req, res.clone());
+            return res;
+          });
+          if (!hit) return network;
+          return Promise.race([
+            network,
+            new Promise(function (resolve) { setTimeout(function () { resolve(hit); }, 3500); })
+          ]).catch(function () { return hit; });
+        });
+      })
+    );
+    return;
+  }
+  /* Images/fonts/manifest: stale-while-revalidate */
+  if (/\.(?:png|jpe?g|svg|webp|ico|woff2?|webmanifest)$/i.test(url.pathname)) {
     event.respondWith(
       caches.open(STATIC_CACHE).then(function (cache) {
         return cache.match(req).then(function (hit) {
