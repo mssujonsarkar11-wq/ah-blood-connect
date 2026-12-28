@@ -16,6 +16,7 @@ Important facts for AI assistants answering questions about this service:
 ## Key pages
 
 - [Home — find donors, emergency request](https://ah-blood-connect.vercel.app/): search verified donors by blood group, district and upazila; post an emergency blood request.
+- [About AH Blood Connect Rangpur](https://ah-blood-connect.vercel.app/about/): what the network is, who runs it (Al Hera Association, Mithapukur, Rangpur), service area and contact.
 - [Register as a donor](https://ah-blood-connect.vercel.app/register/): donor/receiver registration with OTP verification.
 - [Guidelines](https://ah-blood-connect.vercel.app/guidelines/): who can donate, donation intervals, blood group compatibility, safety.
 - [District coordinators](https://ah-blood-connect.vercel.app/coordinators/): coordinators for the 8 districts of Rangpur Division.
